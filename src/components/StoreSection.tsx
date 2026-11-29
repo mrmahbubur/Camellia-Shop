@@ -474,110 +474,127 @@ export const StoreSection: React.FC = () => {
     >
       <div className="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
         {/* Quick Partner Store Links Under Head Bar */}
-        <div className="flex items-center gap-2 overflow-x-auto sm:overflow-visible sm:flex-wrap pb-1 sm:pb-0 scrollbar-none w-full min-w-0 pt-0.5 mb-6">
-          <a
-            href={amazonStoreUrl}
-            target="_blank"
-            rel="nofollow sponsored noopener noreferrer"
-            onClick={() => recordAffiliateClick('store-header-amazon', 'Amazon')}
-            className="flex items-center gap-1.5 text-xs text-amber-950 bg-amber-400 hover:bg-amber-300 font-extrabold px-3 min-h-[44px] py-2 rounded-xl transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <Package className="w-3.5 h-3.5 text-slate-950" />
-            <span>Amazon</span>
-            <ExternalLink className="w-3 h-3 text-slate-900" />
-          </a>
+        <div className="mb-4 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl px-3.5 py-2.5 sm:px-4 shadow-2xs flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5 transition-colors">
+          <div className="flex items-center justify-between gap-2 shrink-0">
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span className="text-slate-900 dark:text-white font-bold whitespace-nowrap">
+                Official Partner Stores
+              </span>
+              <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
+              <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                8 Verified Partners
+              </span>
+            </div>
+          </div>
 
-          <a
-            href={aliexpressStoreUrl}
-            target="_blank"
-            rel="nofollow sponsored noopener noreferrer"
-            onClick={() => recordAffiliateClick('store-header-aliexpress', 'AliExpress')}
-            className="flex items-center gap-1.5 text-xs text-white bg-red-600 hover:bg-red-500 font-extrabold px-3 min-h-[44px] py-2 rounded-xl transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <ShoppingBag className="w-3.5 h-3.5 text-white" />
-            <span>AliExpress</span>
-            <ExternalLink className="w-3 h-3 text-white" />
-          </a>
+          <div className="flex items-center gap-1.5 overflow-x-auto sm:overflow-visible sm:flex-wrap pb-0.5 sm:pb-0 scrollbar-none min-w-0">
+            <a
+              href={amazonStoreUrl}
+              target="_blank"
+              rel="nofollow sponsored noopener noreferrer"
+              onClick={() => recordAffiliateClick('store-header-amazon', 'Amazon')}
+              className="group flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/80 hover:bg-amber-50 dark:hover:bg-amber-500/15 border border-slate-200/90 dark:border-slate-700/80 hover:border-amber-400/80 px-3 min-h-[44px] sm:min-h-[38px] py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Package className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+              <span>Amazon</span>
+              <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors shrink-0" />
+            </a>
 
-          <a
-            href={shopzStoreUrl}
-            target="_blank"
-            rel="nofollow sponsored noopener noreferrer"
-            onClick={() => recordAffiliateClick('store-header-shopz', 'Shopz BD')}
-            className="flex items-center gap-1.5 text-xs text-emerald-950 bg-emerald-400 hover:bg-emerald-300 font-extrabold px-3 min-h-[44px] py-2 rounded-xl transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <Building2 className="w-3.5 h-3.5 text-emerald-950" />
-            <span>Shopz BD</span>
-            <ExternalLink className="w-3 h-3 text-emerald-950" />
-          </a>
+            <a
+              href={aliexpressStoreUrl}
+              target="_blank"
+              rel="nofollow sponsored noopener noreferrer"
+              onClick={() => recordAffiliateClick('store-header-aliexpress', 'AliExpress')}
+              className="group flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/80 hover:bg-red-50 dark:hover:bg-red-500/15 border border-slate-200/90 dark:border-slate-700/80 hover:border-red-400/80 px-3 min-h-[44px] sm:min-h-[38px] py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <ShoppingBag className="w-3.5 h-3.5 text-red-600 dark:text-red-400 shrink-0" />
+              <span>AliExpress</span>
+              <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors shrink-0" />
+            </a>
 
-          <a
-            href={relevaStoreUrl}
-            target="_blank"
-            rel="nofollow sponsored noopener noreferrer"
-            onClick={() => recordAffiliateClick('store-header-releva', 'Releva BD')}
-            className="flex items-center gap-1.5 text-xs text-slate-950 bg-teal-400 hover:bg-teal-300 font-extrabold px-3 min-h-[44px] py-2 rounded-xl transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <span>Releva BD</span>
-            <ExternalLink className="w-3 h-3 text-slate-950" />
-          </a>
+            <a
+              href={shopzStoreUrl}
+              target="_blank"
+              rel="nofollow sponsored noopener noreferrer"
+              onClick={() => recordAffiliateClick('store-header-shopz', 'Shopz BD')}
+              className="group flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/80 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 border border-slate-200/90 dark:border-slate-700/80 hover:border-emerald-400/80 px-3 min-h-[44px] sm:min-h-[38px] py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Building2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span>Shopz BD</span>
+              <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors shrink-0" />
+            </a>
 
-          <a
-            href={exonhostStoreUrl}
-            target="_blank"
-            rel="nofollow sponsored noopener noreferrer"
-            onClick={() => recordAffiliateClick('store-header-exonhost', 'ExonHost')}
-            className="flex items-center gap-1.5 text-xs text-slate-950 bg-sky-400 hover:bg-sky-300 font-extrabold px-3 min-h-[44px] py-2 rounded-xl transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <Cloud className="w-3.5 h-3.5 text-slate-950" />
-            <span>ExonHost</span>
-            <ExternalLink className="w-3 h-3 text-slate-950" />
-          </a>
+            <a
+              href={relevaStoreUrl}
+              target="_blank"
+              rel="nofollow sponsored noopener noreferrer"
+              onClick={() => recordAffiliateClick('store-header-releva', 'Releva BD')}
+              className="group flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/80 hover:bg-teal-50 dark:hover:bg-teal-500/15 border border-slate-200/90 dark:border-slate-700/80 hover:border-teal-400/80 px-3 min-h-[44px] sm:min-h-[38px] py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Layers className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
+              <span>Releva BD</span>
+              <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors shrink-0" />
+            </a>
 
-          <a
-            href={banglashoppersStoreUrl}
-            target="_blank"
-            rel="nofollow sponsored noopener noreferrer"
-            onClick={() => recordAffiliateClick('store-header-banglashoppers', 'BanglaShoppers')}
-            className="flex items-center gap-1.5 text-xs text-white bg-rose-500 hover:bg-rose-400 font-extrabold px-3 min-h-[44px] py-2 rounded-xl transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <Droplets className="w-3.5 h-3.5 text-white" />
-            <span>BanglaShoppers</span>
-            <ExternalLink className="w-3 h-3 text-white" />
-          </a>
+            <a
+              href={exonhostStoreUrl}
+              target="_blank"
+              rel="nofollow sponsored noopener noreferrer"
+              onClick={() => recordAffiliateClick('store-header-exonhost', 'ExonHost')}
+              className="group flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/80 hover:bg-sky-50 dark:hover:bg-sky-500/15 border border-slate-200/90 dark:border-slate-700/80 hover:border-sky-400/80 px-3 min-h-[44px] sm:min-h-[38px] py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Cloud className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
+              <span>ExonHost</span>
+              <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors shrink-0" />
+            </a>
 
-          <a
-            href={illinStoreUrl}
-            target="_blank"
-            rel="nofollow sponsored noopener noreferrer"
-            onClick={() => recordAffiliateClick('store-header-illin', 'Illin BD')}
-            className="flex items-center gap-1.5 text-xs text-slate-950 bg-cyan-400 hover:bg-cyan-300 font-extrabold px-3 min-h-[44px] py-2 rounded-xl transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <span>Illin BD</span>
-            <ExternalLink className="w-3 h-3 text-slate-950" />
-          </a>
+            <a
+              href={banglashoppersStoreUrl}
+              target="_blank"
+              rel="nofollow sponsored noopener noreferrer"
+              onClick={() => recordAffiliateClick('store-header-banglashoppers', 'BanglaShoppers')}
+              className="group flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/80 hover:bg-rose-50 dark:hover:bg-rose-500/15 border border-slate-200/90 dark:border-slate-700/80 hover:border-rose-400/80 px-3 min-h-[44px] sm:min-h-[38px] py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Droplets className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
+              <span>BanglaShoppers</span>
+              <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors shrink-0" />
+            </a>
 
-          <a
-            href={startechStoreUrl}
-            target="_blank"
-            rel="nofollow sponsored noopener noreferrer"
-            onClick={() => recordAffiliateClick('store-header-startech', 'Star Tech')}
-            className="flex items-center gap-1.5 text-xs text-white bg-orange-600 hover:bg-orange-500 font-extrabold px-3 min-h-[44px] py-2 rounded-xl transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <Watch className="w-3.5 h-3.5 text-white" />
-            <span>Star Tech</span>
-            <ExternalLink className="w-3 h-3 text-white" />
-          </a>
+            <a
+              href={illinStoreUrl}
+              target="_blank"
+              rel="nofollow sponsored noopener noreferrer"
+              onClick={() => recordAffiliateClick('store-header-illin', 'Illin BD')}
+              className="group flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/80 hover:bg-cyan-50 dark:hover:bg-cyan-500/15 border border-slate-200/90 dark:border-slate-700/80 hover:border-cyan-400/80 px-3 min-h-[44px] sm:min-h-[38px] py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Zap className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 shrink-0" />
+              <span>Illin BD</span>
+              <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors shrink-0" />
+            </a>
+
+            <a
+              href={startechStoreUrl}
+              target="_blank"
+              rel="nofollow sponsored noopener noreferrer"
+              onClick={() => recordAffiliateClick('store-header-startech', 'Star Tech')}
+              className="group flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/80 hover:bg-orange-50 dark:hover:bg-orange-500/15 border border-slate-200/90 dark:border-slate-700/80 hover:border-orange-400/80 px-3 min-h-[44px] sm:min-h-[38px] py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Laptop className="w-3.5 h-3.5 text-orange-600 dark:text-orange-400 shrink-0" />
+              <span>Star Tech</span>
+              <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors shrink-0" />
+            </a>
+          </div>
         </div>
 
         {/* CATEGORIES & COMPLETE SEARCH SYSTEM WORKBENCH */}
         <div className="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs mb-6 space-y-4 transition-colors">
-          {/* 1. Prominent Department & Category Switcher Row */}
-          <div className="flex items-center justify-between gap-3 flex-wrap pb-3 border-b border-slate-100 dark:border-slate-800">
+          {/* 1. Department & Category Switcher Row + View/Options Toolbar */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3.5 border-b border-slate-100 dark:border-slate-800">
             <div
               role="tablist"
               aria-label="Product categories"
-              className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none max-w-full flex-1 min-w-0"
+              className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none max-w-full flex-1 min-w-0"
             >
               {categories.map((c) => {
                 const count = categoryCounts[c] || 0;
@@ -591,66 +608,56 @@ export const StoreSection: React.FC = () => {
                 const isAliExpressTab = c === 'AliExpress Global Picks';
                 const isMegaStoreTab = c === 'All Departments (Mega Store)';
 
+                const iconColorClass = isSelected
+                  ? 'text-amber-400 dark:text-slate-950'
+                  : isShopzTab
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : isStarTechTab
+                  ? 'text-orange-600 dark:text-orange-400'
+                  : isBanglaShoppersTab
+                  ? 'text-rose-600 dark:text-rose-400'
+                  : isIllinTab
+                  ? 'text-cyan-600 dark:text-cyan-400'
+                  : isRelevaTab
+                  ? 'text-teal-600 dark:text-teal-400'
+                  : isCloudTab
+                  ? 'text-sky-600 dark:text-sky-400'
+                  : isAliExpressTab
+                  ? 'text-red-600 dark:text-red-400'
+                  : 'text-slate-500 dark:text-slate-400';
+
                 return (
                   <button
                     key={c}
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => setSelectedCategory(c)}
-                    className={`px-3.5 min-h-[44px] py-2 text-xs font-semibold rounded-xl transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 shrink-0 ${
+                    className={`px-3 min-h-[44px] sm:min-h-[40px] py-1.5 text-xs rounded-xl border transition-colors whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 shrink-0 ${
                       isSelected
-                        ? isShopzTab
-                          ? 'bg-emerald-600 text-white shadow-xs font-extrabold'
-                          : isStarTechTab
-                          ? 'bg-orange-600 text-white shadow-xs font-extrabold'
-                          : isBanglaShoppersTab
-                          ? 'bg-rose-500 text-white shadow-xs font-extrabold'
-                          : isIllinTab
-                          ? 'bg-cyan-400 text-slate-950 shadow-xs font-extrabold'
-                          : isRelevaTab
-                          ? 'bg-teal-500 text-slate-950 shadow-xs font-extrabold'
-                          : isCloudTab
-                          ? 'bg-sky-500 text-slate-950 shadow-xs font-extrabold'
-                          : isAliExpressTab
-                          ? 'bg-red-600 text-white shadow-xs font-extrabold'
-                          : 'bg-slate-900 dark:bg-amber-400 text-white dark:text-slate-950 shadow-xs'
-                        : isShopzTab
-                        ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/30 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 font-bold'
-                        : isStarTechTab
-                        ? 'bg-orange-50 dark:bg-orange-500/15 text-orange-950 dark:text-orange-300 border border-orange-200/80 dark:border-orange-500/30 hover:bg-orange-100 dark:hover:bg-orange-500/25 font-bold'
-                        : isBanglaShoppersTab
-                        ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-950 dark:text-rose-300 border border-rose-200/80 dark:border-rose-500/30 hover:bg-rose-100 dark:hover:bg-rose-500/25 font-bold'
-                        : isIllinTab
-                        ? 'bg-cyan-50 dark:bg-cyan-500/15 text-cyan-950 dark:text-cyan-300 border border-cyan-200/80 dark:border-cyan-500/30 hover:bg-cyan-100 dark:hover:bg-cyan-500/25 font-bold'
-                        : isRelevaTab
-                        ? 'bg-teal-50 dark:bg-teal-500/15 text-teal-950 dark:text-teal-300 border border-teal-200/80 dark:border-teal-500/30 hover:bg-teal-100 dark:hover:bg-teal-500/25 font-bold'
-                        : isCloudTab
-                        ? 'bg-sky-50 dark:bg-sky-500/15 text-sky-950 dark:text-sky-300 border border-sky-200/80 dark:border-sky-500/30 hover:bg-sky-100 dark:hover:bg-sky-500/25 font-bold'
-                        : isAliExpressTab
-                        ? 'bg-red-50 dark:bg-red-500/15 text-red-950 dark:text-red-300 border border-red-200/80 dark:border-red-500/30 hover:bg-red-100 dark:hover:bg-red-500/25 font-bold'
-                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                        ? 'bg-slate-900 dark:bg-amber-400 border-slate-900 dark:border-amber-400 text-white dark:text-slate-950 font-bold shadow-xs'
+                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white'
                     }`}
                   >
-                    {isMegaStoreTab && <Compass className="w-3.5 h-3.5 opacity-75" />}
-                    {isAliExpressTab && <ShoppingBag className="w-3.5 h-3.5" />}
-                    {isBanglaShoppersTab && <Droplets className="w-3.5 h-3.5" />}
-                    {isStarTechTab && <Watch className="w-3.5 h-3.5" />}
+                    {isMegaStoreTab && <Compass className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
+                    {isAliExpressTab && <ShoppingBag className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
+                    {isBanglaShoppersTab && <Droplets className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
+                    {isStarTechTab && <Watch className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
                     {(isShopzTab || isRelevaTab || isIllinTab) && (
-                      <Building2 className="w-3.5 h-3.5" />
+                      <Building2 className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />
                     )}
-                    {isCloudTab && <Cloud className="w-3.5 h-3.5" />}
-                    {c.includes('Audio') && <Headphones className="w-3.5 h-3.5 opacity-75" />}
-                    {c.includes('Computers') && <Laptop className="w-3.5 h-3.5 opacity-75" />}
-                    {c.includes('Wearables') && <Watch className="w-3.5 h-3.5 opacity-75" />}
-                    {c.includes('Smart Home') && <Zap className="w-3.5 h-3.5 opacity-75" />}
-                    {c.includes('Electronics') && <Cpu className="w-3.5 h-3.5 opacity-75" />}
+                    {isCloudTab && <Cloud className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
+                    {c.includes('Audio') && <Headphones className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
+                    {c.includes('Computers') && <Laptop className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
+                    {c.includes('Wearables') && <Watch className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
+                    {c.includes('Smart Home') && <Zap className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
+                    {c.includes('Electronics') && <Cpu className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
 
                     <span>{c}</span>
                     <span
-                      className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono tabular-nums ${
+                      className={`text-[11px] font-mono tabular-nums ${
                         isSelected
-                          ? 'bg-slate-800 dark:bg-slate-950 text-amber-400'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                          ? 'text-amber-300 dark:text-slate-800'
+                          : 'text-slate-400 dark:text-slate-500'
                       }`}
                     >
                       {count}
@@ -661,34 +668,42 @@ export const StoreSection: React.FC = () => {
             </div>
 
             {/* View Mode Toggle + Advanced Search Options Toggle */}
-            <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-between sm:justify-end">
+            <div className="flex items-center gap-2 shrink-0 justify-between md:justify-end">
               <button
                 type="button"
                 onClick={() => setShowAdvancedSearch((prev) => !prev)}
                 aria-expanded={showAdvancedSearch}
-                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className={`h-11 px-3.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-2 cursor-pointer whitespace-nowrap transition-colors ${
+                  showAdvancedSearch
+                    ? 'bg-slate-900 dark:bg-slate-800 border-slate-900 dark:border-slate-700 text-white dark:text-slate-100'
+                    : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200'
+                }`}
               >
-                <SlidersHorizontal className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                <SlidersHorizontal
+                  className={`w-3.5 h-3.5 shrink-0 ${
+                    showAdvancedSearch ? 'text-amber-400' : 'text-amber-600 dark:text-amber-400'
+                  }`}
+                />
                 <span>Search Options</span>
                 {activeFilterCount > 0 && (
-                  <span className="bg-amber-400 text-slate-950 text-[10px] font-bold px-1.5 py-0.2 rounded-full font-mono tabular-nums">
-                    {activeFilterCount}
+                  <span className="font-mono tabular-nums text-[11px] font-bold text-amber-500 dark:text-amber-400">
+                    ({activeFilterCount})
                   </span>
                 )}
                 {showAdvancedSearch ? (
-                  <ChevronUp className="w-3.5 h-3.5 text-slate-400" />
+                  <ChevronUp className="w-3.5 h-3.5 opacity-70 shrink-0" />
                 ) : (
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                  <ChevronDown className="w-3.5 h-3.5 opacity-70 shrink-0" />
                 )}
               </button>
 
-              <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg shrink-0">
+              <div className="inline-flex items-center h-11 bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 p-1 rounded-xl shrink-0">
                 <button
                   type="button"
                   onClick={() => setViewMode('grid')}
-                  className={`min-h-[44px] min-w-[44px] p-2 rounded flex items-center justify-center transition-colors cursor-pointer ${
+                  className={`h-9 w-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
                     viewMode === 'grid'
-                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs'
                       : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                   title="Grid View"
@@ -699,9 +714,9 @@ export const StoreSection: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setViewMode('list')}
-                  className={`min-h-[44px] min-w-[44px] p-2 rounded flex items-center justify-center transition-colors cursor-pointer ${
+                  className={`h-9 w-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
                     viewMode === 'list'
-                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs'
                       : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                   title="List View"
@@ -714,7 +729,7 @@ export const StoreSection: React.FC = () => {
           </div>
 
           {/* 2. Primary Search Input with Live Search Suggestions & Search Scope */}
-          <div className="flex flex-col lg:flex-row lg:items-stretch gap-3 text-xs">
+          <div className="flex flex-col lg:flex-row lg:items-stretch gap-2.5 text-xs">
             <div ref={searchBoxWrapperRef} className="relative flex-1 min-w-0">
               <form
                 role="search"
@@ -745,14 +760,16 @@ export const StoreSection: React.FC = () => {
                     aria-label="Search store catalog with suggestions"
                     aria-expanded={isSuggestOpen}
                     aria-autocomplete="list"
-                    className="w-full min-h-[44px] pl-10 pr-20 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-amber-400 focus:bg-white dark:focus:bg-slate-900 text-xs sm:text-sm"
+                    className={`w-full h-11 pl-10 ${
+                      searchQuery ? 'pr-20' : 'pr-4'
+                    } bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-amber-400 focus:bg-white dark:focus:bg-slate-900 text-xs sm:text-sm transition-colors`}
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
                       aria-label="Clear search query"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800 dark:hover:text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1 px-1.5 py-1 rounded hover:bg-slate-200/70 dark:hover:bg-slate-700"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-900 dark:hover:text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700"
                     >
                       <X className="w-3.5 h-3.5" />
                       <span>Clear</span>
@@ -765,7 +782,7 @@ export const StoreSection: React.FC = () => {
                   value={searchScope}
                   onChange={(e) => setSearchScope(e.target.value as SearchScope)}
                   aria-label="Search field scope"
-                  className="min-h-[44px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-xl py-2 px-3 text-xs font-semibold focus:ring-1 focus:ring-slate-900 dark:focus:ring-amber-400 focus:outline-hidden cursor-pointer shrink-0"
+                  className="h-11 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-xl px-3 text-xs font-semibold focus:ring-2 focus:ring-amber-400 focus:outline-hidden cursor-pointer shrink-0"
                 >
                   <option value="all">Search: All Fields</option>
                   <option value="title-brand">Search: Title &amp; Brand</option>
@@ -775,9 +792,9 @@ export const StoreSection: React.FC = () => {
 
                 <button
                   type="submit"
-                  className="min-h-[44px] px-5 py-2.5 bg-slate-900 dark:bg-amber-400 hover:bg-slate-800 dark:hover:bg-amber-300 text-white dark:text-slate-950 font-extrabold text-xs rounded-xl transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap shadow-xs"
+                  className="h-11 px-5 bg-slate-900 dark:bg-amber-400 hover:bg-slate-800 dark:hover:bg-amber-300 text-white dark:text-slate-950 font-bold text-xs rounded-xl transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap shadow-xs"
                 >
-                  <Search className="w-3.5 h-3.5" />
+                  <Search className="w-3.5 h-3.5 shrink-0" />
                   <span>Search Catalog</span>
                 </button>
               </form>
@@ -802,21 +819,25 @@ export const StoreSection: React.FC = () => {
               type="button"
               onClick={() => setShowPartnerSearchBar((prev) => !prev)}
               aria-expanded={showPartnerSearchBar}
-              className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold text-xs inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 whitespace-nowrap"
+              className={`h-11 px-4 rounded-xl border font-semibold text-xs inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 whitespace-nowrap transition-colors ${
+                showPartnerSearchBar
+                  ? 'bg-amber-50 dark:bg-amber-500/15 border-amber-300 dark:border-amber-500/40 text-amber-950 dark:text-amber-300'
+                  : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100'
+              }`}
             >
-              <ExternalLink className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+              <ExternalLink className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
               <span>Live Partner Search</span>
               {showPartnerSearchBar ? (
-                <ChevronUp className="w-3.5 h-3.5 text-slate-400" />
+                <ChevronUp className="w-3.5 h-3.5 opacity-70 shrink-0" />
               ) : (
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                <ChevronDown className="w-3.5 h-3.5 opacity-70 shrink-0" />
               )}
             </button>
           </div>
 
           {/* Quick Search Chips Strip */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none text-xs">
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 shrink-0">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none text-xs">
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 pr-1 shrink-0 whitespace-nowrap">
               Quick Filters:
             </span>
             {[
@@ -837,10 +858,10 @@ export const StoreSection: React.FC = () => {
                   key={term}
                   type="button"
                   onClick={() => handleCommitSearch(active ? '' : term)}
-                  className={`px-3 min-h-[44px] py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-3 min-h-[40px] sm:min-h-[36px] py-1.5 rounded-lg border text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-amber-400 border-amber-500 text-slate-950 font-bold'
-                      : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-amber-400'
+                      ? 'bg-slate-900 dark:bg-amber-400 border-slate-900 dark:border-amber-400 text-white dark:text-slate-950 font-bold'
+                      : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 font-medium hover:border-slate-300 dark:hover:border-slate-600 hover:text-slate-950 dark:hover:text-white'
                   }`}
                 >
                   {term}
@@ -851,19 +872,19 @@ export const StoreSection: React.FC = () => {
 
           {/* 3. All Advanced Search Options Panel (Collapsible on all screens) */}
           {showAdvancedSearch && (
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3 text-xs">
+            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3 text-xs">
               {/* Granular Options Grid: Category Dropdown, Brand, Price Status, Min/Max Price, Region, Sort, Page Size */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 items-end">
                 {/* Category Select */}
-                <label className="flex flex-col gap-1">
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                <label className="flex flex-col gap-1.5 min-w-0">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
                     Department / Category
                   </span>
                   <select
                     value={selectedCategory}
                     onChange={(e) => setSelectedCategory(e.target.value)}
                     aria-label="Filter by category"
-                    className="min-h-[44px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-lg py-1.5 px-2.5 text-xs focus:ring-1 focus:ring-slate-900 dark:focus:ring-amber-400 focus:outline-hidden cursor-pointer"
+                    className="h-11 w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-xl px-2.5 text-xs font-medium focus:ring-2 focus:ring-amber-400 focus:outline-hidden cursor-pointer"
                   >
                     {categories.map((cat) => (
                       <option key={cat} value={cat}>
@@ -874,15 +895,15 @@ export const StoreSection: React.FC = () => {
                 </label>
 
                 {/* Brand Filter */}
-                <label className="flex flex-col gap-1">
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                    Brand ({availableBrands.length})
+                <label className="flex flex-col gap-1.5 min-w-0">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                    Brand (<span className="font-mono tabular-nums">{availableBrands.length}</span>)
                   </span>
                   <select
                     value={selectedBrand}
                     onChange={(e) => setSelectedBrand(e.target.value)}
                     aria-label="Filter by brand"
-                    className="min-h-[44px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-lg py-1.5 px-2.5 text-xs focus:ring-1 focus:ring-slate-900 dark:focus:ring-amber-400 focus:outline-hidden cursor-pointer"
+                    className="h-11 w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-xl px-2.5 text-xs font-medium focus:ring-2 focus:ring-amber-400 focus:outline-hidden cursor-pointer"
                   >
                     <option value="all">All Brands</option>
                     {availableBrands.map((b) => (
@@ -894,15 +915,15 @@ export const StoreSection: React.FC = () => {
                 </label>
 
                 {/* Pricing Status Filter */}
-                <label className="flex flex-col gap-1">
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                <label className="flex flex-col gap-1.5 min-w-0">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
                     Price Display
                   </span>
                   <select
                     value={priceStatusFilter}
                     onChange={(e) => setPriceStatusFilter(e.target.value as PriceStatusFilter)}
                     aria-label="Filter by price status"
-                    className="min-h-[44px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-lg py-1.5 px-2.5 text-xs focus:ring-1 focus:ring-slate-900 dark:focus:ring-amber-400 focus:outline-hidden cursor-pointer"
+                    className="h-11 w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-xl px-2.5 text-xs font-medium focus:ring-2 focus:ring-amber-400 focus:outline-hidden cursor-pointer"
                   >
                     <option value="all">All Listings</option>
                     <option value="priced">With Listed Price Only</option>
@@ -911,14 +932,14 @@ export const StoreSection: React.FC = () => {
                 </label>
 
                 {/* Price Range (Min - Max) */}
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                    <span>Price Range (USD ref)</span>
-                    <span className="font-mono text-slate-800 dark:text-slate-200 tabular-nums">
+                <div className="flex flex-col gap-1.5 min-w-0">
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    <span className="truncate">Price Range (USD)</span>
+                    <span className="font-mono text-slate-800 dark:text-slate-200 tabular-nums shrink-0">
                       ${minPriceUsd} – {maxPriceUsd >= 1000 ? 'All' : `$${maxPriceUsd}`}
                     </span>
                   </div>
-                  <div className="flex items-center gap-1.5">
+                  <div className="h-11 flex items-center gap-2 px-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl">
                     <input
                       type="number"
                       inputMode="numeric"
@@ -931,7 +952,7 @@ export const StoreSection: React.FC = () => {
                       }
                       aria-label="Minimum USD price"
                       placeholder="Min"
-                      className="w-16 min-h-[44px] px-2 py-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-mono text-slate-800 dark:text-slate-100 focus:outline-hidden focus:ring-1 focus:ring-amber-400"
+                      className="w-14 py-1 px-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-mono tabular-nums text-slate-800 dark:text-slate-100 focus:outline-hidden focus:ring-1 focus:ring-amber-400 shrink-0"
                     />
                     <input
                       type="range"
@@ -945,22 +966,22 @@ export const StoreSection: React.FC = () => {
                         if (minPriceUsd > nextMax) setMinPriceUsd(nextMax);
                       }}
                       aria-label="Maximum USD price cap"
-                      className="flex-1 min-h-[44px] accent-slate-900 dark:accent-amber-400 h-2 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer"
+                      className="flex-1 min-w-0 accent-slate-900 dark:accent-amber-400 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer"
                     />
                   </div>
                 </div>
 
                 {/* Region Priority */}
-                <label className="flex flex-col gap-1">
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                    <Compass className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                    <span>Shopping Region</span>
+                <label className="flex flex-col gap-1.5 min-w-0">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1 truncate">
+                    <Compass className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <span className="truncate">Shopping Region</span>
                   </span>
                   <select
                     value={visitorRegion}
                     onChange={(e) => setVisitorRegion(e.target.value as VisitorRegionCode)}
                     aria-label="Shopping region"
-                    className="min-h-[44px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-lg py-1.5 px-2.5 text-xs focus:ring-1 focus:ring-slate-900 dark:focus:ring-amber-400 focus:outline-hidden cursor-pointer"
+                    className="h-11 w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-xl px-2.5 text-xs font-medium focus:ring-2 focus:ring-amber-400 focus:outline-hidden cursor-pointer"
                   >
                     {REGION_ORDER.map((code) => (
                       <option key={code} value={code}>
@@ -971,16 +992,16 @@ export const StoreSection: React.FC = () => {
                 </label>
 
                 {/* Sort & Per-Page */}
-                <div className="flex flex-col gap-1">
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                    Sort &amp; Show
+                <div className="flex flex-col gap-1.5 min-w-0">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                    Sort &amp; Per Page
                   </span>
                   <div className="flex items-center gap-1.5">
                     <select
                       value={sortBy}
                       onChange={(e) => setSortBy(e.target.value as CatalogSortBy)}
                       aria-label="Sort products"
-                      className="flex-1 min-w-0 min-h-[44px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-lg py-1.5 px-2 text-xs focus:ring-1 focus:ring-slate-900 dark:focus:ring-amber-400 focus:outline-hidden cursor-pointer"
+                      className="flex-1 min-w-0 h-11 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-xl px-2.5 text-xs font-medium focus:ring-2 focus:ring-amber-400 focus:outline-hidden cursor-pointer"
                     >
                       <option value="relevance">Best Match</option>
                       <option value="featured">Featured Order</option>
@@ -993,7 +1014,7 @@ export const StoreSection: React.FC = () => {
                       value={pageSize}
                       onChange={(e) => setPageSize(Number(e.target.value))}
                       aria-label="Results per page"
-                      className="w-16 min-h-[44px] bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-lg py-1.5 px-1.5 text-xs font-mono focus:ring-1 focus:ring-slate-900 dark:focus:ring-amber-400 focus:outline-hidden cursor-pointer shrink-0"
+                      className="w-[4.25rem] h-11 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-xl px-2 text-xs font-mono tabular-nums focus:ring-2 focus:ring-amber-400 focus:outline-hidden cursor-pointer shrink-0"
                     >
                       <option value={24}>24</option>
                       <option value={48}>48</option>
@@ -1007,22 +1028,22 @@ export const StoreSection: React.FC = () => {
 
           {/* 4. Expandable Direct Live Partner Search Strip */}
           {showPartnerSearchBar && (
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 bg-slate-100/90 dark:bg-slate-950 text-slate-900 dark:text-white rounded-xl p-4 border border-slate-200 dark:border-slate-800 space-y-3 transition-colors">
+            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                  <div className="text-xs font-bold text-slate-900 dark:text-white">
                     Direct Partner Site Search
                   </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-                    Choose a partner store to open live search results using your current query.
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Select a partner store to launch live search results with your current query.
                   </p>
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                  <div className="flex flex-wrap bg-white dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 gap-0.5">
+                  <div className="flex flex-wrap bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/80 gap-1">
                     {(
                       [
-                        { name: 'Amazon', activeClass: 'bg-amber-500 text-slate-950' },
+                        { name: 'Amazon', activeClass: 'bg-amber-400 text-slate-950' },
                         { name: 'AliExpress', activeClass: 'bg-red-600 text-white' },
                         { name: 'Shopz BD', activeClass: 'bg-emerald-500 text-slate-950' },
                         { name: 'Star Tech', activeClass: 'bg-orange-600 text-white' },
@@ -1036,10 +1057,10 @@ export const StoreSection: React.FC = () => {
                         key={plat.name}
                         type="button"
                         onClick={() => setTargetPlatform(plat.name)}
-                        className={`px-2.5 min-h-[40px] py-1 text-[11px] font-bold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                        className={`px-2.5 min-h-[40px] sm:min-h-[36px] py-1 text-[11px] font-bold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                           targetPlatform === plat.name
-                            ? `${plat.activeClass} shadow-xs`
-                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
+                            ? `${plat.activeClass} shadow-2xs`
+                            : 'text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
                         }`}
                       >
                         {plat.name}
@@ -1054,7 +1075,7 @@ export const StoreSection: React.FC = () => {
                     onClick={() =>
                       recordAffiliateClick(`partner-search-${targetPlatform.toLowerCase()}`, targetPlatform)
                     }
-                    className={`px-4 min-h-[44px] py-2 font-extrabold text-xs rounded-xl transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap ${getStoreCtaClasses(
+                    className={`px-4 h-11 font-bold text-xs rounded-xl transition-colors shadow-xs cursor-pointer flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap ${getStoreCtaClasses(
                       targetPlatform
                     )}`}
                   >
@@ -1065,7 +1086,7 @@ export const StoreSection: React.FC = () => {
                         ? `Search ${targetPlatform}`
                         : `Open ${targetPlatform}`}
                     </span>
-                    <ExternalLink className="w-3.5 h-3.5" />
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                   </a>
                 </div>
               </div>
