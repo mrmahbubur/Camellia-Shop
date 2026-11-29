@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowUp, ShieldCheck, ExternalLink } from 'lucide-react';
+import { ArrowUp, ShieldCheck, ExternalLink, X, Shield, FileText, Mail } from 'lucide-react';
 import { useProducts } from '../context/ProductsContext';
 import { isStaticHostedWithoutApi, resolveApiUrl } from '../utils/apiClient';
 
@@ -19,9 +19,12 @@ const DEFAULT_OWNER_CREDIT: OwnerCredit = {
   gravatarUrl: 'https://gravatar.com/mrxshahin'
 };
 
+type LegalDialogTab = 'privacy' | 'terms' | 'contact' | null;
+
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const { setSelectedCategory, setSelectedStoreFilter, storefrontCopy } = useProducts();
   const [owner, setOwner] = useState<OwnerCredit>(DEFAULT_OWNER_CREDIT);
+  const [legalDialog, setLegalDialog] = useState<LegalDialogTab>(null);
 
   useEffect(() => {
     if (isStaticHostedWithoutApi()) return;
@@ -267,7 +270,31 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             © {new Date().getFullYear()} {storefrontCopy.siteName} · Owned by {owner.displayName}.
           </div>
 
-          <div className="flex items-center gap-4 sm:gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+            <button
+              type="button"
+              onClick={() => setLegalDialog('privacy')}
+              className="min-h-[44px] px-2 hover:text-slate-200 transition-colors cursor-pointer py-1.5 inline-flex items-center gap-1"
+            >
+              <Shield className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Privacy Policy</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setLegalDialog('terms')}
+              className="min-h-[44px] px-2 hover:text-slate-200 transition-colors cursor-pointer py-1.5 inline-flex items-center gap-1"
+            >
+              <FileText className="w-3.5 h-3.5 text-amber-400" />
+              <span>Terms of Service</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setLegalDialog('contact')}
+              className="min-h-[44px] px-2 hover:text-slate-200 transition-colors cursor-pointer py-1.5 inline-flex items-center gap-1"
+            >
+              <Mail className="w-3.5 h-3.5 text-sky-400" />
+              <span>Contact</span>
+            </button>
             <button
               type="button"
               onClick={() => onNavigate('store')}
@@ -286,6 +313,157 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </div>
         </div>
       </div>
+
+      {legalDialog && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="legal-dialog-title"
+          onClick={() => setLegalDialog(null)}
+        >
+          <div
+            className="w-full max-w-lg bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80">
+              <div className="flex items-center gap-2">
+                {legalDialog === 'privacy' && <Shield className="w-4 h-4 text-emerald-500" />}
+                {legalDialog === 'terms' && <FileText className="w-4 h-4 text-amber-500" />}
+                {legalDialog === 'contact' && <Mail className="w-4 h-4 text-sky-500" />}
+                <h2 id="legal-dialog-title" className="text-sm font-bold">
+                  {legalDialog === 'privacy'
+                    ? 'Privacy Policy'
+                    : legalDialog === 'terms'
+                    ? 'Terms of Service'
+                    : 'Contact & Support'}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLegalDialog(null)}
+                aria-label="Close dialog"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300 max-h-[70dvh] overflow-y-auto">
+              {legalDialog === 'privacy' && (
+                <>
+                  <p>
+                    <strong>What data we collect and why:</strong> {storefrontCopy.siteName} is a curated affiliate storefront. We do not collect user accounts, passwords, payment card details, or personal addresses.
+                  </p>
+                  <p>
+                    <strong>Anonymous preferences &amp; region detection:</strong> To remember your saved shortlist, theme preference, and relevant currency/region recommendations, we store non-personal state in your browser&apos;s local storage alongside an optional randomized anonymous session ID.
+                  </p>
+                  <p>
+                    <strong>IP addresses &amp; analytics:</strong> Your raw IP address is never stored on disk or inside visitor profiles. Country-level region estimates come only from transient network headers, GeoIP lookups (when configured), or browser language headers, and rate-limiting uses one-way ephemeral hashed keys in memory.
+                  </p>
+                  <p>
+                    <strong>Third-party partner checkout:</strong> When you open a product link, checkout occurs directly on the partner store (Amazon, AliExpress, Shopz BD, Star Tech, BanglaShoppers, Illin BD, Releva BD, or ExonHost), governed by that retailer&apos;s privacy policy.
+                  </p>
+                </>
+              )}
+
+              {legalDialog === 'terms' && (
+                <>
+                  <p>
+                    <strong>Affiliate &amp; Partner Curation:</strong> {storefrontCopy.siteName} curates product listings and partner links across Amazon, AliExpress, Shopz BD, Star Tech, BanglaShoppers, Illin BD, Releva BD, and ExonHost. Clicking outbound links may earn a qualifying affiliate commission at no extra cost to you.
+                  </p>
+                  <p>
+                    <strong>Pricing &amp; Availability Disclaimer:</strong> Reference prices shown on cards are historical or catalog snapshots. Live prices, promotions, stock status, warranty terms, shipping rates, and return policies are determined solely on each partner&apos;s website at checkout.
+                  </p>
+                  <p>
+                    <strong>Permitted Use:</strong> Automated scraping, abusive request bursts, or unauthorized interference with API endpoints is prohibited and subject to automated rate limiting.
+                  </p>
+                </>
+              )}
+
+              {legalDialog === 'contact' && (
+                <>
+                  <p>
+                    For catalog corrections, broken partner links, privacy requests, or affiliate inquiries, reach the store owner directly:
+                  </p>
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-3.5 space-y-2">
+                    <div>
+                      <span className="font-semibold text-slate-900 dark:text-white">Owner: </span>
+                      <span>{owner.displayName}</span>
+                    </div>
+                    <div>
+                      <span className="font-semibold text-slate-900 dark:text-white">Email: </span>
+                      <a
+                        href={`mailto:${owner.email}`}
+                        className="text-amber-600 dark:text-amber-400 underline break-all"
+                      >
+                        {owner.email}
+                      </a>
+                    </div>
+                    <div>
+                      <span className="font-semibold text-slate-900 dark:text-white">Profile: </span>
+                      <a
+                        href={owner.gravatarUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-amber-600 dark:text-amber-400 underline inline-flex items-center gap-1"
+                      >
+                        <span>{owner.gravatarUrl}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div className="px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-900/60">
+              <div className="flex items-center gap-2 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setLegalDialog('privacy')}
+                  className={`px-2 py-1 rounded cursor-pointer ${
+                    legalDialog === 'privacy'
+                      ? 'bg-slate-900 text-white dark:bg-amber-400 dark:text-slate-950 font-semibold'
+                      : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                  }`}
+                >
+                  Privacy
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLegalDialog('terms')}
+                  className={`px-2 py-1 rounded cursor-pointer ${
+                    legalDialog === 'terms'
+                      ? 'bg-slate-900 text-white dark:bg-amber-400 dark:text-slate-950 font-semibold'
+                      : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                  }`}
+                >
+                  Terms
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLegalDialog('contact')}
+                  className={`px-2 py-1 rounded cursor-pointer ${
+                    legalDialog === 'contact'
+                      ? 'bg-slate-900 text-white dark:bg-amber-400 dark:text-slate-950 font-semibold'
+                      : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                  }`}
+                >
+                  Contact
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLegalDialog(null)}
+                className="min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-800 text-white text-xs font-semibold cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </footer>
   );
 };

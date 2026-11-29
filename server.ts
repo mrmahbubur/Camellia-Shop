@@ -1,10 +1,26 @@
 import express from 'express';
-import type { NextFunction, Request, Response } from 'express';
-import crypto from 'node:crypto';
+import type { Request, Response } from 'express';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import dotenv from 'dotenv';
+import { serverConfig } from './server/config.ts';
+import {
+  affiliateConfigUpdateSchema,
+  apiRateLimiter,
+  catalogQuerySchema,
+  clickInputSchema,
+  createCorsMiddleware,
+  createHelmetMiddleware,
+  enforceHttpsInProduction,
+  eventInputSchema,
+  internalControlSchema,
+  internalRateLimiter,
+  isAuthorizedInternalRequest,
+  isSafeOutboundGeoIpUrl,
+  profileDeleteSchema,
+  recommendationsInputSchema,
+  sanitizedErrorHandler
+} from './server/middleware/security.ts';
 import {
   DEFAULT_STOREFRONT,
   type StorefrontConfig,
@@ -53,10 +69,8 @@ import {
 } from './src/utils/seoSchema.ts';
 import { normalizeTenantId, resolveRequestTenantId } from './src/utils/apiClient.ts';
 
-dotenv.config();
-
-const PORT = Number(process.env.PORT || 3000);
-const IS_PROD = process.env.NODE_ENV === 'production';
+const PORT = serverConfig.port;
+const IS_PROD = serverConfig.isProd;
 const ROOT_DIR = process.cwd();
 const WORKSPACE_DATA_DIR = path.join(ROOT_DIR, 'data');
 const TMP_DATA_DIR = path.join(os.tmpdir(), 'camellia-shop-data');
@@ -238,61 +252,7 @@ function withDbLock<T>(fn: (db: StoreDb) => Promise<{ db: StoreDb; result: T }>)
   return next;
 }
 
-function isAuthorizedInternalRequest(req: Request): boolean {
-  const configuredSecret = process.env.SITE_CONTROL_SECRET?.trim();
-  if (configuredSecret) {
-    const authHeader = req.headers.authorization || '';
-    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
-    return token.length > 0 && token === configuredSecret;
-  }
-
-  const remote = req.ip || req.socket.remoteAddress || '';
-  return (
-    remote === '127.0.0.1' ||
-    remote === '::1' ||
-    remote === '::ffff:127.0.0.1'
-  );
-}
-
-// Ephemeral in-memory rate limiting (hashed requester key, never stored on disk or returned)
-const RATE_WINDOW_MS = 60 * 1000;
-const RATE_MAX_REQUESTS = Number(process.env.API_RATE_LIMIT_MAX || 120);
-const rateSalt = crypto.randomBytes(16).toString('hex');
-const rateBuckets = new Map<string, { count: number; resetAt: number }>();
-
-function rateLimitApi(req: Request, res: Response, next: NextFunction): void {
-  const now = Date.now();
-  const rawAddr = req.ip || req.socket.remoteAddress || 'anon';
-  const bucketKey = crypto
-    .createHmac('sha256', rateSalt)
-    .update(rawAddr)
-    .digest('hex')
-    .slice(0, 16);
-
-  if (rateBuckets.size > 5000) {
-    for (const [k, v] of rateBuckets.entries()) {
-      if (v.resetAt <= now) rateBuckets.delete(k);
-    }
-  }
-
-  const existing = rateBuckets.get(bucketKey);
-  if (!existing || existing.resetAt <= now) {
-    rateBuckets.set(bucketKey, { count: 1, resetAt: now + RATE_WINDOW_MS });
-    next();
-    return;
-  }
-
-  existing.count += 1;
-  if (existing.count > RATE_MAX_REQUESTS) {
-    res.setHeader('Retry-After', String(Math.ceil((existing.resetAt - now) / 1000)));
-    res.status(429).json({
-      error: 'Too many requests. Please retry shortly.'
-    });
-    return;
-  }
-
-  next();
-}
+// Security auth, constant-time token comparison, and rate limiters are imported from ./server/middleware/security.ts
 
 // Live FX rates cache (1 hour TTL)
 interface RatesCache {
@@ -504,8 +464,8 @@ function mapCountryToRegion(cc: string): {
 }
 
 async function lookupGeoIpCountryIfConfigured(req: Request): Promise<string> {
-  const template = process.env.GEOIP_PROVIDER_URL?.trim();
-  if (!template) return '';
+  const template = serverConfig.geoipProviderUrl;
+  if (!template || !isSafeOutboundGeoIpUrl(template)) return '';
 
   const forwardedFor = req.headers['x-forwarded-for'];
   const firstForwarded = Array.isArray(forwardedFor)
@@ -530,8 +490,10 @@ async function lookupGeoIpCountryIfConfigured(req: Request): Promise<string> {
       ? template.replace('{ip}', encodeURIComponent(clientIp))
       : `${template}${template.includes('?') ? '&' : '?'}ip=${encodeURIComponent(clientIp)}`;
 
+    if (!isSafeOutboundGeoIpUrl(endpoint)) return '';
+
     const headers: Record<string, string> = { Accept: 'application/json' };
-    const apiKey = process.env.GEOIP_API_KEY?.trim();
+    const apiKey = serverConfig.geoipApiKey;
     if (apiKey) {
       headers.Authorization = `Bearer ${apiKey}`;
     }
@@ -705,35 +667,23 @@ async function startServer() {
   await ensureDb();
 
   const app = express();
+  app.disable('x-powered-by');
   app.set('trust proxy', 1);
 
-  // Explicit CORS support for GitHub Pages + optional VITE_API_BASE_URL
-  app.use((req, res, next) => {
-    const allowed = process.env.ALLOWED_ORIGINS?.trim();
-    const origin = req.headers.origin;
-    res.setHeader('Vary', 'Origin, X-Tenant-Id, X-Storefront-Id');
-    if (origin) {
-      const allowList = allowed && allowed !== '*' ? allowed.split(',').map((s) => s.trim()) : null;
-      const originAllowed = !allowList || allowList.includes(origin);
-      if (originAllowed) {
-        res.setHeader('Access-Control-Allow-Origin', origin);
-        res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
-        res.setHeader(
-          'Access-Control-Allow-Headers',
-          'Content-Type,Authorization,X-Tenant-Id,X-Storefront-Id'
-        );
-        res.setHeader('Access-Control-Expose-Headers', 'X-Tenant-Id');
-        res.setHeader('Access-Control-Max-Age', '600');
-      }
-    }
-    if (req.method === 'OPTIONS') {
-      res.status(204).end();
-      return;
-    }
-    next();
-  });
+  const CORS_VARY_HEADER = 'Origin, X-Tenant-Id, X-Storefront-Id';
+  const CORS_ALLOWED_HEADERS = 'Content-Type,Authorization,X-Tenant-Id,X-Storefront-Id';
 
-  app.use('/api', rateLimitApi);
+  app.use(enforceHttpsInProduction);
+  app.use(createHelmetMiddleware());
+  app.use(
+    createCorsMiddleware({
+      varyHeader: CORS_VARY_HEADER,
+      allowedHeaders: CORS_ALLOWED_HEADERS
+    })
+  );
+
+  app.use('/api/internal', internalRateLimiter);
+  app.use('/api', apiRateLimiter);
   app.use(express.json({ limit: '256kb' }));
 
   app.get('/api/health', async (_req, res) => {
@@ -858,9 +808,13 @@ async function startServer() {
         })
       };
     });
-    const store = typeof req.query.store === 'string' ? req.query.store.trim() : '';
-    const category = typeof req.query.category === 'string' ? req.query.category.trim() : '';
-    const q = typeof req.query.q === 'string' ? req.query.q.trim().toLowerCase() : '';
+    const queryParsed = catalogQuerySchema.safeParse(req.query);
+    if (!queryParsed.success) {
+      res.status(400).json({ error: 'Invalid catalog filter parameters.' });
+      return;
+    }
+    const { store, category } = queryParsed.data;
+    const q = queryParsed.data.q.toLowerCase();
 
     const filtered = records.filter((item) => {
       if (store && store !== 'all' && item.originStore !== store) return false;
@@ -890,46 +844,37 @@ async function startServer() {
   });
 
   const handleRecommendations = async (req: Request, res: Response) => {
-    const source = req.method === 'POST' ? (req.body as Record<string, unknown>) : req.query;
-
-    const detected = await detectNetworkRegion(req);
-    const region: VisitorRegionCode = isValidRegionCode(source?.region)
-      ? source.region
-      : detected.regionCode;
-
-    const need: BuyingNeed = isValidNeed(source?.need) ? source.need : 'balanced';
-
-    const rawBudget =
-      typeof source?.budgetUsd === 'number'
-        ? source.budgetUsd
-        : typeof source?.budgetUsd === 'string' && source.budgetUsd.trim() !== ''
-        ? Number(source.budgetUsd)
-        : null;
-    if (rawBudget !== null && (!Number.isFinite(rawBudget) || rawBudget < 0 || rawBudget > 50000)) {
-      res.status(400).json({ error: 'budgetUsd must be a finite number between 0 and 50000.' });
+    const rawSource = req.method === 'POST' ? (req.body as Record<string, unknown>) : req.query;
+    const parsedInput = recommendationsInputSchema.safeParse(rawSource || {});
+    if (!parsedInput.success) {
+      res.status(400).json({
+        error:
+          parsedInput.error.issues[0]?.message ||
+          'budgetUsd must be a finite number between 0 and 50000.'
+      });
       return;
     }
 
-    const rawPreferredStore =
-      typeof source?.preferredStore === 'string' ? source.preferredStore.trim() : 'all';
+    const detected = await detectNetworkRegion(req);
+    const region: VisitorRegionCode = isValidRegionCode(parsedInput.data.region)
+      ? parsedInput.data.region
+      : detected.regionCode;
+
+    const need: BuyingNeed = isValidNeed(parsedInput.data.need) ? parsedInput.data.need : 'balanced';
+    const rawBudget = parsedInput.data.budgetUsd;
+
+    const rawPreferredStore = parsedInput.data.preferredStore || 'all';
     const preferredStore: PartnerStoreOrigin | 'all' = VALID_STORES.has(
       rawPreferredStore as PartnerStoreOrigin
     )
       ? (rawPreferredStore as PartnerStoreOrigin)
       : 'all';
 
-    const rawLimit =
-      typeof source?.limit === 'number'
-        ? source.limit
-        : typeof source?.limit === 'string'
-        ? Number(source.limit)
-        : 8;
-    const limit =
-      Number.isFinite(rawLimit) && rawLimit >= 1 ? Math.min(24, Math.floor(rawLimit)) : 8;
+    const limit = parsedInput.data.limit;
 
     const sessionId =
-      typeof source?.sessionId === 'string' && /^[a-zA-Z0-9_-]{8,64}$/.test(source.sessionId)
-        ? source.sessionId
+      parsedInput.data.sessionId && /^[a-zA-Z0-9_-]{8,64}$/.test(parsedInput.data.sessionId)
+        ? parsedInput.data.sessionId
         : '';
 
     const db = await ensureDb();
@@ -996,43 +941,30 @@ async function startServer() {
   app.get('/api/buying-guide', handleRecommendations);
   app.post('/api/buying-guide', handleRecommendations);
 
-  const VALID_EVENT_TYPES = new Set([
-    'view_category',
-    'view_store',
-    'save_item',
-    'outbound_click',
-    'buying_guide'
-  ]);
-
   app.post('/api/events', async (req, res) => {
-    const body = req.body as Record<string, unknown>;
-    if (!body || typeof body !== 'object' || Array.isArray(body)) {
-      res.status(400).json({ error: 'JSON object body required' });
-      return;
-    }
-
-    const eventType = typeof body.eventType === 'string' ? body.eventType.trim() : '';
-    if (!VALID_EVENT_TYPES.has(eventType)) {
+    const parsedEvent = eventInputSchema.safeParse(req.body);
+    if (!parsedEvent.success) {
       res.status(400).json({
-        error: 'Invalid eventType. Allowed: view_category, view_store, save_item, outbound_click, buying_guide'
+        error:
+          'Invalid event payload. Allowed eventType: view_category, view_store, save_item, outbound_click, buying_guide'
       });
       return;
     }
 
+    const { eventType } = parsedEvent.data;
     const sessionId =
-      typeof body.sessionId === 'string' && /^[a-zA-Z0-9_-]{8,64}$/.test(body.sessionId)
-        ? body.sessionId
+      parsedEvent.data.sessionId && /^[a-zA-Z0-9_-]{8,64}$/.test(parsedEvent.data.sessionId)
+        ? parsedEvent.data.sessionId
         : '';
 
-    const category =
-      typeof body.category === 'string' ? body.category.trim().slice(0, 64) : '';
+    const category = parsedEvent.data.category ? parsedEvent.data.category.slice(0, 64) : '';
     const store =
-      typeof body.store === 'string' && VALID_STORES.has(body.store.trim() as PartnerStoreOrigin)
-        ? body.store.trim()
+      parsedEvent.data.store && VALID_STORES.has(parsedEvent.data.store as PartnerStoreOrigin)
+        ? parsedEvent.data.store
         : '';
     const productId =
-      typeof body.productId === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(body.productId.trim())
-        ? body.productId.trim()
+      parsedEvent.data.productId && /^[a-zA-Z0-9_-]{1,80}$/.test(parsedEvent.data.productId)
+        ? parsedEvent.data.productId
         : '';
 
     // Never accept or store raw search queries or raw IP addresses
@@ -1089,15 +1021,18 @@ async function startServer() {
     const querySession = typeof req.query.sessionId === 'string' ? req.query.sessionId : '';
     const bodySession =
       req.body && typeof (req.body as { sessionId?: unknown }).sessionId === 'string'
-        ? ((req.body as { sessionId: string }).sessionId)
+        ? (req.body as { sessionId: string }).sessionId
         : '';
-    const sessionId = (querySession || bodySession).trim();
+    const parsedProfile = profileDeleteSchema.safeParse({
+      sessionId: (querySession || bodySession).trim()
+    });
 
-    if (!/^[a-zA-Z0-9_-]{8,64}$/.test(sessionId)) {
+    if (!parsedProfile.success) {
       res.status(400).json({ error: 'Valid anonymous sessionId is required to clear profile.' });
       return;
     }
 
+    const { sessionId } = parsedProfile.data;
     const removed = await withDbLock(async (db) => {
       const existed = Boolean(db.profiles[sessionId]);
       delete db.profiles[sessionId];
@@ -1108,8 +1043,8 @@ async function startServer() {
   });
 
   app.post('/api/clicks', async (req, res) => {
-    const body = req.body as { targetId?: unknown };
-    const rawKey = typeof body?.targetId === 'string' ? body.targetId.trim() : '';
+    const parsedClick = clickInputSchema.safeParse(req.body || {});
+    const rawKey = parsedClick.success ? parsedClick.data.targetId || '' : '';
     const key = /^[a-zA-Z0-9_-]{1,80}$/.test(rawKey) ? rawKey : 'outbound';
     const count = await withDbLock(async (db) => {
       db.clicks[key] = (db.clicks[key] || 0) + 1;
@@ -1124,15 +1059,13 @@ async function startServer() {
       return;
     }
 
-    const body = req.body as {
-      tenantId?: unknown;
-      affiliateConfig?: StorefrontAffiliateOverride;
-    };
-    if (!body || typeof body !== 'object' || !body.affiliateConfig || typeof body.affiliateConfig !== 'object') {
-      res.status(400).json({ error: 'affiliateConfig object is required' });
+    const parsedBody = affiliateConfigUpdateSchema.safeParse(req.body);
+    if (!parsedBody.success) {
+      res.status(400).json({ error: 'Valid affiliateConfig object is required.' });
       return;
     }
 
+    const body = parsedBody.data;
     const tenantId = resolveRequestTenantId({
       bodyTenantId: body.tenantId,
       url: req.originalUrl || req.url,
@@ -1142,20 +1075,21 @@ async function startServer() {
 
     const updated = await withDbLock(async (db) => {
       const base = getTenantStorefront(db, tenantId);
+      const incomingAffiliate = body.affiliateConfig as StorefrontAffiliateOverride;
       const nextStorefront = sanitizeStorefrontConfig({
         ...base,
         affiliateConfig: resolveStorefrontAffiliateConfig({
           aliexpress: {
             ...base.affiliateConfig.aliexpress,
-            ...(body.affiliateConfig?.aliexpress || {}),
+            ...(incomingAffiliate.aliexpress || {}),
             categories: {
               ...base.affiliateConfig.aliexpress.categories,
-              ...(body.affiliateConfig?.aliexpress?.categories || {})
+              ...(incomingAffiliate.aliexpress?.categories || {})
             }
           },
           amazon: {
             ...base.affiliateConfig.amazon,
-            ...(body.affiliateConfig?.amazon || {})
+            ...(incomingAffiliate.amazon || {})
           }
         }),
         updatedAt: new Date().toISOString()
@@ -1180,28 +1114,20 @@ async function startServer() {
       return;
     }
 
-    const body = req.body as {
-      tenantId?: unknown;
-      instruction?: unknown;
-      command?: unknown;
-    };
+    const parsedControl = internalControlSchema.safeParse(req.body);
+    if (!parsedControl.success) {
+      res.status(400).json({ error: 'instruction string (1-2000 chars) is required' });
+      return;
+    }
+
+    const body = parsedControl.data;
     const tenantId = resolveRequestTenantId({
-      bodyTenantId: body?.tenantId,
+      bodyTenantId: body.tenantId,
       url: req.originalUrl || req.url,
       query: req.query as Record<string, unknown>,
       headers: req.headers
     });
-    const instruction =
-      typeof body?.instruction === 'string'
-        ? body.instruction
-        : typeof body?.command === 'string'
-        ? body.command
-        : '';
-
-    if (!instruction.trim() || instruction.length > 2000) {
-      res.status(400).json({ error: 'instruction string (1-2000 chars) is required' });
-      return;
-    }
+    const instruction = (body.instruction || body.command || '').trim();
 
     try {
       const result = await withDbLock(async (db) => {
@@ -1216,8 +1142,8 @@ async function startServer() {
       });
       res.json(result);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Unable to apply storefront update';
-      res.status(500).json({ error: msg });
+      console.error('Internal storefront control error:', err instanceof Error ? err.message : 'Unknown');
+      res.status(500).json({ error: 'Unable to apply storefront update. Please try again.' });
     }
   });
 
@@ -1225,7 +1151,7 @@ async function startServer() {
     const canonicalOrigin = resolveRequestOrigin(req.headers, {
       encrypted: Boolean((req.socket as { encrypted?: boolean } | undefined)?.encrypted),
       expressProtocol: req.protocol,
-      appUrl: process.env.APP_URL
+      appUrl: serverConfig.appUrl
     });
     res.type('text/plain').send(buildRobotsTxt(canonicalOrigin));
   });
@@ -1234,7 +1160,7 @@ async function startServer() {
     const canonicalOrigin = resolveRequestOrigin(req.headers, {
       encrypted: Boolean((req.socket as { encrypted?: boolean } | undefined)?.encrypted),
       expressProtocol: req.protocol,
-      appUrl: process.env.APP_URL
+      appUrl: serverConfig.appUrl
     });
     res.type('application/xml').send(buildSitemapXml(canonicalOrigin));
   });
@@ -1263,7 +1189,7 @@ async function startServer() {
         const canonicalOrigin = resolveRequestOrigin(_req.headers, {
           encrypted: Boolean((_req.socket as { encrypted?: boolean } | undefined)?.encrypted),
           expressProtocol: _req.protocol,
-          appUrl: process.env.APP_URL
+          appUrl: serverConfig.appUrl
         });
         const db = await ensureDb();
         const tenantId = resolveTenantId(_req);
@@ -1284,6 +1210,8 @@ async function startServer() {
     app.use(express.static(distDir));
     app.get('*', sendVerifiedIndex);
   }
+
+  app.use(sanitizedErrorHandler);
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Camellia Shop server listening on http://0.0.0.0:${PORT}`);

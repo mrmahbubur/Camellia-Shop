@@ -2,8 +2,8 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches-ignore:
-      - gh-pages
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -31,7 +31,11 @@ jobs:
         with:
           enablement: true
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm install --no-fund
+      - name: Verify tests and types
+        run: |
+          npm test
+          npm run lint
       - name: Build with Vite
         env:
           VITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}/

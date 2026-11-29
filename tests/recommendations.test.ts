@@ -1375,3 +1375,82 @@ test('BD shop products always format prices in Taka (৳) regardless of selected
   );
 });
 
+import { serverConfig } from '../server/config.ts';
+import {
+  eventInputSchema,
+  internalControlSchema,
+  isOriginAllowedForRequest,
+  isSafeOutboundGeoIpUrl,
+  profileDeleteSchema,
+  recommendationsInputSchema,
+  timingSafeEqualSecret
+} from '../server/middleware/security.ts';
+
+test('Security & structure hardening matches Website Security & Structure Guide', () => {
+  // 1. Centralized config and names-only .env.example
+  assert.ok(serverConfig.port >= 1 && serverConfig.port <= 65535);
+  assert.ok(serverConfig.apiRateLimitMax >= 10);
+  const envExample = fs.readFileSync(path.join(ROOT, '.env.example'), 'utf8');
+  for (const rawLine of envExample.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    assert.ok(
+      /^[A-Z0-9_]+=$/.test(line),
+      `Expected .env.example line to be NAME= with no value, got "${line}"`
+    );
+  }
+  const serverTs = fs.readFileSync(path.join(ROOT, 'server.ts'), 'utf8');
+  const controllerTs = fs.readFileSync(path.join(ROOT, 'server/siteController.ts'), 'utf8');
+  assert.equal(serverTs.includes('process.env.'), false, 'server.ts should read env via server/config.ts');
+  assert.equal(
+    controllerTs.includes('process.env.'),
+    false,
+    'server/siteController.ts should read env via server/config.ts'
+  );
+
+  // 2. SSRF protection blocks loopback, link-local metadata, private IPv4/IPv6, and plain HTTP
+  assert.equal(isSafeOutboundGeoIpUrl('http://ipapi.co/{ip}/json/'), false);
+  assert.equal(isSafeOutboundGeoIpUrl('https://127.0.0.1/lookup'), false);
+  assert.equal(isSafeOutboundGeoIpUrl('https://169.254.169.254/latest/meta-data/'), false);
+  assert.equal(isSafeOutboundGeoIpUrl('https://10.0.0.5/geo'), false);
+  assert.equal(isSafeOutboundGeoIpUrl('https://192.168.1.1/geo'), false);
+  assert.equal(isSafeOutboundGeoIpUrl('https://localhost/geo'), false);
+  assert.equal(isSafeOutboundGeoIpUrl('https://ipapi.co/{ip}/json/'), true);
+
+  // 3. Constant-time token comparison and CORS enforcement
+  assert.equal(timingSafeEqualSecret('correct-secret-123', 'correct-secret-123'), true);
+  assert.equal(timingSafeEqualSecret('wrong-secret-123', 'correct-secret-123'), false);
+  assert.equal(timingSafeEqualSecret('', 'correct-secret-123'), false);
+
+  const mockReq = {
+    headers: { host: 'camellia.example.com' }
+  } as unknown as import('express').Request;
+  assert.equal(isOriginAllowedForRequest('https://camellia.example.com', mockReq, true), true);
+  assert.equal(isOriginAllowedForRequest('https://evil.attacker.com', mockReq, true), false);
+  assert.equal(isOriginAllowedForRequest('http://localhost:5173', mockReq, true), false);
+
+  // 4. Zod schema input validation
+  assert.equal(recommendationsInputSchema.safeParse({ budgetUsd: -5 }).success, false);
+  assert.equal(recommendationsInputSchema.safeParse({ budgetUsd: 100, limit: 6 }).success, true);
+  assert.equal(eventInputSchema.safeParse({ eventType: 'invalid_action' }).success, false);
+  assert.equal(eventInputSchema.safeParse({ eventType: 'save_item', productId: 'item-1' }).success, true);
+  assert.equal(profileDeleteSchema.safeParse({ sessionId: 'short' }).success, false);
+  assert.equal(internalControlSchema.safeParse({ instruction: '' }).success, false);
+
+  // 5. Helmet, HTTPS redirect, rate limiters, README, SEO files, and Legal dialogs
+  assert.ok(serverTs.includes('enforceHttpsInProduction'));
+  assert.ok(serverTs.includes('createHelmetMiddleware'));
+  assert.ok(serverTs.includes('internalRateLimiter'));
+  assert.ok(serverTs.includes('sanitizedErrorHandler'));
+  assert.ok(fs.existsSync(path.join(ROOT, 'README.md')), 'Expected README.md at repository root');
+  assert.ok(fs.existsSync(path.join(ROOT, 'public/sitemap.xml')), 'Expected public/sitemap.xml');
+  const robotsTxt = fs.readFileSync(path.join(ROOT, 'public/robots.txt'), 'utf8');
+  assert.ok(robotsTxt.includes('Disallow: /api/internal/'));
+
+  const footerTsx = fs.readFileSync(path.join(ROOT, 'src/components/Footer.tsx'), 'utf8');
+  assert.ok(footerTsx.includes('Privacy Policy'));
+  assert.ok(footerTsx.includes('Terms of Service'));
+  assert.ok(footerTsx.includes('Contact'));
+});
+
+

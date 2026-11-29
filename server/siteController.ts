@@ -2,6 +2,7 @@ import { GoogleGenAI, Type } from '@google/genai';
 import type { PartnerStoreOrigin } from '../src/utils/regionProfile.ts';
 import { type ProductCategory } from '../src/data/catalogRecords.ts';
 import { DEFAULT_SEO_DESCRIPTION } from '../src/utils/seoSchema.ts';
+import { serverConfig } from './config.ts';
 import {
   isBlockedAffiliateUrl,
   resolvePartnerProductUrl,
@@ -212,7 +213,7 @@ function normalizeStorefront(raw?: Partial<StorefrontConfig> | null): Storefront
 let aiClient: GoogleGenAI | null = null;
 
 function getAiClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = serverConfig.geminiApiKey;
   if (!apiKey) {
     throw new Error('Server-side GEMINI_API_KEY is not configured in environment secrets.');
   }
