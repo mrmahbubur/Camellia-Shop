@@ -1,41 +1,21 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
-  Search,
-  SlidersHorizontal,
   ShoppingBag,
   ShoppingCart,
   Eye,
   ExternalLink,
-  Grid,
-  List,
   Package,
-  Compass,
   ShieldCheck,
-  Cpu,
   Layers,
-  Watch,
-  Headphones,
-  Laptop,
-  Zap,
-  Building2,
   Check,
-  Cloud,
-  Droplets,
   X,
-  RotateCcw,
-  ChevronDown,
-  ChevronUp
+  RotateCcw
 } from 'lucide-react';
 import { EcomProduct, ProductCategory } from '../data/unifiedProductsData';
 import { getContextualSponsors } from '../data/sponsorsData';
 import { useProducts } from '../context/ProductsContext';
 import { useCart } from '../context/CartContext';
-import {
-  REGION_ORDER,
-  REGION_PROFILES,
-  VisitorRegionCode,
-  PartnerStoreOrigin
-} from '../utils/regionProfile';
+import type { PartnerStoreOrigin } from '../utils/regionProfile';
 import {
   STORE_CATEGORIES,
   SearchScope,
@@ -51,9 +31,12 @@ import {
 } from '../utils/catalogSearch';
 import { ModernProductModal } from './ModernProductModal';
 import { ProductCompareDock } from './ProductCompareDock';
-import { SearchSuggestionsDropdown } from './SearchSuggestionsDropdown';
 import { ResilientImage } from './ResilientImage';
 import { AliExpressEventBanner } from './AliExpressEventBanner';
+import {
+  StoreControlWorkbench,
+  type PartnerStoreLinkConfig
+} from './StoreControlWorkbench';
 
 export const StoreSection: React.FC = () => {
   const { formatPrice, addToCart, toUsdAmount, cart } = useCart();
@@ -97,15 +80,9 @@ export const StoreSection: React.FC = () => {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [pageSize, setPageSize] = useState<number>(48);
   const [visibleCount, setVisibleCount] = useState<number>(48);
-  const [showAdvancedSearch, setShowAdvancedSearch] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
-  );
-  const [showPartnerSearchBar, setShowPartnerSearchBar] = useState<boolean>(false);
 
-  // Suggestions UI state
-  const [isSuggestOpen, setIsSuggestOpen] = useState<boolean>(false);
+  // Recent search terms state
   const [recentSearches, setRecentSearches] = useState<string[]>(() => loadRecentSearches());
-  const searchBoxWrapperRef = useRef<HTMLDivElement | null>(null);
 
   // Direct external partner search target
   const [targetPlatform, setTargetPlatform] = useState<PartnerStoreOrigin>('Amazon');
@@ -114,19 +91,6 @@ export const StoreSection: React.FC = () => {
   const [comparedProducts, setComparedProducts] = useState<EcomProduct[]>([]);
 
   const savedIds = useMemo(() => new Set(cart.map((c) => c.product.id)), [cart]);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        searchBoxWrapperRef.current &&
-        !searchBoxWrapperRef.current.contains(event.target as Node)
-      ) {
-        setIsSuggestOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
 
   useEffect(() => {
     setVisibleCount(pageSize);
@@ -144,6 +108,89 @@ export const StoreSection: React.FC = () => {
   ]);
 
   const categories = STORE_CATEGORIES;
+
+  const storeCounts = useMemo(() => {
+    const counts: Record<'all' | PartnerStoreOrigin, number> = {
+      all: products.length,
+      Amazon: 0,
+      AliExpress: 0,
+      'Shopz BD': 0,
+      'Releva BD': 0,
+      ExonHost: 0,
+      BanglaShoppers: 0,
+      'Illin BD': 0,
+      'Star Tech': 0
+    };
+    for (const item of products) {
+      if (item.originStore in counts) {
+        counts[item.originStore] += 1;
+      }
+    }
+    return counts;
+  }, [products]);
+
+  const partnerLinks: PartnerStoreLinkConfig[] = useMemo(
+    () => [
+      {
+        store: 'Amazon',
+        href: amazonStoreUrl,
+        trackingKey: 'store-header-amazon',
+        accentTextClass: 'text-amber-600 dark:text-amber-400'
+      },
+      {
+        store: 'AliExpress',
+        href: aliexpressStoreUrl,
+        trackingKey: 'store-header-aliexpress',
+        accentTextClass: 'text-red-600 dark:text-red-400'
+      },
+      {
+        store: 'Shopz BD',
+        href: shopzStoreUrl,
+        trackingKey: 'store-header-shopz',
+        accentTextClass: 'text-emerald-600 dark:text-emerald-400'
+      },
+      {
+        store: 'Releva BD',
+        href: relevaStoreUrl,
+        trackingKey: 'store-header-releva',
+        accentTextClass: 'text-teal-600 dark:text-teal-400'
+      },
+      {
+        store: 'ExonHost',
+        href: exonhostStoreUrl,
+        trackingKey: 'store-header-exonhost',
+        accentTextClass: 'text-sky-600 dark:text-sky-400'
+      },
+      {
+        store: 'BanglaShoppers',
+        href: banglashoppersStoreUrl,
+        trackingKey: 'store-header-banglashoppers',
+        accentTextClass: 'text-rose-600 dark:text-rose-400'
+      },
+      {
+        store: 'Illin BD',
+        href: illinStoreUrl,
+        trackingKey: 'store-header-illin',
+        accentTextClass: 'text-cyan-600 dark:text-cyan-400'
+      },
+      {
+        store: 'Star Tech',
+        href: startechStoreUrl,
+        trackingKey: 'store-header-startech',
+        accentTextClass: 'text-orange-600 dark:text-orange-400'
+      }
+    ],
+    [
+      amazonStoreUrl,
+      aliexpressStoreUrl,
+      shopzStoreUrl,
+      relevaStoreUrl,
+      exonhostStoreUrl,
+      banglashoppersStoreUrl,
+      illinStoreUrl,
+      startechStoreUrl
+    ]
+  );
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {
@@ -359,32 +406,27 @@ export const StoreSection: React.FC = () => {
     if (clean.length >= 2) {
       setRecentSearches(saveRecentSearch(clean));
     }
-    setIsSuggestOpen(false);
   };
 
   const handleSelectSuggestionCategory = (cat: ProductCategory) => {
     setSelectedCategory(cat);
     setSearchQuery('');
-    setIsSuggestOpen(false);
   };
 
   const handleSelectSuggestionBrand = (brand: string) => {
     setSelectedBrand(brand);
     setSearchQuery('');
     setRecentSearches(saveRecentSearch(brand));
-    setIsSuggestOpen(false);
   };
 
   const handleSelectSuggestionStore = (store: PartnerStoreOrigin) => {
     setStoreFilter(store);
     setSelectedCategory('All Departments (Mega Store)');
-    setIsSuggestOpen(false);
   };
 
   const handleSelectSuggestionProduct = (product: EcomProduct) => {
     setHighlightedProductId(product.id);
     setRecentSearches(saveRecentSearch(product.title));
-    setIsSuggestOpen(false);
     setActiveQuickViewProduct(product);
   };
 
@@ -473,626 +515,55 @@ export const StoreSection: React.FC = () => {
       className="pt-6 sm:pt-8 pb-12 sm:pb-16 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 scroll-mt-14 sm:scroll-mt-16 transition-colors"
     >
       <div className="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
-        {/* Quick Partner Store Links Under Head Bar */}
-        <div className="mb-4 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl px-3.5 py-2.5 sm:px-4 shadow-2xs flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5 transition-colors">
-          <div className="flex items-center justify-between gap-2 shrink-0">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span className="text-slate-900 dark:text-white font-bold whitespace-nowrap">
-                Official Partner Stores
-              </span>
-              <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
-              <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                8 Verified Partners
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 overflow-x-auto sm:overflow-visible sm:flex-wrap pb-0.5 sm:pb-0 scrollbar-none min-w-0">
-            <a
-              href={amazonStoreUrl}
-              target="_blank"
-              rel="nofollow sponsored noopener noreferrer"
-              onClick={() => recordAffiliateClick('store-header-amazon', 'Amazon')}
-              className="group flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/80 hover:bg-amber-50 dark:hover:bg-amber-500/15 border border-slate-200/90 dark:border-slate-700/80 hover:border-amber-400/80 px-3 min-h-[44px] sm:min-h-[38px] py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Package className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-              <span>Amazon</span>
-              <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors shrink-0" />
-            </a>
-
-            <a
-              href={aliexpressStoreUrl}
-              target="_blank"
-              rel="nofollow sponsored noopener noreferrer"
-              onClick={() => recordAffiliateClick('store-header-aliexpress', 'AliExpress')}
-              className="group flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/80 hover:bg-red-50 dark:hover:bg-red-500/15 border border-slate-200/90 dark:border-slate-700/80 hover:border-red-400/80 px-3 min-h-[44px] sm:min-h-[38px] py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <ShoppingBag className="w-3.5 h-3.5 text-red-600 dark:text-red-400 shrink-0" />
-              <span>AliExpress</span>
-              <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors shrink-0" />
-            </a>
-
-            <a
-              href={shopzStoreUrl}
-              target="_blank"
-              rel="nofollow sponsored noopener noreferrer"
-              onClick={() => recordAffiliateClick('store-header-shopz', 'Shopz BD')}
-              className="group flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/80 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 border border-slate-200/90 dark:border-slate-700/80 hover:border-emerald-400/80 px-3 min-h-[44px] sm:min-h-[38px] py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Building2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span>Shopz BD</span>
-              <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors shrink-0" />
-            </a>
-
-            <a
-              href={relevaStoreUrl}
-              target="_blank"
-              rel="nofollow sponsored noopener noreferrer"
-              onClick={() => recordAffiliateClick('store-header-releva', 'Releva BD')}
-              className="group flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/80 hover:bg-teal-50 dark:hover:bg-teal-500/15 border border-slate-200/90 dark:border-slate-700/80 hover:border-teal-400/80 px-3 min-h-[44px] sm:min-h-[38px] py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Layers className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
-              <span>Releva BD</span>
-              <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors shrink-0" />
-            </a>
-
-            <a
-              href={exonhostStoreUrl}
-              target="_blank"
-              rel="nofollow sponsored noopener noreferrer"
-              onClick={() => recordAffiliateClick('store-header-exonhost', 'ExonHost')}
-              className="group flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/80 hover:bg-sky-50 dark:hover:bg-sky-500/15 border border-slate-200/90 dark:border-slate-700/80 hover:border-sky-400/80 px-3 min-h-[44px] sm:min-h-[38px] py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Cloud className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
-              <span>ExonHost</span>
-              <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors shrink-0" />
-            </a>
-
-            <a
-              href={banglashoppersStoreUrl}
-              target="_blank"
-              rel="nofollow sponsored noopener noreferrer"
-              onClick={() => recordAffiliateClick('store-header-banglashoppers', 'BanglaShoppers')}
-              className="group flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/80 hover:bg-rose-50 dark:hover:bg-rose-500/15 border border-slate-200/90 dark:border-slate-700/80 hover:border-rose-400/80 px-3 min-h-[44px] sm:min-h-[38px] py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Droplets className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
-              <span>BanglaShoppers</span>
-              <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors shrink-0" />
-            </a>
-
-            <a
-              href={illinStoreUrl}
-              target="_blank"
-              rel="nofollow sponsored noopener noreferrer"
-              onClick={() => recordAffiliateClick('store-header-illin', 'Illin BD')}
-              className="group flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/80 hover:bg-cyan-50 dark:hover:bg-cyan-500/15 border border-slate-200/90 dark:border-slate-700/80 hover:border-cyan-400/80 px-3 min-h-[44px] sm:min-h-[38px] py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Zap className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 shrink-0" />
-              <span>Illin BD</span>
-              <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors shrink-0" />
-            </a>
-
-            <a
-              href={startechStoreUrl}
-              target="_blank"
-              rel="nofollow sponsored noopener noreferrer"
-              onClick={() => recordAffiliateClick('store-header-startech', 'Star Tech')}
-              className="group flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/80 hover:bg-orange-50 dark:hover:bg-orange-500/15 border border-slate-200/90 dark:border-slate-700/80 hover:border-orange-400/80 px-3 min-h-[44px] sm:min-h-[38px] py-1.5 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Laptop className="w-3.5 h-3.5 text-orange-600 dark:text-orange-400 shrink-0" />
-              <span>Star Tech</span>
-              <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors shrink-0" />
-            </a>
-          </div>
-        </div>
-
-        {/* CATEGORIES & COMPLETE SEARCH SYSTEM WORKBENCH */}
-        <div className="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs mb-6 space-y-4 transition-colors">
-          {/* 1. Department & Category Switcher Row + View/Options Toolbar */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3.5 border-b border-slate-100 dark:border-slate-800">
-            <div
-              role="tablist"
-              aria-label="Product categories"
-              className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none max-w-full flex-1 min-w-0"
-            >
-              {categories.map((c) => {
-                const count = categoryCounts[c] || 0;
-                const isSelected = selectedCategory === c;
-                const isShopzTab = c === 'Shopz BD Tech Deals';
-                const isStarTechTab = c === 'Star Tech BD Gadgets';
-                const isBanglaShoppersTab = c === 'BanglaShoppers Beauty';
-                const isIllinTab = c === 'Illin BD Home & Tech';
-                const isRelevaTab = c === 'Releva BD Picks';
-                const isCloudTab = c === 'Cloud Hosting & Domains';
-                const isAliExpressTab = c === 'AliExpress Global Picks';
-                const isMegaStoreTab = c === 'All Departments (Mega Store)';
-
-                const iconColorClass = isSelected
-                  ? 'text-amber-400 dark:text-slate-950'
-                  : isShopzTab
-                  ? 'text-emerald-600 dark:text-emerald-400'
-                  : isStarTechTab
-                  ? 'text-orange-600 dark:text-orange-400'
-                  : isBanglaShoppersTab
-                  ? 'text-rose-600 dark:text-rose-400'
-                  : isIllinTab
-                  ? 'text-cyan-600 dark:text-cyan-400'
-                  : isRelevaTab
-                  ? 'text-teal-600 dark:text-teal-400'
-                  : isCloudTab
-                  ? 'text-sky-600 dark:text-sky-400'
-                  : isAliExpressTab
-                  ? 'text-red-600 dark:text-red-400'
-                  : 'text-slate-500 dark:text-slate-400';
-
-                return (
-                  <button
-                    key={c}
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => setSelectedCategory(c)}
-                    className={`px-3 min-h-[44px] sm:min-h-[40px] py-1.5 text-xs rounded-xl border transition-colors whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 shrink-0 ${
-                      isSelected
-                        ? 'bg-slate-900 dark:bg-amber-400 border-slate-900 dark:border-amber-400 text-white dark:text-slate-950 font-bold shadow-xs'
-                        : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white'
-                    }`}
-                  >
-                    {isMegaStoreTab && <Compass className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
-                    {isAliExpressTab && <ShoppingBag className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
-                    {isBanglaShoppersTab && <Droplets className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
-                    {isStarTechTab && <Watch className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
-                    {(isShopzTab || isRelevaTab || isIllinTab) && (
-                      <Building2 className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />
-                    )}
-                    {isCloudTab && <Cloud className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
-                    {c.includes('Audio') && <Headphones className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
-                    {c.includes('Computers') && <Laptop className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
-                    {c.includes('Wearables') && <Watch className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
-                    {c.includes('Smart Home') && <Zap className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
-                    {c.includes('Electronics') && <Cpu className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
-
-                    <span>{c}</span>
-                    <span
-                      className={`text-[11px] font-mono tabular-nums ${
-                        isSelected
-                          ? 'text-amber-300 dark:text-slate-800'
-                          : 'text-slate-400 dark:text-slate-500'
-                      }`}
-                    >
-                      {count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* View Mode Toggle + Advanced Search Options Toggle */}
-            <div className="flex items-center gap-2 shrink-0 justify-between md:justify-end">
-              <button
-                type="button"
-                onClick={() => setShowAdvancedSearch((prev) => !prev)}
-                aria-expanded={showAdvancedSearch}
-                className={`h-11 px-3.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-2 cursor-pointer whitespace-nowrap transition-colors ${
-                  showAdvancedSearch
-                    ? 'bg-slate-900 dark:bg-slate-800 border-slate-900 dark:border-slate-700 text-white dark:text-slate-100'
-                    : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200'
-                }`}
-              >
-                <SlidersHorizontal
-                  className={`w-3.5 h-3.5 shrink-0 ${
-                    showAdvancedSearch ? 'text-amber-400' : 'text-amber-600 dark:text-amber-400'
-                  }`}
-                />
-                <span>Search Options</span>
-                {activeFilterCount > 0 && (
-                  <span className="font-mono tabular-nums text-[11px] font-bold text-amber-500 dark:text-amber-400">
-                    ({activeFilterCount})
-                  </span>
-                )}
-                {showAdvancedSearch ? (
-                  <ChevronUp className="w-3.5 h-3.5 opacity-70 shrink-0" />
-                ) : (
-                  <ChevronDown className="w-3.5 h-3.5 opacity-70 shrink-0" />
-                )}
-              </button>
-
-              <div className="inline-flex items-center h-11 bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 p-1 rounded-xl shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setViewMode('grid')}
-                  className={`h-9 w-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
-                    viewMode === 'grid'
-                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                  title="Grid View"
-                  aria-label="Grid view"
-                >
-                  <Grid className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode('list')}
-                  className={`h-9 w-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
-                    viewMode === 'list'
-                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                  title="List View"
-                  aria-label="List view"
-                >
-                  <List className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* 2. Primary Search Input with Live Search Suggestions & Search Scope */}
-          <div className="flex flex-col lg:flex-row lg:items-stretch gap-2.5 text-xs">
-            <div ref={searchBoxWrapperRef} className="relative flex-1 min-w-0">
-              <form
-                role="search"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleCommitSearch(searchQuery);
-                }}
-                className="flex flex-col sm:flex-row items-stretch gap-2"
-              >
-                <div className="relative flex-1 min-w-0">
-                  <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-                  <input
-                    id="catalog-search-input"
-                    type="search"
-                    name="q"
-                    placeholder="Search all products, brands, specs, ASINs, categories, or partner stores..."
-                    value={searchQuery}
-                    onFocus={() => setIsSuggestOpen(true)}
-                    onChange={(e) => {
-                      setSearchQuery(e.target.value);
-                      setIsSuggestOpen(true);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Escape') {
-                        setIsSuggestOpen(false);
-                      }
-                    }}
-                    aria-label="Search store catalog with suggestions"
-                    aria-expanded={isSuggestOpen}
-                    aria-autocomplete="list"
-                    className={`w-full h-11 pl-10 ${
-                      searchQuery ? 'pr-20' : 'pr-4'
-                    } bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-amber-400 focus:bg-white dark:focus:bg-slate-900 text-xs sm:text-sm transition-colors`}
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery('')}
-                      aria-label="Clear search query"
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-900 dark:hover:text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                      <span>Clear</span>
-                    </button>
-                  )}
-                </div>
-
-                {/* Search In Scope Selector */}
-                <select
-                  value={searchScope}
-                  onChange={(e) => setSearchScope(e.target.value as SearchScope)}
-                  aria-label="Search field scope"
-                  className="h-11 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-xl px-3 text-xs font-semibold focus:ring-2 focus:ring-amber-400 focus:outline-hidden cursor-pointer shrink-0"
-                >
-                  <option value="all">Search: All Fields</option>
-                  <option value="title-brand">Search: Title &amp; Brand</option>
-                  <option value="specs-tags">Search: Specs &amp; Details</option>
-                  <option value="category-store">Search: Category &amp; Store</option>
-                </select>
-
-                <button
-                  type="submit"
-                  className="h-11 px-5 bg-slate-900 dark:bg-amber-400 hover:bg-slate-800 dark:hover:bg-amber-300 text-white dark:text-slate-950 font-bold text-xs rounded-xl transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap shadow-xs"
-                >
-                  <Search className="w-3.5 h-3.5 shrink-0" />
-                  <span>Search Catalog</span>
-                </button>
-              </form>
-
-              <SearchSuggestionsDropdown
-                isOpen={isSuggestOpen}
-                query={searchQuery}
-                suggestions={searchSuggestions}
-                onSelectQuery={handleCommitSearch}
-                onRemoveRecent={(term) => setRecentSearches(removeRecentSearch(term))}
-                onClearRecent={() => setRecentSearches(clearRecentSearches())}
-                onSelectCategory={handleSelectSuggestionCategory}
-                onSelectBrand={handleSelectSuggestionBrand}
-                onSelectStore={handleSelectSuggestionStore}
-                onSelectProduct={handleSelectSuggestionProduct}
-                onClose={() => setIsSuggestOpen(false)}
-              />
-            </div>
-
-            {/* Direct Live Partner Search Trigger */}
-            <button
-              type="button"
-              onClick={() => setShowPartnerSearchBar((prev) => !prev)}
-              aria-expanded={showPartnerSearchBar}
-              className={`h-11 px-4 rounded-xl border font-semibold text-xs inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 whitespace-nowrap transition-colors ${
-                showPartnerSearchBar
-                  ? 'bg-amber-50 dark:bg-amber-500/15 border-amber-300 dark:border-amber-500/40 text-amber-950 dark:text-amber-300'
-                  : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100'
-              }`}
-            >
-              <ExternalLink className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-              <span>Live Partner Search</span>
-              {showPartnerSearchBar ? (
-                <ChevronUp className="w-3.5 h-3.5 opacity-70 shrink-0" />
-              ) : (
-                <ChevronDown className="w-3.5 h-3.5 opacity-70 shrink-0" />
-              )}
-            </button>
-          </div>
-
-          {/* Quick Search Chips Strip */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none text-xs">
-            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 pr-1 shrink-0 whitespace-nowrap">
-              Quick Filters:
-            </span>
-            {[
-              'Smartwatch',
-              'POEDAGAR Watch',
-              'COSRX',
-              'Wireless Earbuds',
-              'Portable Fan',
-              'Laptop',
-              'Coffee Maker',
-              'USB-C Dock',
-              'Power Station',
-              'Monitor'
-            ].map((term) => {
-              const active = searchQuery.trim().toLowerCase() === term.toLowerCase();
-              return (
-                <button
-                  key={term}
-                  type="button"
-                  onClick={() => handleCommitSearch(active ? '' : term)}
-                  className={`px-3 min-h-[40px] sm:min-h-[36px] py-1.5 rounded-lg border text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    active
-                      ? 'bg-slate-900 dark:bg-amber-400 border-slate-900 dark:border-amber-400 text-white dark:text-slate-950 font-bold'
-                      : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 font-medium hover:border-slate-300 dark:hover:border-slate-600 hover:text-slate-950 dark:hover:text-white'
-                  }`}
-                >
-                  {term}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* 3. All Advanced Search Options Panel (Collapsible on all screens) */}
-          {showAdvancedSearch && (
-            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3 text-xs">
-              {/* Granular Options Grid: Category Dropdown, Brand, Price Status, Min/Max Price, Region, Sort, Page Size */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 items-end">
-                {/* Category Select */}
-                <label className="flex flex-col gap-1.5 min-w-0">
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
-                    Department / Category
-                  </span>
-                  <select
-                    value={selectedCategory}
-                    onChange={(e) => setSelectedCategory(e.target.value)}
-                    aria-label="Filter by category"
-                    className="h-11 w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-xl px-2.5 text-xs font-medium focus:ring-2 focus:ring-amber-400 focus:outline-hidden cursor-pointer"
-                  >
-                    {categories.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat} ({categoryCounts[cat] || 0})
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                {/* Brand Filter */}
-                <label className="flex flex-col gap-1.5 min-w-0">
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
-                    Brand (<span className="font-mono tabular-nums">{availableBrands.length}</span>)
-                  </span>
-                  <select
-                    value={selectedBrand}
-                    onChange={(e) => setSelectedBrand(e.target.value)}
-                    aria-label="Filter by brand"
-                    className="h-11 w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-xl px-2.5 text-xs font-medium focus:ring-2 focus:ring-amber-400 focus:outline-hidden cursor-pointer"
-                  >
-                    <option value="all">All Brands</option>
-                    {availableBrands.map((b) => (
-                      <option key={b.brand} value={b.brand}>
-                        {b.brand} ({b.count})
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                {/* Pricing Status Filter */}
-                <label className="flex flex-col gap-1.5 min-w-0">
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
-                    Price Display
-                  </span>
-                  <select
-                    value={priceStatusFilter}
-                    onChange={(e) => setPriceStatusFilter(e.target.value as PriceStatusFilter)}
-                    aria-label="Filter by price status"
-                    className="h-11 w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-xl px-2.5 text-xs font-medium focus:ring-2 focus:ring-amber-400 focus:outline-hidden cursor-pointer"
-                  >
-                    <option value="all">All Listings</option>
-                    <option value="priced">With Listed Price Only</option>
-                    <option value="live-at-partner">Live Price on Partner</option>
-                  </select>
-                </label>
-
-                {/* Price Range (Min - Max) */}
-                <div className="flex flex-col gap-1.5 min-w-0">
-                  <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                    <span className="truncate">Price Range (USD)</span>
-                    <span className="font-mono text-slate-800 dark:text-slate-200 tabular-nums shrink-0">
-                      ${minPriceUsd} – {maxPriceUsd >= 1000 ? 'All' : `$${maxPriceUsd}`}
-                    </span>
-                  </div>
-                  <div className="h-11 flex items-center gap-2 px-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl">
-                    <input
-                      type="number"
-                      inputMode="numeric"
-                      min={0}
-                      max={980}
-                      step={5}
-                      value={minPriceUsd}
-                      onChange={(e) =>
-                        setMinPriceUsd(Math.max(0, Math.min(Number(e.target.value) || 0, maxPriceUsd)))
-                      }
-                      aria-label="Minimum USD price"
-                      placeholder="Min"
-                      className="w-14 py-1 px-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-mono tabular-nums text-slate-800 dark:text-slate-100 focus:outline-hidden focus:ring-1 focus:ring-amber-400 shrink-0"
-                    />
-                    <input
-                      type="range"
-                      min={20}
-                      max={1000}
-                      step={20}
-                      value={maxPriceUsd}
-                      onChange={(e) => {
-                        const nextMax = Number(e.target.value);
-                        setMaxPriceUsd(nextMax);
-                        if (minPriceUsd > nextMax) setMinPriceUsd(nextMax);
-                      }}
-                      aria-label="Maximum USD price cap"
-                      className="flex-1 min-w-0 accent-slate-900 dark:accent-amber-400 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg cursor-pointer"
-                    />
-                  </div>
-                </div>
-
-                {/* Region Priority */}
-                <label className="flex flex-col gap-1.5 min-w-0">
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1 truncate">
-                    <Compass className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span className="truncate">Shopping Region</span>
-                  </span>
-                  <select
-                    value={visitorRegion}
-                    onChange={(e) => setVisitorRegion(e.target.value as VisitorRegionCode)}
-                    aria-label="Shopping region"
-                    className="h-11 w-full bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-xl px-2.5 text-xs font-medium focus:ring-2 focus:ring-amber-400 focus:outline-hidden cursor-pointer"
-                  >
-                    {REGION_ORDER.map((code) => (
-                      <option key={code} value={code}>
-                        {REGION_PROFILES[code].label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                {/* Sort & Per-Page */}
-                <div className="flex flex-col gap-1.5 min-w-0">
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
-                    Sort &amp; Per Page
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    <select
-                      value={sortBy}
-                      onChange={(e) => setSortBy(e.target.value as CatalogSortBy)}
-                      aria-label="Sort products"
-                      className="flex-1 min-w-0 h-11 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-xl px-2.5 text-xs font-medium focus:ring-2 focus:ring-amber-400 focus:outline-hidden cursor-pointer"
-                    >
-                      <option value="relevance">Best Match</option>
-                      <option value="featured">Featured Order</option>
-                      <option value="price-asc">Price: Low to High</option>
-                      <option value="price-desc">Price: High to Low</option>
-                      <option value="title-asc">Name: A–Z</option>
-                      <option value="title-desc">Name: Z–A</option>
-                    </select>
-                    <select
-                      value={pageSize}
-                      onChange={(e) => setPageSize(Number(e.target.value))}
-                      aria-label="Results per page"
-                      className="w-[4.25rem] h-11 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 rounded-xl px-2 text-xs font-mono tabular-nums focus:ring-2 focus:ring-amber-400 focus:outline-hidden cursor-pointer shrink-0"
-                    >
-                      <option value={24}>24</option>
-                      <option value={48}>48</option>
-                      <option value={120}>120</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* 4. Expandable Direct Live Partner Search Strip */}
-          {showPartnerSearchBar && (
-            <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-slate-900 dark:text-white">
-                    Direct Partner Site Search
-                  </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Select a partner store to launch live search results with your current query.
-                  </p>
-                </div>
-
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                  <div className="flex flex-wrap bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/80 gap-1">
-                    {(
-                      [
-                        { name: 'Amazon', activeClass: 'bg-amber-400 text-slate-950' },
-                        { name: 'AliExpress', activeClass: 'bg-red-600 text-white' },
-                        { name: 'Shopz BD', activeClass: 'bg-emerald-500 text-slate-950' },
-                        { name: 'Star Tech', activeClass: 'bg-orange-600 text-white' },
-                        { name: 'BanglaShoppers', activeClass: 'bg-rose-500 text-white' },
-                        { name: 'Illin BD', activeClass: 'bg-cyan-400 text-slate-950' },
-                        { name: 'Releva BD', activeClass: 'bg-teal-400 text-slate-950' },
-                        { name: 'ExonHost', activeClass: 'bg-sky-400 text-slate-950' }
-                      ] as const
-                    ).map((plat) => (
-                      <button
-                        key={plat.name}
-                        type="button"
-                        onClick={() => setTargetPlatform(plat.name)}
-                        className={`px-2.5 min-h-[40px] sm:min-h-[36px] py-1 text-[11px] font-bold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                          targetPlatform === plat.name
-                            ? `${plat.activeClass} shadow-2xs`
-                            : 'text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
-                        }`}
-                      >
-                        {plat.name}
-                      </button>
-                    ))}
-                  </div>
-
-                  <a
-                    href={livePartnerSearchHref}
-                    target="_blank"
-                    rel="nofollow sponsored noopener noreferrer"
-                    onClick={() =>
-                      recordAffiliateClick(`partner-search-${targetPlatform.toLowerCase()}`, targetPlatform)
-                    }
-                    className={`px-4 h-11 font-bold text-xs rounded-xl transition-colors shadow-xs cursor-pointer flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap ${getStoreCtaClasses(
-                      targetPlatform
-                    )}`}
-                  >
-                    <span>
-                      {targetPlatform === 'Amazon' ||
-                      targetPlatform === 'Shopz BD' ||
-                      targetPlatform === 'Releva BD'
-                        ? `Search ${targetPlatform}`
-                        : `Open ${targetPlatform}`}
-                    </span>
-                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                  </a>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
+        {/* Unified Partner Stores, Categories & Customizable Search Workbench */}
+        <StoreControlWorkbench
+          totalCatalogCount={products.length}
+          storeCounts={storeCounts}
+          partnerLinks={partnerLinks}
+          storeFilter={storeFilter}
+          onSelectStoreFilter={setStoreFilter}
+          categories={categories}
+          categoryCounts={categoryCounts}
+          selectedCategory={selectedCategory}
+          onSelectCategory={setSelectedCategory}
+          availableBrands={availableBrands}
+          selectedBrand={selectedBrand}
+          onSelectBrand={setSelectedBrand}
+          priceStatusFilter={priceStatusFilter}
+          onChangePriceStatusFilter={setPriceStatusFilter}
+          minPriceUsd={minPriceUsd}
+          maxPriceUsd={maxPriceUsd}
+          onChangeMinPriceUsd={setMinPriceUsd}
+          onChangeMaxPriceUsd={setMaxPriceUsd}
+          visitorRegion={visitorRegion}
+          onChangeVisitorRegion={setVisitorRegion}
+          sortBy={sortBy}
+          onChangeSortBy={setSortBy}
+          pageSize={pageSize}
+          onChangePageSize={setPageSize}
+          viewMode={viewMode}
+          onChangeViewMode={setViewMode}
+          searchQuery={searchQuery}
+          onChangeSearchQuery={setSearchQuery}
+          onCommitSearch={handleCommitSearch}
+          searchScope={searchScope}
+          onChangeSearchScope={setSearchScope}
+          searchSuggestions={searchSuggestions}
+          onRemoveRecentSearch={(term) => setRecentSearches(removeRecentSearch(term))}
+          onClearRecentSearches={() => setRecentSearches(clearRecentSearches())}
+          onSelectSuggestionCategory={handleSelectSuggestionCategory}
+          onSelectSuggestionBrand={handleSelectSuggestionBrand}
+          onSelectSuggestionStore={handleSelectSuggestionStore}
+          onSelectSuggestionProduct={handleSelectSuggestionProduct}
+          activeFilterCount={activeFilterCount}
+          hasActiveFilter={hasActiveFilter}
+          onResetFilters={handleClearFilters}
+          targetPlatform={targetPlatform}
+          onChangeTargetPlatform={setTargetPlatform}
+          livePartnerSearchHref={livePartnerSearchHref}
+          livePartnerCtaClasses={getStoreCtaClasses(targetPlatform)}
+          onRecordAffiliateClick={recordAffiliateClick}
+        />
 
         {/* Active Filter Summary & Removable Filter Chips */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5 text-xs text-slate-600 dark:text-slate-400">
