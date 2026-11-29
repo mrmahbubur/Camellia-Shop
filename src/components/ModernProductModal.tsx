@@ -70,6 +70,7 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
         highlights: product.highlights,
         specs: product.specs,
         image: product.mainImage,
+        fallbackImage: product.fallbackImage,
         nativePrice: product.nativePrice,
         nativeCurrency: product.nativeCurrency,
         priceStatus: product.priceStatus,
@@ -197,6 +198,7 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
               >
                 <ResilientImage
                   src={currentImage}
+                  fallbackSrc={product.fallbackImage}
                   alt={product.title}
                   priority
                   className={`transition-transform duration-300 object-contain ${
@@ -235,7 +237,7 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
                           : 'border-slate-200 dark:border-slate-700 opacity-70 hover:opacity-100'
                       }`}
                     >
-                      <ResilientImage src={img} alt="Thumbnail view" className="w-full h-full object-contain" />
+                      <ResilientImage src={img} fallbackSrc={product.fallbackImage} alt="Thumbnail view" className="w-full h-full object-contain" />
                     </button>
                   ))}
                 </div>

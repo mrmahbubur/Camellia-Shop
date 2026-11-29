@@ -9,29 +9,34 @@ const DEFAULT_RESPONSIVE_SIZES =
 
 interface ResilientImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   src: string;
+  fallbackSrc?: string;
   alt: string;
   priority?: boolean;
 }
 
 export const ResilientImage: React.FC<ResilientImageProps> = ({
   src,
+  fallbackSrc,
   alt,
   className,
   onError,
   priority = false,
   sizes,
   srcSet,
+  referrerPolicy,
   ...rest
 }) => {
-  const [imgSrc, setImgSrc] = useState<string>(src || fallbackWorkspaceImg);
+  const [imgSrc, setImgSrc] = useState<string>(src || fallbackSrc || fallbackWorkspaceImg);
 
   useEffect(() => {
-    setImgSrc(src || fallbackWorkspaceImg);
-  }, [src]);
+    setImgSrc(src || fallbackSrc || fallbackWorkspaceImg);
+  }, [src, fallbackSrc]);
 
   const resolvedAlt = alt?.trim() || 'Partner store product photo';
   const resolvedSrcSet =
     srcSet || (imgSrc && !imgSrc.startsWith('data:') ? `${imgSrc} 1x` : undefined);
+  const resolvedReferrerPolicy =
+    referrerPolicy ?? (imgSrc.startsWith('http') ? 'no-referrer' : undefined);
 
   return (
     <img
@@ -43,8 +48,16 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : 'auto'}
       decoding="async"
+      referrerPolicy={resolvedReferrerPolicy}
       onError={(e) => {
-        if (imgSrc !== fallbackWorkspaceImg && imgSrc !== INLINE_SVG_PLACEHOLDER) {
+        if (
+          fallbackSrc &&
+          imgSrc !== fallbackSrc &&
+          imgSrc !== fallbackWorkspaceImg &&
+          imgSrc !== INLINE_SVG_PLACEHOLDER
+        ) {
+          setImgSrc(fallbackSrc);
+        } else if (imgSrc !== fallbackWorkspaceImg && imgSrc !== INLINE_SVG_PLACEHOLDER) {
           setImgSrc(fallbackWorkspaceImg);
         } else if (imgSrc !== INLINE_SVG_PLACEHOLDER) {
           setImgSrc(INLINE_SVG_PLACEHOLDER);

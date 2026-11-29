@@ -28,6 +28,7 @@ export interface Product {
   highlights: string[];
   specs: { label: string; value: string }[];
   image: string;
+  fallbackImage?: string;
   originStore?: PartnerStoreName;
   affiliateUrl?: string;
 }

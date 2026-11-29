@@ -104,6 +104,7 @@ export interface EcomProduct {
   urlKind?: 'product' | 'portal' | 'category';
   imageIsIllustrative?: boolean;
   mainImage: string;
+  fallbackImage?: string;
   galleryImages: string[];
   description: string;
   highlights: string[];
@@ -116,9 +117,16 @@ export interface EcomProduct {
 export function hydrateCatalogRecord(record: CatalogRecord): EcomProduct {
   const manifestImage = PRODUCT_IMAGE_MANIFEST[record.id];
   const isGeneratedManifestImage = Boolean(manifestImage && /\/gen-[^/]+$/i.test(manifestImage));
-  const mainImage = manifestImage || IMAGE_ASSET_MAP[record.imageKey] || heroWorkspaceImg;
-  const secondaryImage = IMAGE_ASSET_MAP[record.secondaryImageKey] || mainImage;
-  const galleryImages = manifestImage
+  const localFallback = manifestImage || IMAGE_ASSET_MAP[record.imageKey] || heroWorkspaceImg;
+  const externalImg =
+    typeof record.externalImageUrl === 'string' && record.externalImageUrl.startsWith('https://')
+      ? record.externalImageUrl
+      : undefined;
+  const mainImage = externalImg || localFallback;
+  const secondaryImage = IMAGE_ASSET_MAP[record.secondaryImageKey] || localFallback;
+  const galleryImages = externalImg
+    ? [externalImg]
+    : manifestImage
     ? [manifestImage]
     : mainImage === secondaryImage
     ? [mainImage]
@@ -143,11 +151,13 @@ export function hydrateCatalogRecord(record: CatalogRecord): EcomProduct {
     deliveryEstimate: record.deliveryEstimate,
     affiliateUrl: record.affiliateUrl,
     urlKind: record.urlKind,
-    imageIsIllustrative:
-      manifestImage && !isGeneratedManifestImage
-        ? false
-        : Boolean(record.imageIsIllustrative || isGeneratedManifestImage),
+    imageIsIllustrative: externalImg
+      ? false
+      : manifestImage && !isGeneratedManifestImage
+      ? false
+      : Boolean(record.imageIsIllustrative || isGeneratedManifestImage),
     mainImage,
+    fallbackImage: localFallback,
     galleryImages,
     description: record.description,
     highlights: record.highlights,

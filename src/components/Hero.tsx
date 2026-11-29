@@ -165,6 +165,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
         highlights: product.highlights,
         specs: product.specs,
         image: product.mainImage,
+        fallbackImage: product.fallbackImage,
         nativePrice: product.nativePrice,
         nativeCurrency: product.nativeCurrency,
         priceStatus: product.priceStatus,
@@ -499,6 +500,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
                   >
                     <ResilientImage
                       src={activeSpotlight.mainImage}
+                      fallbackSrc={activeSpotlight.fallbackImage}
                       alt={activeSpotlight.title}
                       priority
                       className="max-w-full max-h-full w-auto h-auto object-contain responsive-card-media"
@@ -637,6 +639,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
                         >
                           <ResilientImage
                             src={item.mainImage}
+                            fallbackSrc={item.fallbackImage}
                             alt={item.title}
                             className="w-8 h-8 sm:w-9 sm:h-9 rounded object-contain bg-white p-0.5 shrink-0 border border-slate-200 dark:border-slate-700"
                           />

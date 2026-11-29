@@ -396,9 +396,18 @@ export function resolvePartnerProductUrl({
     return trimmed.includes('aff=') ? trimmed : EXONHOST_AFFILIATE_URL;
   }
   if (originStore === 'Shopz BD' || trimmed.includes('shopz.com.bd')) {
-    if (trimmed.includes('ref=')) return trimmed;
-    const sep = trimmed.includes('?') ? '&' : '?';
-    return `${trimmed}${sep}ref=mahbubur-rahman-shahin`;
+    if (trimmed.includes('ref=mahbubur-rahman-shahin')) return trimmed;
+    try {
+      const parsed = new URL(trimmed);
+      parsed.searchParams.set('ref', 'mahbubur-rahman-shahin');
+      return parsed.toString();
+    } catch {
+      const cleaned = trimmed.replace(/([?&])ref=[^&]*(&?)/gi, (_m, sep, tail) =>
+        sep === '?' && tail ? '?' : tail ? '&' : ''
+      );
+      const sep = cleaned.includes('?') ? '&' : '?';
+      return `${cleaned}${sep}ref=mahbubur-rahman-shahin`;
+    }
   }
   if (
     originStore === 'Amazon' ||

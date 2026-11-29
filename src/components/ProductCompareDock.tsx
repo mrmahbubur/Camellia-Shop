@@ -59,6 +59,7 @@ export const ProductCompareDock: React.FC<ProductCompareDockProps> = ({
             <div key={p.id} className="relative group shrink-0">
               <ResilientImage
                 src={p.mainImage}
+                fallbackSrc={p.fallbackImage}
                 alt={p.title}
                 className="w-9 h-9 sm:w-10 sm:h-10 object-contain bg-white p-0.5 rounded-lg border border-slate-700"
               />
@@ -142,6 +143,7 @@ export const ProductCompareDock: React.FC<ProductCompareDockProps> = ({
                     <div className="flex items-center gap-3">
                       <ResilientImage
                         src={p.mainImage}
+                        fallbackSrc={p.fallbackImage}
                         alt={p.title}
                         className="w-16 h-16 object-contain bg-white p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 shrink-0"
                       />
@@ -206,6 +208,7 @@ export const ProductCompareDock: React.FC<ProductCompareDockProps> = ({
                       <th key={p.id} className="p-3 font-bold text-slate-900 dark:text-white text-center">
                         <ResilientImage
                           src={p.mainImage}
+                          fallbackSrc={p.fallbackImage}
                           alt={p.title}
                           className="w-20 h-20 object-contain bg-white p-1.5 rounded-lg mx-auto mb-2 border border-slate-200 dark:border-slate-700"
                         />

@@ -403,6 +403,7 @@ export const StoreSection: React.FC = () => {
         highlights: product.highlights,
         specs: product.specs,
         image: product.mainImage,
+        fallbackImage: product.fallbackImage,
         nativePrice: product.nativePrice,
         nativeCurrency: product.nativeCurrency,
         priceStatus: product.priceStatus,
@@ -1275,6 +1276,7 @@ export const StoreSection: React.FC = () => {
                   <div className="relative w-full aspect-[4/3] bg-white p-2 sm:p-3 overflow-hidden flex items-center justify-center border-b border-slate-100 dark:border-slate-800 shrink-0">
                     <ResilientImage
                       src={product.mainImage}
+                      fallbackSrc={product.fallbackImage}
                       alt={product.title}
                       className="max-w-full max-h-full w-auto h-auto object-contain responsive-card-media"
                       referrerPolicy="no-referrer"
@@ -1451,6 +1453,7 @@ export const StoreSection: React.FC = () => {
                   <div className="w-full sm:w-52 md:w-56 aspect-[4/3] rounded-xl overflow-hidden bg-white p-2.5 border border-slate-100 dark:border-slate-800 shrink-0 relative flex items-center justify-center">
                     <ResilientImage
                       src={product.mainImage}
+                      fallbackSrc={product.fallbackImage}
                       alt={product.title}
                       className="max-w-full max-h-full w-auto h-auto object-contain responsive-card-media"
                       referrerPolicy="no-referrer"

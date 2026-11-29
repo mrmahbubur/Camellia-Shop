@@ -310,6 +310,7 @@ export const SearchSuggestionsDropdown: React.FC<SearchSuggestionsDropdownProps>
                     <div className="w-11 h-11 rounded-lg bg-white border border-slate-200 dark:border-slate-700 p-1 flex items-center justify-center shrink-0">
                       <ResilientImage
                         src={product.mainImage}
+                        fallbackSrc={product.fallbackImage}
                         alt={product.title}
                         className="max-w-full max-h-full w-auto h-auto object-contain"
                       />

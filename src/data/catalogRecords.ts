@@ -1,6 +1,7 @@
 import type { PartnerStoreOrigin } from '../utils/regionProfile.ts';
 import startechBulkCatalogRaw from './startechBulkCatalog.json' with { type: 'json' };
 import relevaCatalogRaw from './relevaCatalog.json' with { type: 'json' };
+import shopzScrapedCatalogRaw from './shopzScrapedCatalog.json' with { type: 'json' };
 
 export type ProductCategory =
   | 'All Departments (Mega Store)'
@@ -52,6 +53,7 @@ export interface CatalogRecord {
   urlKind: 'product' | 'portal' | 'category';
   imageKey: ImageKey;
   secondaryImageKey: ImageKey;
+  externalImageUrl?: string;
   imageIsIllustrative: boolean;
   description: string;
   highlights: string[];
@@ -66,6 +68,7 @@ export const AMAZON_STORE_URL =
   'https://www.amazon.com/b?node=53629917011&linkCode=ll2&tag=mrxshahin06-20&linkId=f69ce6631cea5fb5a49ce7ba4d3968b6&language=en_US&ref_=as_li_ss_tl';
 export const AMAZON_LINK_SHORT = 'https://link.amazon/B0io1BQfg';
 export const SHOPZ_REF_BASE = 'https://www.shopz.com.bd/?ref=mahbubur-rahman-shahin';
+export const SHOPZ_PRODUCTS_REF_URL = 'https://www.shopz.com.bd/products?ref=mahbubur-rahman-shahin';
 export const EXONHOST_AFFILIATE_URL = 'https://my.exonhost.com/affiliate?aff=5993';
 export const BANGLASHOPPERS_AFFILIATE_URL = 'https://www.banglashoppers.com/r/4ehxtB1p/';
 export const ILLIN_AFFILIATE_URL = 'https://www.illin.com.bd/40989';
@@ -1855,7 +1858,8 @@ export const CURATED_CATALOG_RECORDS: CatalogRecord[] = [
       'dresses'
     ]
   },
-  ...(startechBulkCatalogRaw as CatalogRecord[])
+  ...(startechBulkCatalogRaw as CatalogRecord[]),
+  ...(shopzScrapedCatalogRaw as CatalogRecord[])
 ];
 
 function parseCsvMatrix(text: string): string[][] {
@@ -2100,17 +2104,18 @@ function buildCsvProductId(link: string, title: string, idx: number): string {
 
 export function ensureShopzReferralUrl(rawUrl: string): string {
   const trimmed = rawUrl.trim();
-  if (!trimmed) return SHOPZ_REF_BASE;
+  if (!trimmed) return SHOPZ_PRODUCTS_REF_URL;
+  if (trimmed.includes('ref=mahbubur-rahman-shahin')) return trimmed;
   try {
     const u = new URL(trimmed);
-    if (!u.searchParams.has('ref')) {
-      u.searchParams.set('ref', 'mahbubur-rahman-shahin');
-    }
+    u.searchParams.set('ref', 'mahbubur-rahman-shahin');
     return u.toString();
   } catch {
-    if (trimmed.includes('ref=')) return trimmed;
-    const sep = trimmed.includes('?') ? '&' : '?';
-    return `${trimmed}${sep}ref=mahbubur-rahman-shahin`;
+    const cleaned = trimmed.replace(/([?&])ref=[^&]*(&?)/gi, (_m, sep, tail) =>
+      sep === '?' && tail ? '?' : tail ? '&' : ''
+    );
+    const sep = cleaned.includes('?') ? '&' : '?';
+    return `${cleaned}${sep}ref=mahbubur-rahman-shahin`;
   }
 }
 
@@ -2199,6 +2204,147 @@ export function parseShopzCsvRecords(csvText: string, defaultBdtRate = 121.5): C
       tags: [
         category.toLowerCase(),
         csvCategory.toLowerCase(),
+        brand.toLowerCase(),
+        'bangladesh',
+        'shopz'
+      ]
+    });
+  }
+
+  return records;
+}
+
+function inferShopzSubCategory(title: string): string {
+  const t = title.toLowerCase();
+  if (/(earbud|tws|airbud|airpod)/.test(t)) return 'Wireless Earbuds';
+  if (/(iem|earphone|in-ear|neckband)/.test(t)) return 'Earphones & IEM';
+  if (/(headphone|headset)/.test(t)) return 'Headphones & Headsets';
+  if (/(speaker|soundbar)/.test(t)) return 'Bluetooth Speakers';
+  if (/(microphone|mic |lavalier|sound card|audio mixer)/.test(t)) return 'Microphones & Studio';
+  if (/(smartwatch|smart watch|watch|band )/.test(t)) return 'Smartwatches & Watches';
+  if (/(power bank|powerbank|ups|mini dc)/.test(t)) return 'Power Banks & Mini UPS';
+  if (/(charger|charging|adapter|cable|hub|dock|usb-c|type-c|card reader|splitter)/.test(t)) {
+    return 'Chargers, Cables & Hubs';
+  }
+  if (/(fan|cooler|radiator|air cooler)/.test(t)) return 'Cooling & Portable Fans';
+  if (/(lamp|light|bulb|flashlight|torch|ring light|studio box)/.test(t)) return 'Lighting & Lamps';
+  if (/(tripod|gimbal|selfie|monopod|holder|mount|stand)/.test(t)) return 'Stands, Tripods & Mounts';
+  if (/(trimmer|shaver|hair dryer|grooming|razor)/.test(t)) return 'Grooming & Trimmers';
+  if (/(mouse|keyboard|gamepad|controller|laptop|webcam|monitor|ssd|router|wifi|projector)/.test(t)) {
+    return 'Computers & Peripherals';
+  }
+  if (/(kettle|coffee|toaster|blender|chopper|faucet|dryer|humidifier|massager|iron|scale|dispenser)/.test(t)) {
+    return 'Home & Kitchen Appliances';
+  }
+  if (/(badminton|racket|shuttle|yoga|dumbbell|fitness)/.test(t)) return 'Sports & Fitness';
+  if (/(cream|serum|oil|soap|perfume|beauty|skincare)/.test(t)) return 'Beauty & Personal Care';
+  return 'Tech & Lifestyle Deals';
+}
+
+export function parseShopzScraperCsvRecords(csvText: string, defaultBdtRate = 121.5): CatalogRecord[] {
+  const matrix = parseCsvMatrix(csvText);
+  if (matrix.length < 2) return [];
+
+  const header = matrix[0].map((h) => h.toLowerCase());
+  const iStart = header.indexOf('web_scraper_start_url');
+  const iTitle = header.indexOf('data');
+  const iBrand = header.indexOf('data2');
+  const iPrice = header.indexOf('price');
+  const iBadge = header.indexOf('data3');
+  const iOrig = header.indexOf('price2');
+  const iImg = header.indexOf('image');
+
+  if (iTitle < 0 || iPrice < 0) return [];
+
+  const safeRate = defaultBdtRate > 1 ? defaultBdtRate : 121.5;
+  const seenIds = new Set<string>();
+  const records: CatalogRecord[] = [];
+
+  for (let idx = 0; idx < matrix.length - 1; idx++) {
+    const cols = matrix[idx + 1];
+    const title = (cols[iTitle] || '').trim();
+    if (!title) continue;
+
+    const rawStart = iStart >= 0 ? (cols[iStart] || SHOPZ_PRODUCTS_REF_URL).trim() : SHOPZ_PRODUCTS_REF_URL;
+    if (rawStart.toLowerCase().includes('fabrilife.com')) continue;
+    const affiliateUrl = ensureShopzReferralUrl(rawStart);
+
+    const rawBrand = iBrand >= 0 ? (cols[iBrand] || '').trim() : '';
+    const brand = rawBrand || extractBrand(title);
+    const rawBdt = Number.parseFloat((cols[iPrice] || '').replace(/[^0-9.]/g, '')) || 0;
+    const rawOrigBdt = iOrig >= 0 ? Number.parseFloat((cols[iOrig] || '').replace(/[^0-9.]/g, '')) || 0 : 0;
+    const usdPrice = rawBdt > 0 ? Number((rawBdt / safeRate).toFixed(2)) : 0;
+    const origUsd = rawOrigBdt > rawBdt ? Number((rawOrigBdt / safeRate).toFixed(2)) : undefined;
+    const extraTag = iBadge >= 0 ? (cols[iBadge] || '').trim() : '';
+    const externalImageUrl = iImg >= 0 ? (cols[iImg] || '').trim() : '';
+
+    const subCat = inferShopzSubCategory(title);
+    const category = mapCsvCategory(subCat, title);
+    const images = pickImageKeys(subCat, title);
+
+    const slug =
+      title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 52) || `item-${idx}`;
+    let id = `shopz-5-${slug}`;
+    while (seenIds.has(id)) {
+      id = `shopz-5-${slug}-${idx}`;
+    }
+    seenIds.add(id);
+
+    const isDiscount = /^-\d+%$/.test(extraTag);
+    const isRating = /^\d+(\.\d+)?\(\d+\)$/.test(extraTag);
+    const priceLine = origUsd
+      ? `${rawBdt.toLocaleString('en-US')} BDT (reg. ${rawOrigBdt.toLocaleString('en-US')} BDT${isDiscount ? ` · ${extraTag.replace('-', '')} off` : ''})`
+      : `${rawBdt.toLocaleString('en-US')} BDT`;
+
+    const highlights = [
+      `Brand: ${brand} · ${subCat}`,
+      `Listed Price: ${priceLine} on Shopz BD`
+    ];
+    if (isRating) highlights.push(`Shopz Customer Rating: ${extraTag}`);
+    else if (extraTag === 'Featured') highlights.push('Featured listing on Shopz BD');
+    highlights.push('Direct checkout & nationwide Bangladesh delivery via Shopz BD');
+
+    const specs = [
+      { label: 'Brand', value: brand },
+      { label: 'Category', value: subCat },
+      { label: 'Price', value: priceLine }
+    ];
+    if (isRating) specs.push({ label: 'Customer Rating', value: extraTag });
+    specs.push({ label: 'Retailer', value: 'Shopz BD' });
+
+    records.push({
+      id,
+      title,
+      brand,
+      category,
+      department: 'Shopz BD Tech Deals',
+      csvCategory: subCat,
+      sourceType: 'uploaded-csv',
+      nativePrice: rawBdt,
+      nativeCurrency: 'BDT',
+      price: usdPrice,
+      priceStatus: rawBdt > 0 ? 'reference' : 'live-at-partner',
+      ...(origUsd ? { originalPrice: origUsd } : {}),
+      badge: 'Shopz BD',
+      primeEligible: false,
+      deliveryEstimate: 'Check delivery & stock on Shopz BD',
+      affiliateUrl,
+      urlKind: 'portal',
+      imageKey: images.main,
+      secondaryImageKey: images.secondary,
+      ...(externalImageUrl.startsWith('https://') ? { externalImageUrl } : {}),
+      imageIsIllustrative: false,
+      description: `${title} (${brand} · ${subCat}) listed at ৳${rawBdt.toLocaleString('en-US')}${origUsd ? ` (reg. ৳${rawOrigBdt.toLocaleString('en-US')})` : ''} on Shopz BD. View live stock and Bangladesh shipping on Shopz BD.`,
+      highlights,
+      specs,
+      originStore: 'Shopz BD',
+      tags: [
+        category.toLowerCase(),
+        subCat.toLowerCase(),
         brand.toLowerCase(),
         'bangladesh',
         'shopz'

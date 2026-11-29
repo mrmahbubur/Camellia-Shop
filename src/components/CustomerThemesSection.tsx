@@ -432,6 +432,7 @@ export const CustomerThemesSection: React.FC = () => {
         highlights: product.highlights,
         specs: product.specs,
         image: product.mainImage,
+        fallbackImage: product.fallbackImage,
         nativePrice: product.nativePrice,
         nativeCurrency: product.nativeCurrency,
         priceStatus: product.priceStatus,
@@ -574,6 +575,7 @@ export const CustomerThemesSection: React.FC = () => {
                     >
                       <ResilientImage
                         src={product.mainImage}
+                        fallbackSrc={product.fallbackImage}
                         alt={product.title}
                         className="responsive-card-media max-w-full max-h-full w-auto h-auto object-contain"
                         referrerPolicy="no-referrer"
@@ -781,6 +783,7 @@ export const CustomerThemesSection: React.FC = () => {
                   >
                     <ResilientImage
                       src={product.mainImage}
+                      fallbackSrc={product.fallbackImage}
                       alt={product.title}
                       className="responsive-card-media max-w-full max-h-full w-auto h-auto object-contain"
                       referrerPolicy="no-referrer"

@@ -15,6 +15,7 @@ import {
   AMAZON_STORE_URL,
   AMAZON_LINK_SHORT,
   SHOPZ_REF_BASE,
+  SHOPZ_PRODUCTS_REF_URL,
   EXONHOST_AFFILIATE_URL,
   BANGLASHOPPERS_AFFILIATE_URL,
   ILLIN_AFFILIATE_URL,
@@ -25,7 +26,8 @@ import {
   ALIEXPRESS_BEAUTY_URL,
   ALIEXPRESS_TOYS_URL,
   ALIEXPRESS_WOMENS_CLOTHING_URL,
-  parseShopzCsvRecords
+  parseShopzCsvRecords,
+  parseShopzScraperCsvRecords
 } from '../src/data/catalogRecords.ts';
 import {
   buildAmazonSearchUrl,
@@ -369,6 +371,41 @@ test('parseShopzCsvRecords imports all 60 CSV rows and skips any fabrilife rows'
   const withFabrilife = `${csvText}\nTest Skirt,Fashion,1500,https://fabrilife.com/product/test?ref=MRXSHAHIN1`;
   const filteredParsed = parseShopzCsvRecords(withFabrilife);
   assert.equal(filteredParsed.length, 60);
+  assert.ok(parsed.every((r) => r.affiliateUrl.endsWith('?ref=mahbubur-rahman-shahin')));
+});
+
+test('shopz-com-bd__5__32acd510.csv imports all 525 Shopz BD products with ?ref=mahbubur-rahman-shahin links', () => {
+  const scrapedCsvPath = path.join(ROOT, 'public/assets/aistudio/shopz-com-bd__5__32acd510.csv');
+  const scrapedCsvText = fs.readFileSync(scrapedCsvPath, 'utf8');
+  const parsedScraped = parseShopzScraperCsvRecords(scrapedCsvText);
+
+  assert.equal(parsedScraped.length, 525, 'Expected 525 products parsed from shopz-com-bd__5__32acd510.csv');
+  assert.equal(SHOPZ_PRODUCTS_REF_URL, 'https://www.shopz.com.bd/products?ref=mahbubur-rahman-shahin');
+
+  const curatedShopz = CURATED_CATALOG_RECORDS.filter((r) => r.originStore === 'Shopz BD');
+  assert.equal(curatedShopz.length, 525, 'Expected all 525 scraped Shopz BD products in CURATED_CATALOG_RECORDS');
+
+  for (const item of curatedShopz) {
+    assert.ok(
+      item.affiliateUrl.endsWith('?ref=mahbubur-rahman-shahin'),
+      `Expected Shopz BD link to end with ?ref=mahbubur-rahman-shahin for ${item.id}, got ${item.affiliateUrl}`
+    );
+    assert.equal(item.nativeCurrency, 'BDT');
+    assert.ok(typeof item.nativePrice === 'number' && item.nativePrice > 0, `Expected BDT price for ${item.id}`);
+    assert.ok(item.price > 0, `Expected USD reference price for ${item.id}`);
+    assert.ok(
+      typeof item.externalImageUrl === 'string' && item.externalImageUrl.startsWith('https://cdn.shopz.com.bd/'),
+      `Expected cdn.shopz.com.bd image URL for ${item.id}`
+    );
+    assert.equal(
+      resolvePartnerProductUrl({
+        rawUrl: 'https://www.shopz.com.bd/products',
+        originStore: 'Shopz BD',
+        urlKind: item.urlKind
+      }),
+      'https://www.shopz.com.bd/products?ref=mahbubur-rahman-shahin'
+    );
+  }
 });
 
 test('Region profiles cover all 8 regions and rank partner stores deterministically', () => {
