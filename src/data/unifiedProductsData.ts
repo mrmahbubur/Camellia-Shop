@@ -22,7 +22,6 @@ import {
   EXONHOST_AFFILIATE_URL,
   BANGLASHOPPERS_AFFILIATE_URL,
   ILLIN_AFFILIATE_URL,
-  SOHOJ_AFFILIATE_URL,
   STARTECH_AFFILIATE_URL,
   STARTECH_TRACKING_PARAM,
   ALIEXPRESS_AFFILIATE_URL,
@@ -52,7 +51,6 @@ export {
   EXONHOST_AFFILIATE_URL,
   BANGLASHOPPERS_AFFILIATE_URL,
   ILLIN_AFFILIATE_URL,
-  SOHOJ_AFFILIATE_URL,
   STARTECH_AFFILIATE_URL,
   STARTECH_TRACKING_PARAM,
   ALIEXPRESS_AFFILIATE_URL,
@@ -97,6 +95,7 @@ export interface EcomProduct {
   price: number;
   priceStatus?: 'reference' | 'live-at-partner';
   originalPrice?: number;
+  nativeOriginalPrice?: number;
   badge?: string;
   primeEligible: boolean;
   deliveryEstimate: string;
@@ -146,6 +145,7 @@ export function hydrateCatalogRecord(record: CatalogRecord): EcomProduct {
     price: record.price,
     priceStatus: record.priceStatus,
     originalPrice: record.originalPrice,
+    nativeOriginalPrice: record.nativeOriginalPrice,
     badge: record.badge,
     primeEligible: record.primeEligible,
     deliveryEstimate: record.deliveryEstimate,

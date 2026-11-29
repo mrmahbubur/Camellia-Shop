@@ -74,15 +74,15 @@ export interface StorefrontConfig {
 export const DEFAULT_STOREFRONT: StorefrontConfig = {
   siteName: 'Camellia Shop',
   announcementText:
-    'Camellia Shop · Curated Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, BanglaShoppers, Illin BD, Sohoj Affiliates & ExonHost',
+    'Camellia Shop · Curated Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, BanglaShoppers, Illin BD & ExonHost',
   heroTitle: 'Curated Tech, Watches, Skincare, Fashion, Jewelry & Partner Stores.',
   heroSubtitle:
-    'Explore workspace electronics, COLMI smartwatches, skincare, fashion, jewelry, toys, home essentials, cloud hosting, and partner offers across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, BanglaShoppers, Illin BD, Sohoj Affiliates, and ExonHost.',
+    'Explore workspace electronics, COLMI smartwatches, skincare, fashion, jewelry, toys, home essentials, cloud hosting, and partner offers across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, BanglaShoppers, Illin BD, and ExonHost.',
   storeTitle: 'Shop Workspace Gear, Smartwatches, Skincare, Fashion, Jewelry & Hosting',
   storeSubtitle:
-    'Browse electronics, smartwatches, skincare, fashion, jewelry, toys, home essentials, and hosting portals across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, BanglaShoppers, Illin BD, Sohoj Affiliates, and ExonHost. Every order completes directly on the partner store.',
+    'Browse electronics, smartwatches, skincare, fashion, jewelry, toys, home essentials, and hosting portals across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, BanglaShoppers, Illin BD, and ExonHost. Every order completes directly on the partner store.',
   checkoutNotice:
-    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Amazon, AliExpress, Shopz BD, Star Tech, BanglaShoppers, Illin BD, Releva BD, ExonHost, or Sohoj Affiliates.',
+    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Amazon, AliExpress, Shopz BD, Star Tech, BanglaShoppers, Illin BD, Releva BD, or ExonHost.',
   seoDescription: DEFAULT_SEO_DESCRIPTION,
   affiliateConfig: resolveStorefrontAffiliateConfig(),
   hiddenProductIds: [],
@@ -125,7 +125,6 @@ const VALID_CATEGORIES = new Set<CustomStoreProduct['category']>([
   'Releva BD Picks',
   'BanglaShoppers Beauty',
   'Illin BD Home & Tech',
-  'Sohoj Affiliate Network',
   'Cloud Hosting & Domains',
   'AliExpress Global Picks'
 ]);
@@ -567,10 +566,9 @@ export async function executeBackendSiteControl(
           ? 'Releva BD'
           : rawProd.originStore === 'BanglaShoppers'
           ? 'BanglaShoppers'
-          : rawProd.originStore === 'Illin BD'
+          : rawProd.originStore === 'Illin BD' ||
+            (rawProd.originStore as string) === 'Sohoj Affiliates'
           ? 'Illin BD'
-          : rawProd.originStore === 'Sohoj Affiliates'
-          ? 'Sohoj Affiliates'
           : rawProd.originStore === 'ExonHost'
           ? 'ExonHost'
           : 'Amazon';
@@ -590,8 +588,6 @@ export async function executeBackendSiteControl(
         ? 'BanglaShoppers Beauty'
         : originStore === 'Illin BD'
         ? 'Illin BD Home & Tech'
-        : originStore === 'Sohoj Affiliates'
-        ? 'Sohoj Affiliate Network'
         : 'Electronics & Gadgets';
       const safeImage =
         typeof rawProd.mainImage === 'string' &&

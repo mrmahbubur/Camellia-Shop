@@ -18,7 +18,6 @@ export type PartnerStoreOrigin =
   | 'Star Tech'
   | 'BanglaShoppers'
   | 'Illin BD'
-  | 'Sohoj Affiliates'
   | 'ExonHost';
 
 export interface RegionProfile {
@@ -45,13 +44,12 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Releva BD',
       'BanglaShoppers',
       'Illin BD',
-      'Sohoj Affiliates',
       'ExonHost',
       'AliExpress',
       'Amazon'
     ],
     preferredThemeId: 'student-home',
-    prioritySummary: 'Shopz BD, Star Tech, Releva BD, BanglaShoppers, Illin BD & Sohoj Affiliates Prioritized for Bangladesh',
+    prioritySummary: 'Shopz BD, Star Tech, Releva BD, BanglaShoppers & Illin BD Prioritized for Bangladesh',
     deliverySummary: 'Local Bangladesh partners first; global delivery varies by merchant',
     availabilityNote:
       'Shopz BD, Star Tech, Releva BD, BanglaShoppers, and Illin BD fulfill locally within Bangladesh; international shipping from Amazon depends on item eligibility and customs at partner checkout.'
@@ -69,8 +67,7 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Star Tech',
       'Releva BD',
       'BanglaShoppers',
-      'Illin BD',
-      'Sohoj Affiliates'
+      'Illin BD'
     ],
     preferredThemeId: 'remote-desk',
     prioritySummary: 'Amazon US & ExonHost Prioritized',
@@ -91,8 +88,7 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Star Tech',
       'Releva BD',
       'BanglaShoppers',
-      'Illin BD',
-      'Sohoj Affiliates'
+      'Illin BD'
     ],
     preferredThemeId: 'remote-desk',
     prioritySummary: 'Amazon, ExonHost & GBP Display Prioritized',
@@ -113,8 +109,7 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Star Tech',
       'Releva BD',
       'BanglaShoppers',
-      'Illin BD',
-      'Sohoj Affiliates'
+      'Illin BD'
     ],
     preferredThemeId: 'creator-studio',
     prioritySummary: 'Amazon, ExonHost & EUR Display Prioritized',
@@ -135,8 +130,7 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Star Tech',
       'Releva BD',
       'BanglaShoppers',
-      'Illin BD',
-      'Sohoj Affiliates'
+      'Illin BD'
     ],
     preferredThemeId: 'remote-desk',
     prioritySummary: 'INR Currency Display with Global Tech & Hosting Partners',
@@ -157,8 +151,7 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Star Tech',
       'Releva BD',
       'BanglaShoppers',
-      'Illin BD',
-      'Sohoj Affiliates'
+      'Illin BD'
     ],
     preferredThemeId: 'mobile-commuter',
     prioritySummary: 'Amazon & ExonHost APAC Nodes Prioritized',
@@ -179,8 +172,7 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Star Tech',
       'Releva BD',
       'BanglaShoppers',
-      'Illin BD',
-      'Sohoj Affiliates'
+      'Illin BD'
     ],
     preferredThemeId: 'mobile-commuter',
     prioritySummary: 'Amazon & ExonHost Global Partners Prioritized',
@@ -201,8 +193,7 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Star Tech',
       'Releva BD',
       'BanglaShoppers',
-      'Illin BD',
-      'Sohoj Affiliates'
+      'Illin BD'
     ],
     preferredThemeId: 'mobile-commuter',
     prioritySummary: 'Balanced Partner Directory Across All Curated Stores',

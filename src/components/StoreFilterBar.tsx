@@ -11,8 +11,7 @@ const STORE_FILTER_TABS = [
   { key: 'BanglaShoppers', label: 'BanglaShoppers', activeClass: 'bg-rose-500 text-white' },
   { key: 'Illin BD', label: 'Illin BD', activeClass: 'bg-cyan-400 text-slate-950' },
   { key: 'Releva BD', label: 'Releva BD', activeClass: 'bg-teal-400 text-slate-950' },
-  { key: 'ExonHost', label: 'ExonHost', activeClass: 'bg-sky-500 text-slate-950' },
-  { key: 'Sohoj Affiliates', label: 'Sohoj Affiliates', activeClass: 'bg-violet-600 text-white' }
+  { key: 'ExonHost', label: 'ExonHost', activeClass: 'bg-sky-500 text-slate-950' }
 ] as const;
 
 export const StoreFilterBar: React.FC = () => {
@@ -28,8 +27,7 @@ export const StoreFilterBar: React.FC = () => {
       ExonHost: 0,
       BanglaShoppers: 0,
       'Illin BD': 0,
-      'Star Tech': 0,
-      'Sohoj Affiliates': 0
+      'Star Tech': 0
     };
     for (const item of products) {
       if (item.originStore in counts) {

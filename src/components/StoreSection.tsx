@@ -84,8 +84,7 @@ export const StoreSection: React.FC = () => {
     exonhostStoreUrl,
     banglashoppersStoreUrl,
     illinStoreUrl,
-    startechStoreUrl,
-    sohojStoreUrl
+    startechStoreUrl
   } = useProducts();
 
   // Complete Search & Filter Options State
@@ -398,6 +397,7 @@ export const StoreSection: React.FC = () => {
         category: product.category,
         price: product.price,
         originalPrice: product.originalPrice,
+        nativeOriginalPrice: product.nativeOriginalPrice,
         badge: product.badge,
         description: product.description,
         highlights: product.highlights,
@@ -429,8 +429,6 @@ export const StoreSection: React.FC = () => {
       ? illinStoreUrl
       : targetPlatform === 'Star Tech'
       ? startechStoreUrl
-      : targetPlatform === 'Sohoj Affiliates'
-      ? sohojStoreUrl
       : targetPlatform === 'Releva BD'
       ? getRelevaSearchUrl(searchQuery)
       : targetPlatform === 'Shopz BD'
@@ -445,7 +443,6 @@ export const StoreSection: React.FC = () => {
     if (store === 'BanglaShoppers') return 'bg-rose-500 text-white';
     if (store === 'Illin BD') return 'bg-cyan-400 text-slate-950';
     if (store === 'Star Tech') return 'bg-orange-600 text-white';
-    if (store === 'Sohoj Affiliates') return 'bg-violet-600 text-white';
     return 'bg-amber-500 text-slate-950';
   };
 
@@ -457,7 +454,6 @@ export const StoreSection: React.FC = () => {
     if (store === 'BanglaShoppers') return 'bg-rose-500 hover:bg-rose-400 text-white';
     if (store === 'Illin BD') return 'bg-cyan-400 hover:bg-cyan-300 text-slate-950';
     if (store === 'Star Tech') return 'bg-orange-600 hover:bg-orange-500 text-white';
-    if (store === 'Sohoj Affiliates') return 'bg-violet-600 hover:bg-violet-500 text-white';
     return 'bg-[#FF9900] hover:bg-[#e88b00] text-slate-950';
   };
 
@@ -572,17 +568,6 @@ export const StoreSection: React.FC = () => {
             <span>Star Tech</span>
             <ExternalLink className="w-3 h-3 text-white" />
           </a>
-
-          <a
-            href={sohojStoreUrl}
-            target="_blank"
-            rel="nofollow sponsored noopener noreferrer"
-            onClick={() => recordAffiliateClick('store-header-sohoj', 'Sohoj Affiliates')}
-            className="flex items-center gap-1.5 text-xs text-white bg-violet-600 hover:bg-violet-500 font-extrabold px-3 min-h-[44px] py-2 rounded-xl transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <span>Sohoj Affiliates</span>
-            <ExternalLink className="w-3 h-3 text-white" />
-          </a>
         </div>
 
         {/* CATEGORIES & COMPLETE SEARCH SYSTEM WORKBENCH */}
@@ -601,7 +586,6 @@ export const StoreSection: React.FC = () => {
                 const isStarTechTab = c === 'Star Tech BD Gadgets';
                 const isBanglaShoppersTab = c === 'BanglaShoppers Beauty';
                 const isIllinTab = c === 'Illin BD Home & Tech';
-                const isSohojTab = c === 'Sohoj Affiliate Network';
                 const isRelevaTab = c === 'Releva BD Picks';
                 const isCloudTab = c === 'Cloud Hosting & Domains';
                 const isAliExpressTab = c === 'AliExpress Global Picks';
@@ -623,8 +607,6 @@ export const StoreSection: React.FC = () => {
                           ? 'bg-rose-500 text-white shadow-xs font-extrabold'
                           : isIllinTab
                           ? 'bg-cyan-400 text-slate-950 shadow-xs font-extrabold'
-                          : isSohojTab
-                          ? 'bg-violet-600 text-white shadow-xs font-extrabold'
                           : isRelevaTab
                           ? 'bg-teal-500 text-slate-950 shadow-xs font-extrabold'
                           : isCloudTab
@@ -640,8 +622,6 @@ export const StoreSection: React.FC = () => {
                         ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-950 dark:text-rose-300 border border-rose-200/80 dark:border-rose-500/30 hover:bg-rose-100 dark:hover:bg-rose-500/25 font-bold'
                         : isIllinTab
                         ? 'bg-cyan-50 dark:bg-cyan-500/15 text-cyan-950 dark:text-cyan-300 border border-cyan-200/80 dark:border-cyan-500/30 hover:bg-cyan-100 dark:hover:bg-cyan-500/25 font-bold'
-                        : isSohojTab
-                        ? 'bg-violet-50 dark:bg-violet-500/15 text-violet-950 dark:text-violet-300 border border-violet-200/80 dark:border-violet-500/30 hover:bg-violet-100 dark:hover:bg-violet-500/25 font-bold'
                         : isRelevaTab
                         ? 'bg-teal-50 dark:bg-teal-500/15 text-teal-950 dark:text-teal-300 border border-teal-200/80 dark:border-teal-500/30 hover:bg-teal-100 dark:hover:bg-teal-500/25 font-bold'
                         : isCloudTab
@@ -655,7 +635,7 @@ export const StoreSection: React.FC = () => {
                     {isAliExpressTab && <ShoppingBag className="w-3.5 h-3.5" />}
                     {isBanglaShoppersTab && <Droplets className="w-3.5 h-3.5" />}
                     {isStarTechTab && <Watch className="w-3.5 h-3.5" />}
-                    {(isShopzTab || isRelevaTab || isIllinTab || isSohojTab) && (
+                    {(isShopzTab || isRelevaTab || isIllinTab) && (
                       <Building2 className="w-3.5 h-3.5" />
                     )}
                     {isCloudTab && <Cloud className="w-3.5 h-3.5" />}
@@ -1049,8 +1029,7 @@ export const StoreSection: React.FC = () => {
                         { name: 'BanglaShoppers', activeClass: 'bg-rose-500 text-white' },
                         { name: 'Illin BD', activeClass: 'bg-cyan-400 text-slate-950' },
                         { name: 'Releva BD', activeClass: 'bg-teal-400 text-slate-950' },
-                        { name: 'ExonHost', activeClass: 'bg-sky-400 text-slate-950' },
-                        { name: 'Sohoj Affiliates', activeClass: 'bg-violet-600 text-white' }
+                        { name: 'ExonHost', activeClass: 'bg-sky-400 text-slate-950' }
                       ] as const
                     ).map((plat) => (
                       <button
@@ -1255,11 +1234,18 @@ export const StoreSection: React.FC = () => {
               const affiliateUrl = getAffiliateBuyUrl(product);
               const isHighlighted = product.id === highlightedProductId;
               const knownPrice = hasKnownPrice(product);
+              const nativeOrigBdt =
+                product.nativeCurrency === 'BDT' && typeof product.originalPrice === 'number'
+                  ? product.nativeOriginalPrice ?? Math.round(product.originalPrice * 121.5)
+                  : undefined;
               const hasDiscount =
                 knownPrice &&
                 typeof product.originalPrice === 'number' &&
                 product.originalPrice > product.price &&
-                product.nativeCurrency !== 'BDT';
+                (product.nativeCurrency !== 'BDT' ||
+                  (typeof product.nativePrice === 'number' &&
+                    typeof nativeOrigBdt === 'number' &&
+                    nativeOrigBdt > product.nativePrice));
 
               return (
                 <article
@@ -1335,12 +1321,12 @@ export const StoreSection: React.FC = () => {
                           </span>
                           {hasDiscount && (
                             <span className="text-[10px] sm:text-xs font-mono text-slate-400 line-through tabular-nums">
-                              {formatPrice(product.originalPrice!)}
+                              {formatPrice(product.originalPrice!, nativeOrigBdt, product.nativeCurrency)}
                             </span>
                           )}
                           {knownPrice && (
                             <span className="hidden sm:inline text-[10px] text-slate-500 dark:text-slate-400 shrink-0">
-                              Listed Price
+                              {product.nativeCurrency === 'BDT' ? 'Taka (BDT)' : 'Listed Price'}
                             </span>
                           )}
                         </div>
@@ -1437,11 +1423,18 @@ export const StoreSection: React.FC = () => {
               const affiliateUrl = getAffiliateBuyUrl(product);
               const isCompared = comparedProducts.some((p) => p.id === product.id);
               const knownPrice = hasKnownPrice(product);
+              const nativeOrigBdt =
+                product.nativeCurrency === 'BDT' && typeof product.originalPrice === 'number'
+                  ? product.nativeOriginalPrice ?? Math.round(product.originalPrice * 121.5)
+                  : undefined;
               const hasDiscount =
                 knownPrice &&
                 typeof product.originalPrice === 'number' &&
                 product.originalPrice > product.price &&
-                product.nativeCurrency !== 'BDT';
+                (product.nativeCurrency !== 'BDT' ||
+                  (typeof product.nativePrice === 'number' &&
+                    typeof nativeOrigBdt === 'number' &&
+                    nativeOrigBdt > product.nativePrice));
 
               return (
                 <article
@@ -1520,12 +1513,16 @@ export const StoreSection: React.FC = () => {
                         </div>
                         {hasDiscount && (
                           <span className="text-xs font-mono text-slate-400 line-through tabular-nums">
-                            {formatPrice(product.originalPrice!)}
+                            {formatPrice(product.originalPrice!, nativeOrigBdt, product.nativeCurrency)}
                           </span>
                         )}
                       </div>
                       <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                        {knownPrice ? 'Listed Price' : `Live price on ${product.originStore}`}
+                        {knownPrice
+                          ? product.nativeCurrency === 'BDT'
+                            ? 'Taka (BDT)'
+                            : 'Listed Price'
+                          : `Live price on ${product.originStore}`}
                       </div>
                     </div>
 
@@ -1600,7 +1597,7 @@ export const StoreSection: React.FC = () => {
           <div className="flex items-start sm:items-center gap-2 min-w-0">
             <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5 sm:mt-0" />
             <span>
-              <strong>Affiliate Disclosure:</strong> As an Amazon Associate and affiliate partner with AliExpress, Shopz BD, Star Tech, BanglaShoppers, Illin BD, Releva BD, ExonHost, and Sohoj Affiliates, {storefrontCopy.siteName} earns from qualifying purchases at no extra cost to you.
+              <strong>Affiliate Disclosure:</strong> As an Amazon Associate and affiliate partner with AliExpress, Shopz BD, Star Tech, BanglaShoppers, Illin BD, Releva BD, and ExonHost, {storefrontCopy.siteName} earns from qualifying purchases at no extra cost to you.
             </span>
           </div>
           <p className="text-[11px] text-slate-500 dark:text-slate-400 sm:pl-6">

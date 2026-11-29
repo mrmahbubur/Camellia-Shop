@@ -23,7 +23,6 @@ import {
   ILLIN_AFFILIATE_URL,
   RELEVA_HOME_URL,
   SHOPZ_REF_BASE,
-  SOHOJ_AFFILIATE_URL,
   STARTECH_AFFILIATE_URL,
   parseShopzCsvRecords,
   type CatalogRecord
@@ -699,7 +698,6 @@ const VALID_STORES = new Set<PartnerStoreOrigin>([
   'Releva BD',
   'BanglaShoppers',
   'Illin BD',
-  'Sohoj Affiliates',
   'ExonHost'
 ]);
 
@@ -796,7 +794,6 @@ async function startServer() {
         relevaBd: { portalUrl: RELEVA_HOME_URL },
         banglaShoppers: { portalUrl: BANGLASHOPPERS_AFFILIATE_URL },
         illinBd: { portalUrl: ILLIN_AFFILIATE_URL },
-        sohojAffiliates: { portalUrl: SOHOJ_AFFILIATE_URL },
         exonHost: { portalUrl: EXONHOST_AFFILIATE_URL }
       }
     });

@@ -2,6 +2,12 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Product } from '../types/product';
 import type { CurrencyCode } from '../utils/regionProfile';
 import { isStaticHostedWithoutApi, resolveApiUrl } from '../utils/apiClient';
+import {
+  CURRENCY_META,
+  DEFAULT_EXCHANGE_RATES,
+  formatCatalogPrice,
+  toUsdPriceAmount
+} from '../utils/priceFormat';
 
 export type Currency = CurrencyCode;
 
@@ -34,21 +40,7 @@ interface CartContextType {
   showNotification: (msg: string) => void;
 }
 
-const CURRENCY_META: Record<Currency, { symbol: string; prefix: boolean; decimals: number }> = {
-  USD: { symbol: '$', prefix: true, decimals: 2 },
-  EUR: { symbol: '€', prefix: true, decimals: 2 },
-  GBP: { symbol: '£', prefix: true, decimals: 2 },
-  BDT: { symbol: '৳', prefix: false, decimals: 0 },
-  INR: { symbol: '₹', prefix: true, decimals: 0 }
-};
-
-const DEFAULT_RATES: Record<Currency, number> = {
-  USD: 1,
-  EUR: 0.92,
-  GBP: 0.79,
-  BDT: 121.5,
-  INR: 84.5
-};
+const DEFAULT_RATES = DEFAULT_EXCHANGE_RATES;
 
 const DEFAULT_RATES_DISCLAIMER =
   'Displayed conversions use approximate FX rates. Partners determine final live pricing, currency, shipping, and taxes at checkout.';
@@ -157,12 +149,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     usdFallback: number,
     nativePrice?: number,
     nativeCurrency?: 'USD' | 'BDT'
-  ): number => {
-    if (nativeCurrency === 'BDT' && typeof nativePrice === 'number') {
-      return nativePrice > 0 ? nativePrice / bdtRate : 0;
-    }
-    return usdFallback > 0 ? usdFallback : 0;
-  };
+  ): number => toUsdPriceAmount(usdFallback, nativePrice, nativeCurrency, bdtRate);
 
   const addToCart = (product: Product, quantity = 1) => {
     const normalizedPrice = toUsdAmount(
@@ -230,41 +217,14 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     usdAmount: number,
     nativePrice?: number,
     nativeCurrency?: 'USD' | 'BDT'
-  ): string => {
-    const meta = CURRENCY_META[currency];
-
-    if (nativeCurrency === 'BDT' && typeof nativePrice === 'number') {
-      if (nativePrice <= 0) return 'Check Live Price';
-      if (currency === 'BDT') {
-        return `${Math.round(nativePrice).toLocaleString('en-US')} ${meta.symbol}`;
-      }
-      const usdEquiv = nativePrice / bdtRate;
-      const converted = usdEquiv * (exchangeRates[currency] || 1);
-      const formatted =
-        meta.decimals === 0
-          ? Math.round(converted).toLocaleString('en-US')
-          : converted.toLocaleString('en-US', {
-              minimumFractionDigits: meta.decimals,
-              maximumFractionDigits: meta.decimals
-            });
-      return meta.prefix ? `${meta.symbol}${formatted}` : `${formatted} ${meta.symbol}`;
-    }
-
-    if (usdAmount <= 0) {
-      return 'Check Live Price';
-    }
-
-    const rate = exchangeRates[currency] || 1;
-    const raw = usdAmount * rate;
-    const formatted =
-      meta.decimals === 0
-        ? Math.round(raw).toLocaleString('en-US')
-        : raw.toLocaleString('en-US', {
-            minimumFractionDigits: meta.decimals,
-            maximumFractionDigits: meta.decimals
-          });
-    return meta.prefix ? `${meta.symbol}${formatted}` : `${formatted} ${meta.symbol}`;
-  };
+  ): string =>
+    formatCatalogPrice({
+      usdAmount,
+      nativePrice,
+      nativeCurrency,
+      currency,
+      exchangeRates
+    });
 
   return (
     <CartContext.Provider

@@ -102,9 +102,9 @@ export const BUYING_NEED_META: Record<
   },
   sourcing: {
     label: 'Global Picks & Affiliate Hubs',
-    description: 'AliExpress category showcases alongside Sohoj Affiliates and ExonHost partner portals.',
-    targetCategories: ['AliExpress Global Picks', 'Sohoj Affiliate Network', 'Cloud Hosting & Domains'],
-    keywords: ['sourcing', 'wholesale', 'sohoj', 'affiliate', 'reseller', 'exonhost', 'aliexpress', 'jewelry', 'toys', 'clothing', 'beauty']
+    description: 'AliExpress category showcases alongside Illin BD and ExonHost partner portals.',
+    targetCategories: ['AliExpress Global Picks', 'Illin BD Home & Tech', 'Cloud Hosting & Domains'],
+    keywords: ['sourcing', 'wholesale', 'illin', 'affiliate', 'reseller', 'exonhost', 'aliexpress', 'jewelry', 'toys', 'clothing', 'beauty']
   }
 };
 
@@ -188,7 +188,7 @@ export function computeRecommendations<T extends RecommendationCandidate>(option
 
       if (
         buyingGuide.need === 'sourcing' &&
-        item.originStore === 'Sohoj Affiliates'
+        item.originStore === 'Illin BD'
       ) {
         score += 35;
         reasons.push(`Direct partner portal on ${item.originStore}`);

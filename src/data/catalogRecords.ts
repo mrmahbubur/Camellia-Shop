@@ -16,7 +16,6 @@ export type ProductCategory =
   | 'BanglaShoppers Beauty'
   | 'Illin BD Home & Tech'
   | 'Star Tech BD Gadgets'
-  | 'Sohoj Affiliate Network'
   | 'Cloud Hosting & Domains'
   | 'AliExpress Global Picks';
 
@@ -46,6 +45,7 @@ export interface CatalogRecord {
   price: number;
   priceStatus: 'reference' | 'live-at-partner';
   originalPrice?: number;
+  nativeOriginalPrice?: number;
   badge?: string;
   primeEligible: boolean;
   deliveryEstimate: string;
@@ -74,7 +74,6 @@ export const BANGLASHOPPERS_AFFILIATE_URL = 'https://www.banglashoppers.com/r/4e
 export const ILLIN_AFFILIATE_URL = 'https://www.illin.com.bd/40989';
 export const STARTECH_TRACKING_PARAM = '6ad935b5df200';
 export const STARTECH_AFFILIATE_URL = `https://www.startech.com.bd/?tracking=${STARTECH_TRACKING_PARAM}`;
-export const SOHOJ_AFFILIATE_URL = 'https://www.illin.com.bd/40989';
 export const ALIEXPRESS_JEWELRY_URL = 'https://s.click.aliexpress.com/e/_c4oqIjxj';
 export const ALIEXPRESS_BEAUTY_URL = 'https://s.click.aliexpress.com/e/_c4W9fhKh';
 export const ALIEXPRESS_TOYS_URL = 'https://s.click.aliexpress.com/e/_c3Nx9xUl';
@@ -1612,21 +1611,21 @@ export const CURATED_CATALOG_RECORDS: CatalogRecord[] = [
     tags: ['drone', 'flyx', 'ae8 pro', 'foldable drone', 'camera drone', 'startech', 'bangladesh']
   },
 
-  // --- 2 SOHOJ AFFILIATES PARTNER NETWORK PORTALS ---
+  // --- 2 ILLIN BD PARTNER NETWORK PORTALS ---
   {
     id: 'sohoj-affiliate-program',
-    title: 'Sohoj Affiliates — Bangladesh Reseller & Affiliate Network',
-    brand: 'Sohoj Affiliates',
-    category: 'Sohoj Affiliate Network',
-    department: 'Sohoj Affiliate Network',
+    title: 'Illin BD — Bangladesh Reseller & Affiliate Network',
+    brand: 'Illin BD',
+    category: 'Illin BD Home & Tech',
+    department: 'Illin BD Home & Tech',
     sourceType: 'linked-shop',
     price: 0,
     nativeCurrency: 'BDT',
     priceStatus: 'live-at-partner',
-    badge: 'Sohoj Affiliates',
+    badge: 'Illin BD',
     primeEligible: false,
-    deliveryEstimate: 'Free Bangladesh creator & reseller onboarding on Sohoj Affiliates',
-    affiliateUrl: SOHOJ_AFFILIATE_URL,
+    deliveryEstimate: 'Free Bangladesh creator & reseller onboarding on Illin BD',
+    affiliateUrl: ILLIN_AFFILIATE_URL,
     urlKind: 'portal',
     imageKey: 'growthBundle',
     secondaryImageKey: 'cloudServer',
@@ -1636,50 +1635,50 @@ export const CURATED_CATALOG_RECORDS: CatalogRecord[] = [
     highlights: [
       'Free sign-up with 100 Tk shopping credit bonus via referral link 40989',
       'Promote 3,930+ local e-commerce products with bKash/Nagad/Rocket payouts',
-      '10% lifetime referral tier & live dashboard analytics on Sohoj Affiliates'
+      '10% lifetime referral tier & live dashboard analytics on Illin BD'
     ],
     specs: [
-      { label: 'Partner', value: 'Sohoj Affiliates' },
+      { label: 'Partner', value: 'Illin BD' },
       { label: 'Catalog', value: '3,930+ Illin BD Products' },
       { label: 'Payouts', value: 'bKash · Nagad · Rocket · Bank (min 500 Tk)' },
       { label: 'Program', value: 'Open via Referral Portal' }
     ],
-    originStore: 'Sohoj Affiliates',
-    tags: ['sohoj', 'affiliate', 'reseller', 'bangladesh', 'earning', 'partner']
+    originStore: 'Illin BD',
+    tags: ['illin', 'affiliate', 'reseller', 'bangladesh', 'earning', 'partner']
   },
   {
     id: 'sohoj-affiliate-mobile',
-    title: 'Sohoj Affiliates — Mobile Dashboard & Link Builder',
-    brand: 'Sohoj Affiliates',
-    category: 'Sohoj Affiliate Network',
-    department: 'Sohoj Affiliate Network',
+    title: 'Illin BD — Mobile Dashboard & Link Builder',
+    brand: 'Illin BD',
+    category: 'Illin BD Home & Tech',
+    department: 'Illin BD Home & Tech',
     sourceType: 'linked-shop',
     price: 0,
     nativeCurrency: 'BDT',
     priceStatus: 'live-at-partner',
-    badge: 'Sohoj Affiliates',
+    badge: 'Illin BD',
     primeEligible: false,
-    deliveryEstimate: 'Instant registration & tracking dashboard via Sohoj Affiliates',
-    affiliateUrl: SOHOJ_AFFILIATE_URL,
+    deliveryEstimate: 'Instant registration & tracking dashboard via Illin BD',
+    affiliateUrl: ILLIN_AFFILIATE_URL,
     urlKind: 'portal',
     imageKey: 'cloudServer',
     secondaryImageKey: 'growthBundle',
     imageIsIllustrative: false,
     description:
-      'Mobile-ready link tracking, real-time sales performance analytics, and guided affiliate onboarding connected with Jibonpata IT Limited (Dhaka).',
+      'Mobile-ready link tracking, real-time sales performance analytics, and guided affiliate onboarding connected with Illin BD & Jibonpata IT Limited (Dhaka).',
     highlights: [
       'Track clicks, conversions & bonus milestones in real time from mobile',
       'Invite creators to earn extra lifetime referral commission tiers',
-      'Direct registration through referral ID 40989 on Sohoj Affiliates'
+      'Direct registration through referral ID 40989 on Illin BD'
     ],
     specs: [
-      { label: 'Partner', value: 'Sohoj Affiliates' },
+      { label: 'Partner', value: 'Illin BD' },
       { label: 'Access', value: 'Web & Mobile Partner Dashboard' },
       { label: 'Support', value: 'Mirpur 10, Dhaka · Step-by-Step Guides' },
       { label: 'Registration', value: 'Free Creator & Marketer Sign-Up' }
     ],
-    originStore: 'Sohoj Affiliates',
-    tags: ['sohoj', 'affiliate', 'mobile', 'dashboard', 'bangladesh', 'partner']
+    originStore: 'Illin BD',
+    tags: ['illin', 'affiliate', 'mobile', 'dashboard', 'bangladesh', 'partner']
   },
 
   // --- 4 ALIEXPRESS AFFILIATE CATEGORY SHOWCASE LINKS ---
@@ -2328,7 +2327,7 @@ export function parseShopzScraperCsvRecords(csvText: string, defaultBdtRate = 12
       nativeCurrency: 'BDT',
       price: usdPrice,
       priceStatus: rawBdt > 0 ? 'reference' : 'live-at-partner',
-      ...(origUsd ? { originalPrice: origUsd } : {}),
+      ...(origUsd ? { originalPrice: origUsd, nativeOriginalPrice: rawOrigBdt } : {}),
       badge: 'Shopz BD',
       primeEligible: false,
       deliveryEstimate: 'Check delivery & stock on Shopz BD',

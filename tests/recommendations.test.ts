@@ -21,7 +21,6 @@ import {
   ILLIN_AFFILIATE_URL,
   STARTECH_AFFILIATE_URL,
   STARTECH_TRACKING_PARAM,
-  SOHOJ_AFFILIATE_URL,
   ALIEXPRESS_JEWELRY_URL,
   ALIEXPRESS_BEAUTY_URL,
   ALIEXPRESS_TOYS_URL,
@@ -256,7 +255,7 @@ test('CURATED_CATALOG_RECORDS includes requested affiliate links and zero fabril
   assert.ok(banglaShoppersRecords.every((r) => r.affiliateUrl === BANGLASHOPPERS_AFFILIATE_URL));
 
   const illinRecords = CURATED_CATALOG_RECORDS.filter((r) => r.originStore === 'Illin BD');
-  assert.equal(illinRecords.length, 15);
+  assert.equal(illinRecords.length, 17);
   assert.equal(ILLIN_AFFILIATE_URL, 'https://www.illin.com.bd/40989');
   const expectedDirectIllinUrls = [
     'https://illin.com.bd/royal-purple-floral-cotton-bedsheet-set/40989',
@@ -276,10 +275,17 @@ test('CURATED_CATALOG_RECORDS includes requested affiliate links and zero fabril
       `Missing direct Illin BD affiliate URL: ${directUrl}`
     );
   }
+  const pricedIllinRecords = illinRecords.filter((r) => r.priceStatus === 'reference');
+  assert.equal(pricedIllinRecords.length, 15);
   assert.ok(
-    illinRecords.every((r) => r.nativeCurrency === 'BDT' && typeof r.nativePrice === 'number' && r.nativePrice > 0),
-    'Expected authentic BDT prices on Illin BD items'
+    pricedIllinRecords.every(
+      (r) => r.nativeCurrency === 'BDT' && typeof r.nativePrice === 'number' && r.nativePrice > 0
+    ),
+    'Expected authentic BDT prices on Illin BD product items'
   );
+  const illinPortals = illinRecords.filter((r) => r.priceStatus === 'live-at-partner');
+  assert.equal(illinPortals.length, 2);
+  assert.ok(illinPortals.every((r) => r.affiliateUrl === ILLIN_AFFILIATE_URL));
 
   const bulkTxt = fs.readFileSync(
     path.join(ROOT, 'public/assets/aistudio/gemini-code-1795177308224_7bcbca09.txt'),
@@ -320,10 +326,13 @@ test('CURATED_CATALOG_RECORDS includes requested affiliate links and zero fabril
     'Expected authentic BDT pricing or honest live-at-partner status across all Star Tech items'
   );
 
-  const sohojRecords = CURATED_CATALOG_RECORDS.filter((r) => r.originStore === 'Sohoj Affiliates');
-  assert.equal(sohojRecords.length, 2);
-  assert.equal(SOHOJ_AFFILIATE_URL, 'https://www.illin.com.bd/40989');
-  assert.ok(sohojRecords.every((r) => r.affiliateUrl === SOHOJ_AFFILIATE_URL));
+  assert.equal(
+    CURATED_CATALOG_RECORDS.some(
+      (r) => (r.originStore as string) === 'Sohoj Affiliates' || (r.category as string) === 'Sohoj Affiliate Network'
+    ),
+    false,
+    'Sohoj Affiliates should be merged into Illin BD'
+  );
 
   const aliexpressRecords = CURATED_CATALOG_RECORDS.filter((r) => r.originStore === 'AliExpress');
   assert.equal(aliexpressRecords.length, 4);
@@ -570,10 +579,13 @@ test('productImageManifest maps 100% of catalog product images on disk (>1.2KB e
 });
 
 import {
+  PARTNER_STORE_LIST,
+  STORE_CATEGORIES,
   buildSearchSuggestions,
   mixProductsAcrossCategories,
   scoreProductSearchMatch
 } from '../src/utils/catalogSearch.ts';
+import { formatCatalogPrice } from '../src/utils/priceFormat.ts';
 
 test('catalogSearch provides multi-scope matching and structured search suggestions', () => {
   const suggestionRes = buildSearchSuggestions({
@@ -1311,3 +1323,55 @@ test('Generated placeholder images keep imageIsIllustrative=true and disclose re
     'Expected ModernProductModal to display illustrative preview indicator'
   );
 });
+
+test('BD shop products always format prices in Taka (৳) regardless of selected currency and replace Sohoj Affiliates with Illin BD', () => {
+  assert.equal(PARTNER_STORE_LIST.includes('Illin BD'), true);
+  assert.equal((PARTNER_STORE_LIST as string[]).includes('Sohoj Affiliates'), false);
+  assert.equal((STORE_CATEGORIES as string[]).includes('Sohoj Affiliate Network'), false);
+  for (const code of REGION_ORDER) {
+    assert.equal(
+      (REGION_PROFILES[code].storePriority as string[]).includes('Sohoj Affiliates'),
+      false,
+      `Expected Sohoj Affiliates removed from ${code} storePriority`
+    );
+  }
+
+  const bdStores = new Set(['Shopz BD', 'Star Tech', 'Releva BD', 'BanglaShoppers', 'Illin BD']);
+  const bdRecords = CURATED_CATALOG_RECORDS.filter((r) => bdStores.has(r.originStore));
+  assert.ok(bdRecords.length > 800, 'Expected full BD catalog records');
+  assert.ok(
+    bdRecords.every((r) => r.nativeCurrency === 'BDT'),
+    'Expected every BD shop listing to declare nativeCurrency=BDT'
+  );
+
+  for (const cur of ['USD', 'EUR', 'GBP', 'INR', 'BDT'] as const) {
+    assert.equal(
+      formatCatalogPrice({
+        usdAmount: 23.29,
+        nativePrice: 2830,
+        nativeCurrency: 'BDT',
+        currency: cur
+      }),
+      '৳2,830',
+      `Expected BD shop product to format in Taka under currency=${cur}`
+    );
+    assert.equal(
+      formatCatalogPrice({
+        usdAmount: 0,
+        nativePrice: 0,
+        nativeCurrency: 'BDT',
+        currency: cur
+      }),
+      'Check Live Price'
+    );
+  }
+
+  assert.equal(
+    formatCatalogPrice({
+      usdAmount: 99.99,
+      currency: 'USD'
+    }),
+    '$99.99'
+  );
+});
+

@@ -61,7 +61,6 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
     banglashoppersStoreUrl,
     illinStoreUrl,
     startechStoreUrl,
-    sohojStoreUrl,
     products,
     sponsors,
     storefrontCopy,
@@ -112,8 +111,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
       ExonHost: 0,
       BanglaShoppers: 0,
       'Illin BD': 0,
-      'Star Tech': 0,
-      'Sohoj Affiliates': 0
+      'Star Tech': 0
     };
     for (const item of products) {
       if (item.originStore in counts) {
@@ -160,6 +158,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
         category: product.category,
         price: product.price,
         originalPrice: product.originalPrice,
+        nativeOriginalPrice: product.nativeOriginalPrice,
         badge: product.badge,
         description: product.description,
         highlights: product.highlights,
@@ -188,7 +187,6 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
     if (store === 'BanglaShoppers') return 'bg-rose-500 text-white';
     if (store === 'Illin BD') return 'bg-cyan-400 text-slate-950';
     if (store === 'Star Tech') return 'bg-orange-600 text-white';
-    if (store === 'Sohoj Affiliates') return 'bg-violet-600 text-white';
     return 'bg-amber-400 text-slate-950';
   };
 
@@ -265,21 +263,6 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
         >
           <span>Illin BD</span>
           <ExternalLink className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
-        </a>
-      );
-    }
-    if (store === 'Sohoj Affiliates') {
-      return (
-        <a
-          key="sohoj"
-          href={sohojStoreUrl}
-          target="_blank"
-          rel="nofollow sponsored noopener noreferrer"
-          onClick={() => recordAffiliateClick('hero-sohoj-store', 'Sohoj Affiliates')}
-          className="min-h-[44px] px-3 py-2 text-xs font-bold text-violet-800 dark:text-violet-300 border border-violet-300 dark:border-violet-500/40 hover:border-violet-400 bg-violet-50 dark:bg-violet-500/10 rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
-        >
-          <span>Sohoj Affiliates</span>
-          <ExternalLink className="w-3 h-3 text-violet-600 dark:text-violet-400" />
         </a>
       );
     }
@@ -557,7 +540,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
                         </span>
                         {activeHasPrice && (
                           <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                            Listed Price
+                            {activeSpotlight.nativeCurrency === 'BDT' ? 'Taka (BDT)' : 'Listed Price'}
                           </span>
                         )}
                       </div>
@@ -670,8 +653,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
               { store: 'BanglaShoppers' as const, label: 'BanglaShoppers', count: storeCounts.BanglaShoppers, sub: 'Skincare & beauty' },
               { store: 'Illin BD' as const, label: 'Illin BD', count: storeCounts['Illin BD'], sub: 'Home, care & kitchen' },
               { store: 'Releva BD' as const, label: 'Releva BD', count: storeCounts['Releva BD'], sub: 'Featured picks' },
-              { store: 'ExonHost' as const, label: 'ExonHost', count: storeCounts.ExonHost, sub: 'NVMe, WP & VPS' },
-              { store: 'Sohoj Affiliates' as const, label: 'Sohoj', count: storeCounts['Sohoj Affiliates'], sub: 'BD affiliate hub' }
+              { store: 'ExonHost' as const, label: 'ExonHost', count: storeCounts.ExonHost, sub: 'NVMe, WP & VPS' }
             ] as const
           ).map((entry) => (
             <button

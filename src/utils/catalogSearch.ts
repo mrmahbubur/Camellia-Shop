@@ -42,7 +42,6 @@ export const STORE_CATEGORIES: ProductCategory[] = [
   'Illin BD Home & Tech',
   'Releva BD Picks',
   'Cloud Hosting & Domains',
-  'Sohoj Affiliate Network',
   'AliExpress Global Picks'
 ];
 
@@ -54,8 +53,7 @@ export const PARTNER_STORE_LIST: PartnerStoreOrigin[] = [
   'BanglaShoppers',
   'Illin BD',
   'Releva BD',
-  'ExonHost',
-  'Sohoj Affiliates'
+  'ExonHost'
 ];
 
 export const POPULAR_SEARCH_TERMS: string[] = [

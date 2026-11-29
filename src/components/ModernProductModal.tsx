@@ -65,6 +65,7 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
         category: product.category,
         price: product.price,
         originalPrice: product.originalPrice,
+        nativeOriginalPrice: product.nativeOriginalPrice,
         badge: product.badge,
         description: product.description,
         highlights: product.highlights,
@@ -98,15 +99,23 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
   const isBanglaShoppers = product.originStore === 'BanglaShoppers';
   const isIllin = product.originStore === 'Illin BD';
   const isStarTech = product.originStore === 'Star Tech';
-  const isSohoj = product.originStore === 'Sohoj Affiliates';
-  const isDarkCta = isBanglaShoppers || isStarTech || isSohoj || isAliExpress;
+  const isDarkCta = isBanglaShoppers || isStarTech || isAliExpress;
+  const nativeOrigBdt =
+    product.nativeCurrency === 'BDT' && typeof product.originalPrice === 'number'
+      ? product.nativeOriginalPrice ?? Math.round(product.originalPrice * 121.5)
+      : undefined;
   const hasDiscount =
     hasKnownPrice &&
     typeof product.originalPrice === 'number' &&
     product.originalPrice > product.price &&
-    product.nativeCurrency !== 'BDT';
+    (product.nativeCurrency !== 'BDT' ||
+      (typeof product.nativePrice === 'number' &&
+        typeof nativeOrigBdt === 'number' &&
+        nativeOrigBdt > product.nativePrice));
   const discountPercent = hasDiscount
-    ? Math.round(((product.originalPrice! - product.price) / product.originalPrice!) * 100)
+    ? product.nativeCurrency === 'BDT' && nativeOrigBdt && product.nativePrice
+      ? Math.round(((nativeOrigBdt - product.nativePrice) / nativeOrigBdt) * 100)
+      : Math.round(((product.originalPrice! - product.price) / product.originalPrice!) * 100)
     : 0;
   const badgeClasses = isStarTech
     ? 'bg-orange-600 text-white'
@@ -116,8 +125,6 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
     ? 'bg-rose-500 text-white'
     : isIllin
     ? 'bg-cyan-400 text-slate-950'
-    : isSohoj
-    ? 'bg-violet-600 text-white'
     : isShopz
     ? 'bg-emerald-500 text-slate-950'
     : isReleva
@@ -295,16 +302,24 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
                     </span>
                     {hasDiscount && (
                       <span className="text-sm font-mono text-slate-400 line-through tabular-nums">
-                        {formatPrice(product.originalPrice!)}
+                        {formatPrice(product.originalPrice!, nativeOrigBdt, product.nativeCurrency)}
                       </span>
                     )}
                   </div>
                   <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                    {hasKnownPrice ? 'Listed Price' : 'Live Partner Pricing'}
+                    {hasKnownPrice
+                      ? product.nativeCurrency === 'BDT'
+                        ? 'Taka (BDT)'
+                        : 'Listed Price'
+                      : 'Live Partner Pricing'}
                   </span>
                 </div>
                 {hasKnownPrice && (
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">{ratesDisclaimer}</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {product.nativeCurrency === 'BDT'
+                      ? 'Displayed in Bangladeshi Taka (BDT) from partner listing. Partner determines final live checkout price.'
+                      : ratesDisclaimer}
+                  </p>
                 )}
               </div>
 
@@ -407,8 +422,6 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
                       ? 'bg-cyan-400 hover:bg-cyan-300 text-slate-950'
                       : isStarTech
                       ? 'bg-orange-600 hover:bg-orange-500 text-white'
-                      : isSohoj
-                      ? 'bg-violet-600 hover:bg-violet-500 text-white'
                       : isReleva
                       ? 'bg-teal-500 hover:bg-teal-400 text-slate-950'
                       : 'bg-[#FF9900] hover:bg-[#e88b00] text-slate-950'

@@ -72,6 +72,19 @@ export const CartDrawer: React.FC = () => {
     0
   );
 
+  const pricedBdtItems = cart.filter(
+    (item) =>
+      item.product.nativeCurrency === 'BDT' &&
+      typeof item.product.nativePrice === 'number' &&
+      item.product.nativePrice > 0
+  );
+  const allPricedSavedAreBdt =
+    pricedSavedItemsCount > 0 && pricedBdtItems.length === pricedSavedItemsCount;
+  const subtotalBDT = pricedBdtItems.reduce(
+    (sum, item) => sum + (item.product.nativePrice || 0) * item.quantity,
+    0
+  );
+
   const handleCopyAllLinks = () => {
     const lines = cart.map((item, idx) => {
       const url = resolvePartnerUrl(item.product.id, item.product.affiliateUrl);
@@ -159,7 +172,6 @@ export const CartDrawer: React.FC = () => {
               const isBanglaShoppers = item.product.originStore === 'BanglaShoppers';
               const isIllin = item.product.originStore === 'Illin BD';
               const isStarTech = item.product.originStore === 'Star Tech';
-              const isSohoj = item.product.originStore === 'Sohoj Affiliates';
 
               const hasKnownPrice =
                 item.product.nativeCurrency === 'BDT'
@@ -263,8 +275,6 @@ export const CartDrawer: React.FC = () => {
                           ? 'bg-cyan-400 hover:bg-cyan-300 text-slate-950'
                           : isStarTech
                           ? 'bg-orange-600 hover:bg-orange-500 text-white'
-                          : isSohoj
-                          ? 'bg-violet-600 hover:bg-violet-500 text-white'
                           : isReleva
                           ? 'bg-teal-500 hover:bg-teal-400 text-slate-950'
                           : 'bg-[#FF9900] hover:bg-[#e88b00] text-slate-950'
@@ -307,7 +317,11 @@ export const CartDrawer: React.FC = () => {
             {pricedSavedItemsCount > 0 && (
               <div className="flex justify-between text-slate-900 dark:text-white font-bold text-sm">
                 <span>Estimated Subtotal ({pricedSavedItemsCount} priced)</span>
-                <span className="font-mono tabular-nums">{formatPrice(subtotalUSD)}</span>
+                <span className="font-mono tabular-nums">
+                  {allPricedSavedAreBdt
+                    ? formatPrice(subtotalUSD, subtotalBDT, 'BDT')
+                    : formatPrice(subtotalUSD)}
+                </span>
               </div>
             )}
 

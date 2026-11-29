@@ -145,7 +145,7 @@ const CUSTOMER_THEMES: CustomerThemeProfile[] = [
     summary:
       'For independent founders and developers launching web storefronts—pairing ExonHost hosting portals with desk hardware and accessory links.',
     idealFor: 'Founders, Web Developers & Agencies',
-    partnerStores: 'ExonHost · Amazon · Sohoj Affiliates',
+    partnerStores: 'ExonHost · Amazon · Illin BD',
     targetStore: 'ExonHost',
     targetCategory: 'Cloud Hosting & Domains',
     sponsorContextKey: 'Cloud Hosting & Domains',
@@ -164,9 +164,9 @@ const CUSTOMER_THEMES: CustomerThemeProfile[] = [
     label: 'Skincare & Home',
     headline: 'Korean Skincare, Espresso & Coffee Makers & BD Home Upgrades',
     summary:
-      'Authentic skincare serums, sunscreens, and toners from BanglaShoppers alongside real kitchen appliances, mini air coolers, and reseller portals from Illin BD & Sohoj Affiliates.',
+      'Authentic skincare serums, sunscreens, and toners from BanglaShoppers alongside real kitchen appliances, mini air coolers, and reseller portals from Illin BD.',
     idealFor: 'Daily Skincare, Coffee Lovers & Home Upgrades',
-    partnerStores: 'BanglaShoppers · Illin BD · Sohoj Affiliates',
+    partnerStores: 'BanglaShoppers · Illin BD',
     targetStore: 'BanglaShoppers',
     targetCategory: 'BanglaShoppers Beauty',
     sponsorContextKey: 'BanglaShoppers Beauty',
@@ -229,8 +229,7 @@ const PREFERRED_STORES: Array<{ value: PartnerStoreOrigin | 'all'; label: string
   { value: 'BanglaShoppers', label: 'BanglaShoppers' },
   { value: 'Illin BD', label: 'Illin BD' },
   { value: 'Releva BD', label: 'Releva BD' },
-  { value: 'ExonHost', label: 'ExonHost' },
-  { value: 'Sohoj Affiliates', label: 'Sohoj Affiliates' }
+  { value: 'ExonHost', label: 'ExonHost' }
 ];
 
 export const CustomerThemesSection: React.FC = () => {
@@ -259,7 +258,6 @@ export const CustomerThemesSection: React.FC = () => {
     banglashoppersStoreUrl,
     illinStoreUrl,
     startechStoreUrl,
-    sohojStoreUrl,
     recordAffiliateClick
   } = useProducts();
   const { formatPrice, addToCart, cart } = useCart();
@@ -362,11 +360,6 @@ export const CustomerThemesSection: React.FC = () => {
     ];
     const startechCategories = rawStartech.filter((c) => c.count > 0);
 
-    const rawSohoj: AffiliateCategoryLink[] = [
-      { label: 'Affiliate & Reseller Portals', count: countFor('Sohoj Affiliates', 'Sohoj Affiliate Network'), store: 'Sohoj Affiliates', category: 'Sohoj Affiliate Network' }
-    ];
-    const sohojCategories = rawSohoj.filter((c) => c.count > 0);
-
     const rawAliExpress: AffiliateCategoryLink[] = [
       { label: 'AliExpress Global Category Picks', count: countFor('AliExpress', 'AliExpress Global Picks'), store: 'AliExpress', category: 'AliExpress Global Picks' }
     ];
@@ -387,7 +380,6 @@ export const CustomerThemesSection: React.FC = () => {
       banglaShoppersTotal: products.filter((p) => p.originStore === 'BanglaShoppers').length,
       illinTotal: products.filter((p) => p.originStore === 'Illin BD').length,
       startechTotal: products.filter((p) => p.originStore === 'Star Tech').length,
-      sohojTotal: products.filter((p) => p.originStore === 'Sohoj Affiliates').length,
       sponsorsTotal: sponsors.length,
       amazonCategories,
       aliexpressCategories,
@@ -397,7 +389,6 @@ export const CustomerThemesSection: React.FC = () => {
       banglaShoppersCategories,
       illinCategories,
       startechCategories,
-      sohojCategories,
       sponsorGroups
     };
   }, [products, sponsors]);
@@ -427,6 +418,7 @@ export const CustomerThemesSection: React.FC = () => {
         category: product.category,
         price: product.price,
         originalPrice: product.originalPrice,
+        nativeOriginalPrice: product.nativeOriginalPrice,
         badge: product.badge,
         description: product.description,
         highlights: product.highlights,
@@ -455,7 +447,6 @@ export const CustomerThemesSection: React.FC = () => {
     if (store === 'BanglaShoppers') return 'text-rose-600 dark:text-rose-400';
     if (store === 'Illin BD') return 'text-cyan-700 dark:text-cyan-400';
     if (store === 'Star Tech') return 'text-orange-600 dark:text-orange-400';
-    if (store === 'Sohoj Affiliates') return 'text-violet-600 dark:text-violet-400';
     return 'text-amber-700 dark:text-amber-400';
   };
 
@@ -467,7 +458,6 @@ export const CustomerThemesSection: React.FC = () => {
     if (store === 'BanglaShoppers') return 'bg-rose-500 hover:bg-rose-400 text-white';
     if (store === 'Illin BD') return 'bg-cyan-400 hover:bg-cyan-300 text-slate-950';
     if (store === 'Star Tech') return 'bg-orange-600 hover:bg-orange-500 text-white';
-    if (store === 'Sohoj Affiliates') return 'bg-violet-600 hover:bg-violet-500 text-white';
     return 'bg-[#FF9900] hover:bg-[#e88b00] text-slate-950';
   };
 
@@ -820,7 +810,7 @@ export const CustomerThemesSection: React.FC = () => {
                               {formatPrice(product.price, product.nativePrice, product.nativeCurrency)}
                             </span>
                             <span className="hidden sm:inline text-[10px] text-slate-500 dark:text-slate-400 shrink-0">
-                              Listed Price
+                              {product.nativeCurrency === 'BDT' ? 'Taka (BDT)' : 'Listed Price'}
                             </span>
                           </div>
                         ) : (
@@ -1211,7 +1201,7 @@ export const CustomerThemesSection: React.FC = () => {
                             Illin BD
                           </h4>
                           <p className="text-[11px] text-cyan-700 dark:text-cyan-400 font-medium">
-                            Home Appliances, Coffee Makers &amp; Gadgets
+                            Home Appliances, Watches &amp; Reseller Hub
                           </p>
                         </div>
                         <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
@@ -1235,7 +1225,7 @@ export const CustomerThemesSection: React.FC = () => {
                           </li>
                         ))}
                         <li className="px-2.5 py-1.5 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                          POEDAGAR quartz watches, 3-in-1 mist &amp; folding fans, cotton bedsheets, SP-6 toothpaste, Jennie Moon soap &amp; Miyako appliances.
+                          POEDAGAR quartz watches, folding fans, cotton bedsheets, Miyako appliances &amp; creator/reseller onboarding (100 Tk credit).
                         </li>
                       </ul>
                     </div>
@@ -1307,64 +1297,6 @@ export const CustomerThemesSection: React.FC = () => {
                         className="w-full min-h-[44px] px-3 py-2 bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                       >
                         <span>Visit Star Tech BD</span>
-                        <ExternalLink className="w-3 h-3 shrink-0" />
-                      </a>
-                    </div>
-                  </div>
-                );
-              }
-
-              if (storeName === 'Sohoj Affiliates') {
-                return (
-                  <div
-                    key="dir-sohoj"
-                    className="bg-slate-50/70 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between gap-4"
-                  >
-                    <div>
-                      <div className="flex items-baseline justify-between gap-2 pb-3 mb-3 border-b border-slate-200/80 dark:border-slate-800">
-                        <div>
-                          <h4 className="text-base font-bold text-slate-900 dark:text-white">
-                            Sohoj Affiliates
-                          </h4>
-                          <p className="text-[11px] text-violet-600 dark:text-violet-400 font-medium">
-                            BD Reseller &amp; Affiliate Hub
-                          </p>
-                        </div>
-                        <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                          {affiliateDirectory.sohojTotal} portals
-                        </span>
-                      </div>
-
-                      <ul className="space-y-1.5">
-                        {affiliateDirectory.sohojCategories.map((cat) => (
-                          <li key={cat.label}>
-                            <button
-                              type="button"
-                              onClick={() => jumpToFilteredStore(cat.store, cat.category)}
-                              className="w-full flex items-center justify-between gap-2 px-2.5 min-h-[44px] py-2 rounded-lg text-xs text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer text-left"
-                            >
-                              <span className="truncate">{cat.label}</span>
-                              <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
-                                {cat.count}
-                              </span>
-                            </button>
-                          </li>
-                        ))}
-                        <li className="px-2.5 py-1.5 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                          Access 3,930+ Illin BD products, 100 Tk onboarding credit &amp; bKash/Nagad/Rocket payouts.
-                        </li>
-                      </ul>
-                    </div>
-
-                    <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800">
-                      <a
-                        href={sohojStoreUrl}
-                        target="_blank"
-                        rel="nofollow sponsored noopener noreferrer"
-                        onClick={() => recordAffiliateClick('dir-sohoj-store', 'Sohoj Affiliates')}
-                        className="w-full min-h-[44px] px-3 py-2 bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
-                      >
-                        <span>Open Sohoj Affiliates</span>
                         <ExternalLink className="w-3 h-3 shrink-0" />
                       </a>
                     </div>

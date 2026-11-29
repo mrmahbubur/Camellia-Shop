@@ -6,7 +6,6 @@ export type PartnerStoreName =
   | 'Star Tech'
   | 'BanglaShoppers'
   | 'Illin BD'
-  | 'Sohoj Affiliates'
   | 'ExonHost';
 
 export interface Product {
@@ -16,6 +15,7 @@ export interface Product {
   category: string;
   price: number;
   originalPrice?: number;
+  nativeOriginalPrice?: number;
   nativePrice?: number;
   nativeCurrency?: 'USD' | 'BDT';
   priceStatus?: 'reference' | 'live-at-partner';

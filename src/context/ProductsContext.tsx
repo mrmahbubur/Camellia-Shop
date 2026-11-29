@@ -7,7 +7,6 @@ import {
   EXONHOST_AFFILIATE_URL,
   BANGLASHOPPERS_AFFILIATE_URL,
   ILLIN_AFFILIATE_URL,
-  SOHOJ_AFFILIATE_URL,
   STARTECH_AFFILIATE_URL,
   RELEVA_HOME_URL
 } from '../data/unifiedProductsData';
@@ -115,12 +114,12 @@ const DEFAULT_STOREFRONT_COPY: StorefrontCopyConfig = {
     'Camellia Shop · Curated Tech, Watches, Skincare, Jewelry, Fashion & Partner Stores incl. Amazon & AliExpress',
   heroTitle: 'Curated Tech, Watches, Skincare, Fashion, Jewelry & Partner Stores.',
   heroSubtitle:
-    'Shop workspace electronics, COLMI smartwatches, skincare, home essentials, fashion, jewelry, toys, and cloud hosting across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, BanglaShoppers, Illin BD, Sohoj Affiliates, and ExonHost.',
+    'Shop workspace electronics, COLMI smartwatches, skincare, home essentials, fashion, jewelry, toys, and cloud hosting across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, BanglaShoppers, Illin BD, and ExonHost.',
   storeTitle: 'Shop Workspace Gear, Smartwatches, Skincare, Fashion, Jewelry & Hosting',
   storeSubtitle:
-    'Explore electronics, Bluetooth calling smartwatches, authentic skincare, fashion, jewelry, toys, home appliances, and hosting across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, BanglaShoppers, Illin BD, Sohoj Affiliates, and ExonHost.',
+    'Explore electronics, Bluetooth calling smartwatches, authentic skincare, fashion, jewelry, toys, home appliances, and hosting across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, BanglaShoppers, Illin BD, and ExonHost.',
   checkoutNotice:
-    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Amazon, AliExpress, Shopz BD, Star Tech, BanglaShoppers, Illin BD, Releva BD, ExonHost, or Sohoj Affiliates.',
+    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Amazon, AliExpress, Shopz BD, Star Tech, BanglaShoppers, Illin BD, Releva BD, or ExonHost.',
   seoDescription: DEFAULT_SEO_DESCRIPTION
 };
 
@@ -200,7 +199,6 @@ interface ProductsContextType {
   exonhostStoreUrl: string;
   banglashoppersStoreUrl: string;
   illinStoreUrl: string;
-  sohojStoreUrl: string;
   startechStoreUrl: string;
   affiliateTag: string;
   recordAffiliateClick: (productId?: string, store?: PartnerStoreOrigin, category?: string) => void;
@@ -833,7 +831,6 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         exonhostStoreUrl: EXONHOST_AFFILIATE_URL,
         banglashoppersStoreUrl: BANGLASHOPPERS_AFFILIATE_URL,
         illinStoreUrl: ILLIN_AFFILIATE_URL,
-        sohojStoreUrl: SOHOJ_AFFILIATE_URL,
         startechStoreUrl: STARTECH_AFFILIATE_URL,
         affiliateTag: activeAmazonTag,
         recordAffiliateClick

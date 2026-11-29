@@ -13,7 +13,6 @@ import {
   ILLIN_AFFILIATE_URL,
   RELEVA_HOME_URL,
   SHOPZ_REF_BASE,
-  SOHOJ_AFFILIATE_URL,
   STARTECH_AFFILIATE_URL,
   STARTECH_TRACKING_PARAM,
   normalizeRelevaAffiliateUrl
@@ -358,7 +357,6 @@ export function resolvePartnerProductUrl({
     }
     if (originStore === 'BanglaShoppers') return BANGLASHOPPERS_AFFILIATE_URL;
     if (originStore === 'Illin BD') return ILLIN_AFFILIATE_URL;
-    if (originStore === 'Sohoj Affiliates') return SOHOJ_AFFILIATE_URL;
     if (originStore === 'Star Tech') return STARTECH_AFFILIATE_URL;
     if (originStore === 'Releva BD') {
       return normalizeRelevaAffiliateUrl('', urlKind);
@@ -382,12 +380,13 @@ export function resolvePartnerProductUrl({
   if (originStore === 'BanglaShoppers' || trimmed.includes('banglashoppers.com')) {
     return trimmed.includes('/r/4ehxtB1p') ? trimmed : BANGLASHOPPERS_AFFILIATE_URL;
   }
-  if (originStore === 'Illin BD' || trimmed.includes('illin.com.bd')) {
+  if (
+    originStore === 'Illin BD' ||
+    trimmed.includes('illin.com.bd') ||
+    trimmed.includes('sohojaffiliates.com')
+  ) {
+    if (trimmed.includes('sohojaffiliates.com')) return ILLIN_AFFILIATE_URL;
     return trimmed.includes('/40989') ? trimmed : ILLIN_AFFILIATE_URL;
-  }
-  if (originStore === 'Sohoj Affiliates' || trimmed.includes('sohojaffiliates.com')) {
-    if (trimmed.includes('sohojaffiliates.com')) return SOHOJ_AFFILIATE_URL;
-    return trimmed.includes('/40989') ? trimmed : SOHOJ_AFFILIATE_URL;
   }
   if (originStore === 'Releva BD' || trimmed.includes('releva.com.bd')) {
     return normalizeRelevaAffiliateUrl(trimmed, urlKind);
