@@ -138,18 +138,22 @@ test('CURATED_CATALOG_RECORDS includes requested affiliate links and zero fabril
   assert.equal(RELEVA_HOME_URL, 'https://releva.com.bd/');
   assert.equal(RELEVA_HOME_URL.includes('tracking='), false);
 
-  const relevaUploadTxt = fs.readFileSync(
-    path.join(ROOT, 'public/assets/aistudio/gemini-code-1795179223084_453ee604.txt'),
+  const relevaCsvRaw = fs.readFileSync(
+    path.join(ROOT, 'public/assets/aistudio/releva_products_tracked_373c44f5.csv'),
     'utf8'
   );
-  const uploadedRelevaUrls = [
-    ...new Set(relevaUploadTxt.split(/\r?\n/).map((s) => s.trim()).filter(Boolean))
-  ];
-  assert.equal(uploadedRelevaUrls.length, 48, 'Expected 48 unique Releva BD URLs in uploaded file');
+  const relevaCsvRows = relevaCsvRaw
+    .replace(/^\uFEFF/, '')
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(1);
+  assert.equal(relevaCsvRows.length, 48, 'Expected 48 Releva BD rows in uploaded CSV');
 
-  const uploadedRelevaIds = uploadedRelevaUrls.map((u) => {
-    const pid = Number(new URL(u).searchParams.get('product_id'));
-    assert.ok(Number.isFinite(pid) && pid > 0, `Expected valid product_id in ${u}`);
+  const uploadedRelevaIds = relevaCsvRows.map((line) => {
+    const match = line.match(/product_id=(\d+)/);
+    const pid = match ? Number(match[1]) : NaN;
+    assert.ok(Number.isFinite(pid) && pid > 0, `Expected valid product_id in ${line}`);
     return pid;
   });
 
@@ -166,8 +170,11 @@ test('CURATED_CATALOG_RECORDS includes requested affiliate links and zero fabril
       `Releva product URL must end with &tracking=... for product_id=${pid}`
     );
     assert.equal(found.urlKind, 'product');
-    assert.equal(found.price, 0);
-    assert.equal(found.priceStatus, 'live-at-partner');
+    assert.equal(found.nativeCurrency, 'BDT');
+    assert.ok(typeof found.nativePrice === 'number' && found.nativePrice > 0);
+    assert.ok(found.price > 0);
+    assert.equal(found.priceStatus, 'reference');
+    assert.equal(found.imageIsIllustrative, false);
   }
 
   // Verify Releva tracking is applied ONLY to specific product URLs, never homepage/category/search links
@@ -1238,3 +1245,32 @@ test('mixProductsAcrossCategories mixes products evenly across all catalog categ
   );
 });
 
+test('Generated placeholder images keep imageIsIllustrative=true and disclose representative preview status', () => {
+  const unifiedSource = fs.readFileSync(path.join(ROOT, 'src/data/unifiedProductsData.ts'), 'utf8');
+  assert.ok(
+    unifiedSource.includes('isGeneratedManifestImage') &&
+      unifiedSource.includes('/\\/gen-[^/]+$/i'),
+    'Expected unifiedProductsData.ts to keep imageIsIllustrative=true for gen-* placeholder images'
+  );
+
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'src/data/productImageManifest.json'), 'utf8')
+  ) as Record<string, string>;
+  const relevaManifestEntries = Object.entries(manifest).filter(([id]) => id.startsWith('releva-bd-'));
+  assert.equal(relevaManifestEntries.length, 48);
+  assert.ok(
+    relevaManifestEntries.every(([id, p]) => p.startsWith(`./images/products/${id}.`) && !/\/gen-/i.test(p)),
+    'Expected Releva BD manifest entries to use authentic downloaded releva-bd-* product photos'
+  );
+
+  const storeSectionTsx = fs.readFileSync(path.join(ROOT, 'src/components/StoreSection.tsx'), 'utf8');
+  const modalTsx = fs.readFileSync(path.join(ROOT, 'src/components/ModernProductModal.tsx'), 'utf8');
+  assert.ok(
+    storeSectionTsx.includes('product.imageIsIllustrative'),
+    'Expected StoreSection cards to display illustrative preview indicator'
+  );
+  assert.ok(
+    modalTsx.includes('product.imageIsIllustrative'),
+    'Expected ModernProductModal to display illustrative preview indicator'
+  );
+});

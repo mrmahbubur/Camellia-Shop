@@ -115,6 +115,7 @@ export interface EcomProduct {
 
 export function hydrateCatalogRecord(record: CatalogRecord): EcomProduct {
   const manifestImage = PRODUCT_IMAGE_MANIFEST[record.id];
+  const isGeneratedManifestImage = Boolean(manifestImage && /\/gen-[^/]+$/i.test(manifestImage));
   const mainImage = manifestImage || IMAGE_ASSET_MAP[record.imageKey] || heroWorkspaceImg;
   const secondaryImage = IMAGE_ASSET_MAP[record.secondaryImageKey] || mainImage;
   const galleryImages = manifestImage
@@ -142,7 +143,10 @@ export function hydrateCatalogRecord(record: CatalogRecord): EcomProduct {
     deliveryEstimate: record.deliveryEstimate,
     affiliateUrl: record.affiliateUrl,
     urlKind: record.urlKind,
-    imageIsIllustrative: manifestImage ? false : record.imageIsIllustrative,
+    imageIsIllustrative:
+      manifestImage && !isGeneratedManifestImage
+        ? false
+        : Boolean(record.imageIsIllustrative || isGeneratedManifestImage),
     mainImage,
     galleryImages,
     description: record.description,

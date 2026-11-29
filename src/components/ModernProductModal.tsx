@@ -247,6 +247,11 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
                 <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span>{product.deliveryEstimate}</span>
               </div>
+              {product.imageIsIllustrative && (
+                <p className="text-[11px] font-medium text-amber-800 dark:text-amber-300">
+                  Representative preview image — view the exact product photo on {product.originStore}.
+                </p>
+              )}
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Stock, full specifications, shipping, and return options are finalized directly on {product.originStore}.
               </p>

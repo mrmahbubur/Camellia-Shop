@@ -1309,6 +1309,11 @@ export const StoreSection: React.FC = () => {
                       <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-snug sm:leading-relaxed min-h-[1.875rem] sm:min-h-[2.4rem]">
                         {product.description}
                       </p>
+                      {product.imageIsIllustrative && (
+                        <p className="mt-1 text-[10px] font-medium text-amber-700 dark:text-amber-400 truncate">
+                          Representative preview — live photo on partner
+                        </p>
+                      )}
                     </div>
 
                     {/* Pricing & Actions */}
