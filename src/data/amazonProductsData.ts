@@ -10,21 +10,24 @@ const PRODUCT_IMAGE_MANIFEST = productImageManifest as Record<string, string>;
 export interface AmazonShowcaseProduct {
   id: string;
   asin: string;
+  brand: string;
   title: string;
   category:
-    | 'Keyboards & Mice'
-    | 'Lighting & Ergonomics'
-    | 'Audio & Studio'
-    | 'Storage & Power'
-    | 'Reading & Tablets';
+    | 'Necklaces, Rings & Jewelry'
+    | 'Dresses & Occasionwear'
+    | 'Sweaters & Knitwear'
+    | 'Jeans, Tops & Apparel'
+    | 'Footwear & Beauty Finds'
+    | 'Tech & Workspace';
   price: number;
-  priceStatus: 'live-at-partner';
+  priceStatus: 'reference' | 'live-at-partner';
   originalPrice?: number;
   badge?: string;
   primeEligible: boolean;
   deliveryInfo: string;
   affiliateUrl: string;
   image: string;
+  fallbackImage: string;
   imageIsIllustrative: boolean;
   description: string;
   features: string[];
@@ -32,39 +35,51 @@ export interface AmazonShowcaseProduct {
 
 function mapShowcaseCategory(
   category: string,
-  title: string
+  csvCategory: string | undefined
 ): AmazonShowcaseProduct['category'] {
-  const t = title.toLowerCase();
-  if (t.includes('mouse') || t.includes('docking') || t.includes('desk mat')) {
-    return 'Keyboards & Mice';
+  if (
+    csvCategory === 'Necklaces, Rings & Jewelry' ||
+    csvCategory === 'Dresses & Occasionwear' ||
+    csvCategory === 'Sweaters & Knitwear' ||
+    csvCategory === 'Jeans, Tops & Apparel' ||
+    csvCategory === 'Footwear & Beauty Finds'
+  ) {
+    return csvCategory;
   }
-  if (t.includes('screenbar') || t.includes('monitor arm')) {
-    return 'Lighting & Ergonomics';
+  if (category === 'Amazon Fashion & Jewelry') {
+    return 'Jeans, Tops & Apparel';
   }
-  if (category === 'Audio & Headphones') {
-    return 'Audio & Studio';
-  }
-  return 'Storage & Power';
+  return 'Tech & Workspace';
 }
 
 export const AMAZON_PRODUCTS: AmazonShowcaseProduct[] = CURATED_CATALOG_RECORDS.filter(
-  (record) => record.originStore === 'Amazon' && Boolean(record.asin)
+  (record) => record.originStore === 'Amazon'
 ).map((record) => {
-  const asin = record.asin as string;
+  const asin =
+    record.asin || record.id.replace(/^amz-csv-/, '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 10).toUpperCase();
   const manifestImg = PRODUCT_IMAGE_MANIFEST[record.id];
+  const fallbackImage = manifestImg || IMAGE_ASSET_MAP[record.imageKey];
+  const primaryImage =
+    typeof record.externalImageUrl === 'string' && record.externalImageUrl.startsWith('https://')
+      ? record.externalImageUrl
+      : fallbackImage;
+
   return {
     id: record.id,
     asin,
+    brand: record.brand,
     title: record.title,
-    category: mapShowcaseCategory(record.category, record.title),
-    price: 0,
-    priceStatus: 'live-at-partner',
-    badge: 'Amazon',
-    primeEligible: false,
-    deliveryInfo: 'Check live availability & shipping on Amazon',
-    affiliateUrl: buildAmazonAsinUrl(asin),
-    image: manifestImg || IMAGE_ASSET_MAP[record.imageKey],
-    imageIsIllustrative: !manifestImg,
+    category: mapShowcaseCategory(record.category, record.csvCategory),
+    price: record.price,
+    priceStatus: record.priceStatus,
+    originalPrice: record.originalPrice,
+    badge: record.badge || 'Amazon',
+    primeEligible: record.primeEligible,
+    deliveryInfo: record.deliveryEstimate || 'Check live availability & shipping on Amazon',
+    affiliateUrl: buildAmazonAsinUrl(record.asin),
+    image: primaryImage,
+    fallbackImage,
+    imageIsIllustrative: record.externalImageUrl ? false : !manifestImg,
     description: record.description,
     features: record.highlights
   };

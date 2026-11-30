@@ -118,22 +118,42 @@ test('CURATED_CATALOG_RECORDS includes requested affiliate links and zero fabril
     'B0BYP2F3SG',
     'B08G7RG9ML'
   ];
-  const amazonRecords = CURATED_CATALOG_RECORDS.filter((r) => r.originStore === 'Amazon');
-  assert.equal(amazonRecords.length, expectedAsins.length);
+  const amazonTechRecords = CURATED_CATALOG_RECORDS.filter(
+    (r) => r.originStore === 'Amazon' && Boolean(r.asin)
+  );
+  assert.equal(amazonTechRecords.length, expectedAsins.length);
   for (const asin of expectedAsins) {
-    const rec = amazonRecords.find((r) => r.asin === asin);
+    const rec = amazonTechRecords.find((r) => r.asin === asin);
     assert.ok(rec, `Missing Amazon ASIN ${asin}`);
-    assert.equal(
-      rec.affiliateUrl,
-      `https://www.amazon.com/dp/${asin}?tag=${AMAZON_ASSOCIATE_TAG}&linkCode=ll2&linkId=${AMAZON_LINK_ID}`
-    );
+    assert.equal(rec.affiliateUrl, 'https://link.amazon/B08HHSrsG');
     assert.equal(rec.price, 0);
     assert.equal(rec.priceStatus, 'live-at-partner');
   }
 
   assert.ok(
-    amazonRecords.every((r) => r.specs.some((s) => s.label !== 'ASIN' && s.label !== 'Price')),
+    amazonTechRecords.every((r) => r.specs.some((s) => s.label !== 'ASIN' && s.label !== 'Price')),
     'Expected hardware specs on every Amazon ASIN listing'
+  );
+
+  const amazonCsvRecords = CURATED_CATALOG_RECORDS.filter(
+    (r) => r.originStore === 'Amazon' && r.id.startsWith('amz-csv-')
+  );
+  assert.equal(amazonCsvRecords.length, 213, 'Expected all 213 unique Amazon CSV products');
+  for (const rec of amazonCsvRecords) {
+    assert.equal(rec.affiliateUrl, 'https://link.amazon/B08HHSrsG');
+    assert.equal(rec.category, 'Amazon Fashion & Jewelry');
+    assert.ok(rec.price > 0, `Expected positive price on ${rec.id}`);
+    assert.equal(rec.nativeCurrency, 'USD');
+    assert.equal(rec.imageIsIllustrative, false);
+    assert.ok(
+      typeof rec.externalImageUrl === 'string' && rec.externalImageUrl.startsWith('https://m.media-amazon.com/'),
+      `Expected authentic Amazon image URL on ${rec.id}`
+    );
+  }
+  const allAmazonRecords = CURATED_CATALOG_RECORDS.filter((r) => r.originStore === 'Amazon');
+  assert.ok(
+    allAmazonRecords.every((r) => r.affiliateUrl === 'https://link.amazon/B08HHSrsG'),
+    'Every Amazon catalog record must use https://link.amazon/B08HHSrsG'
   );
 
   assert.equal(RELEVA_HOME_URL, 'https://releva.com.bd/');
@@ -502,9 +522,15 @@ test('All 10 uplcm.com sponsored URLs, store portals, and zero fabrilife links e
     );
   }
 
-  assert.ok(AMAZON_STORE_URL.includes('node=53629917011') && AMAZON_STORE_URL.includes('tag=mrxshahin06-20'));
-  assert.equal(AMAZON_LINK_SHORT, 'https://link.amazon/B0io1BQfg');
+  assert.equal(AMAZON_STORE_URL, 'https://link.amazon/B08HHSrsG');
+  assert.equal(AMAZON_LINK_SHORT, 'https://link.amazon/B08HHSrsG');
   assert.equal(SHOPZ_REF_BASE, 'https://www.shopz.com.bd/?ref=mahbubur-rahman-shahin');
+  const cartDrawerSource = fs.readFileSync(path.join(ROOT, 'src/components/CartDrawer.tsx'), 'utf8');
+  assert.equal(
+    cartDrawerSource.includes('amazon.com/gp/aws/cart'),
+    false,
+    'CartDrawer must route Amazon checkout via amazonShortUrl (https://link.amazon/B08HHSrsG)'
+  );
 
   const scanDirs = [path.join(ROOT, 'src'), path.join(ROOT, 'server')];
   const fabrilifeUrlPattern = /https?:\/\/[^"'\s]*fabrilife\.com/i;
@@ -1024,6 +1050,14 @@ test('Backend affiliate configuration is driven by StorefrontConfig for AliExpre
   assert.equal(storefrontResolved.affiliateConfig.amazon.associateTag, 'customstore-20');
   assert.equal(storefrontResolved.affiliateConfig.amazon.linkId, 'customlinkid1234');
   assert.equal(
+    sanitizeAmazonAffiliateUrl('https://www.amazon.com/dp/B0BSHF7WHW', 'B0BSHF7WHW'),
+    'https://link.amazon/B08HHSrsG'
+  );
+  assert.equal(
+    sanitizeAmazonAffiliateUrl('https://link.amazon/B03AhRq7X'),
+    'https://link.amazon/B08HHSrsG'
+  );
+  assert.equal(
     sanitizeAmazonAffiliateUrl('https://www.amazon.com/dp/B0BSHF7WHW', 'B0BSHF7WHW', {
       associateTag: 'customstore-20',
       linkId: 'customlinkid1234'
@@ -1098,7 +1132,8 @@ test('Backend affiliate configuration is driven by StorefrontConfig for AliExpre
 });
 
 test('Shared search helpers and multi-tenant API routing behave deterministically across client and server', () => {
-  assert.equal(buildAmazonSearchUrl(''), AMAZON_STORE_URL);
+  assert.equal(buildAmazonSearchUrl(''), 'https://link.amazon/B08HHSrsG');
+  assert.equal(buildAmazonSearchUrl('sweater'), 'https://link.amazon/B08HHSrsG');
   assert.equal(
     buildAmazonSearchUrl('usb hub', { associateTag: 'tenant-20', linkId: 'tenantlink1234' }),
     'https://www.amazon.com/s?k=usb%20hub&tag=tenant-20&linkCode=ll2&linkId=tenantlink1234'

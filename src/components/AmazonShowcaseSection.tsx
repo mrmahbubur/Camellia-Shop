@@ -9,17 +9,20 @@ import { ModernProductModal } from './ModernProductModal';
 import { ResilientImage } from './ResilientImage';
 
 export const AmazonShowcaseSection: React.FC = () => {
-  const { addToCart, cart } = useCart();
+  const { addToCart, cart, formatPrice } = useCart();
   const { products, sponsors, recordAffiliateClick, amazonStoreUrl, amazonShortUrl } = useProducts();
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [visibleCount, setVisibleCount] = useState<number>(24);
   const [modalProduct, setModalProduct] = useState<EcomProduct | null>(null);
 
   const categories = [
     'All',
-    'Keyboards & Mice',
-    'Lighting & Ergonomics',
-    'Audio & Studio',
-    'Storage & Power'
+    'Necklaces, Rings & Jewelry',
+    'Dresses & Occasionwear',
+    'Sweaters & Knitwear',
+    'Jeans, Tops & Apparel',
+    'Footwear & Beauty Finds',
+    'Tech & Workspace'
   ];
 
   const catalogById = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
@@ -29,6 +32,8 @@ export const AmazonShowcaseSection: React.FC = () => {
     return selectedCategory === 'All' || item.category === selectedCategory;
   });
 
+  const visibleProducts = filteredProducts.slice(0, visibleCount);
+
   const resolveModalProduct = (item: (typeof AMAZON_PRODUCTS)[number]): EcomProduct => {
     const matched = catalogById.get(item.id);
     if (matched) return matched;
@@ -36,23 +41,25 @@ export const AmazonShowcaseSection: React.FC = () => {
       id: item.id,
       asin: item.asin,
       title: item.title,
-      brand: item.title.split(' ')[0] || 'Amazon Partner',
-      category: 'Electronics & Gadgets',
+      brand: item.brand || item.title.split(' ')[0] || 'Amazon Partner',
+      category: item.category === 'Tech & Workspace' ? 'Electronics & Gadgets' : 'Amazon Fashion & Jewelry',
       department: 'Amazon Associates Picks',
-      sourceType: 'linked-shop',
-      price: 0,
-      priceStatus: 'live-at-partner',
+      sourceType: 'uploaded-csv',
+      price: item.price,
+      originalPrice: item.originalPrice,
+      priceStatus: item.priceStatus,
       badge: item.badge,
-      primeEligible: false,
+      primeEligible: item.primeEligible,
       deliveryEstimate: item.deliveryInfo,
       affiliateUrl: item.affiliateUrl,
       urlKind: 'product',
       imageIsIllustrative: item.imageIsIllustrative,
       mainImage: item.image,
+      fallbackImage: item.fallbackImage,
       galleryImages: [item.image],
       description: item.description,
       highlights: item.features,
-      specs: [{ label: 'ASIN', value: item.asin }],
+      specs: [{ label: 'Retailer', value: 'Amazon' }],
       originStore: 'Amazon'
     };
   };
@@ -72,7 +79,7 @@ export const AmazonShowcaseSection: React.FC = () => {
               <span>{AMAZON_PRODUCTS.length} Featured Products</span>
             </div>
             <h2 className="text-[clamp(1.375rem,2.4vw,1.875rem)] font-bold tracking-tight text-slate-900 dark:text-white [text-wrap:balance]">
-              Featured Tech &amp; Workspace Gear on Amazon
+              Featured Fashion, Jewelry &amp; Workspace Gear on Amazon
             </h2>
           </div>
 
@@ -94,7 +101,10 @@ export const AmazonShowcaseSection: React.FC = () => {
             <button
               key={c}
               type="button"
-              onClick={() => setSelectedCategory(c)}
+              onClick={() => {
+                setSelectedCategory(c);
+                setVisibleCount(24);
+              }}
               className={`px-3.5 min-h-[44px] py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer shrink-0 ${
                 selectedCategory === c
                   ? 'bg-slate-900 dark:bg-amber-400 text-white dark:text-slate-950 shadow-xs font-bold'
@@ -108,9 +118,14 @@ export const AmazonShowcaseSection: React.FC = () => {
 
         {/* Amazon Product Cards Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 min-[1440px]:grid-cols-6 gap-2.5 sm:gap-4 lg:gap-5 xl:gap-6 items-stretch mb-8">
-          {filteredProducts.map((product) => {
+          {visibleProducts.map((product) => {
             const fullProduct = resolveModalProduct(product);
             const isSaved = savedIds.has(product.id);
+            const hasListedPrice = product.price > 0;
+            const hasDiscount =
+              hasListedPrice &&
+              typeof product.originalPrice === 'number' &&
+              product.originalPrice > product.price;
 
             return (
               <article
@@ -122,6 +137,7 @@ export const AmazonShowcaseSection: React.FC = () => {
                 <div className="relative w-full aspect-[4/3] bg-white p-2 sm:p-3 overflow-hidden flex items-center justify-center border-b border-slate-100 dark:border-slate-800 shrink-0">
                   <ResilientImage
                     src={product.image}
+                    fallbackSrc={product.fallbackImage}
                     alt={product.title}
                     className="max-w-full max-h-full w-auto h-auto object-contain responsive-card-media"
                     referrerPolicy="no-referrer"
@@ -136,7 +152,7 @@ export const AmazonShowcaseSection: React.FC = () => {
                         {product.badge || 'Amazon'}
                       </span>
                       <span className="text-[10px] sm:text-[11px] font-mono text-slate-400 dark:text-slate-500 truncate min-w-0">
-                        {product.asin}
+                        {product.brand}
                       </span>
                     </div>
 
@@ -160,10 +176,17 @@ export const AmazonShowcaseSection: React.FC = () => {
 
                   {/* Pricing & Direct Purchase CTA */}
                   <div className="pt-2 sm:pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5 sm:space-y-2.5 min-w-0">
-                    <div className="flex items-baseline justify-between gap-1.5 min-w-0">
-                      <span className="text-xs sm:text-sm font-bold text-amber-800 dark:text-amber-300 truncate">
-                        Check live price
-                      </span>
+                    <div className="flex flex-wrap items-baseline justify-between gap-1.5 min-w-0">
+                      <div className="flex items-baseline gap-1.5 min-w-0">
+                        <span className={hasListedPrice ? 'text-sm sm:text-base font-extrabold text-slate-900 dark:text-white font-mono tabular-nums truncate' : 'text-xs sm:text-sm font-bold text-amber-800 dark:text-amber-300 truncate'}>
+                          {hasListedPrice ? formatPrice(product.price) : 'Check live price'}
+                        </span>
+                        {hasDiscount && (
+                          <span className="text-[10px] sm:text-xs font-mono text-slate-400 line-through tabular-nums">
+                            {formatPrice(product.originalPrice!)}
+                          </span>
+                        )}
+                      </div>
                       <span className="hidden sm:inline text-[10px] text-slate-500 dark:text-slate-400 shrink-0">
                         Direct Checkout
                       </span>
@@ -214,8 +237,9 @@ export const AmazonShowcaseSection: React.FC = () => {
                                 asin: fullProduct.asin,
                                 title: fullProduct.title,
                                 category: fullProduct.category,
-                                price: 0,
-                                priceStatus: 'live-at-partner',
+                                price: fullProduct.price,
+                                originalPrice: fullProduct.originalPrice,
+                                priceStatus: fullProduct.priceStatus,
                                 imageIsIllustrative: fullProduct.imageIsIllustrative ?? false,
                                 urlKind: 'product',
                                 badge: fullProduct.badge,
@@ -223,6 +247,7 @@ export const AmazonShowcaseSection: React.FC = () => {
                                 highlights: fullProduct.highlights,
                                 specs: fullProduct.specs,
                                 image: fullProduct.mainImage,
+                                fallbackImage: fullProduct.fallbackImage,
                                 originStore: 'Amazon',
                                 affiliateUrl: fullProduct.affiliateUrl
                               },
@@ -247,6 +272,18 @@ export const AmazonShowcaseSection: React.FC = () => {
             );
           })}
         </div>
+
+        {visibleCount < filteredProducts.length && (
+          <div className="flex justify-center mb-8">
+            <button
+              type="button"
+              onClick={() => setVisibleCount((prev) => prev + 24)}
+              className="px-6 min-h-[44px] py-2.5 rounded-xl bg-slate-900 dark:bg-amber-400 hover:bg-slate-800 dark:hover:bg-amber-300 text-white dark:text-slate-950 text-xs font-extrabold transition-colors cursor-pointer shadow-xs"
+            >
+              Show More Amazon Products ({filteredProducts.length - visibleCount} remaining)
+            </button>
+          </div>
+        )}
 
         {/* Contextual Sponsored Partner Offers */}
         {sponsors.length > 0 && (

@@ -90,9 +90,9 @@ export const BUYING_NEED_META: Record<
   },
   beauty: {
     label: 'Skincare, Jewelry & Apparel',
-    description: 'Skincare, jewelry, apparel, and personal care from BanglaShoppers, Illin BD, and AliExpress.',
-    targetCategories: ['BanglaShoppers Beauty', 'Illin BD Home & Tech'],
-    keywords: ['skincare', 'serum', 'toner', 'sunscreen', 'cream', 'soap', 'toothpaste', 'oil', 'bedsheet', 'banglashoppers', 'coffee', 'appliance', 'illin', 'jewelry', 'beauty', 'clothing', 'apparel']
+    description: 'Skincare, jewelry, dresses, sweaters, and apparel from Amazon, BanglaShoppers, Illin BD, and AliExpress.',
+    targetCategories: ['Amazon Fashion & Jewelry', 'BanglaShoppers Beauty', 'Illin BD Home & Tech'],
+    keywords: ['skincare', 'serum', 'toner', 'sunscreen', 'cream', 'soap', 'toothpaste', 'oil', 'bedsheet', 'banglashoppers', 'coffee', 'appliance', 'illin', 'jewelry', 'beauty', 'clothing', 'apparel', 'dress', 'sweater', 'necklace', 'ring', 'pearl', 'moissanite', 'jeans']
   },
   hosting: {
     label: 'Web Hosting & Domains',
@@ -102,9 +102,9 @@ export const BUYING_NEED_META: Record<
   },
   sourcing: {
     label: 'Global Picks & Affiliate Hubs',
-    description: 'AliExpress category showcases alongside Illin BD and ExonHost partner portals.',
-    targetCategories: ['AliExpress Global Picks', 'Illin BD Home & Tech', 'Cloud Hosting & Domains'],
-    keywords: ['sourcing', 'wholesale', 'illin', 'affiliate', 'reseller', 'exonhost', 'aliexpress', 'jewelry', 'toys', 'clothing', 'beauty']
+    description: 'Amazon and AliExpress fashion & jewelry showcases alongside Illin BD and ExonHost partner portals.',
+    targetCategories: ['Amazon Fashion & Jewelry', 'AliExpress Global Picks', 'Illin BD Home & Tech', 'Cloud Hosting & Domains'],
+    keywords: ['sourcing', 'wholesale', 'illin', 'affiliate', 'reseller', 'exonhost', 'aliexpress', 'amazon', 'jewelry', 'toys', 'clothing', 'beauty', 'dress', 'sweater']
   }
 };
 

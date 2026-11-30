@@ -186,6 +186,40 @@ export function resolveAliExpressAffiliateConfig(
   };
 }
 
+function isLegacyAmazonUrl(rawUrl?: unknown): boolean {
+  if (typeof rawUrl !== 'string') return false;
+  const trimmed = rawUrl.trim();
+  return (
+    trimmed.includes('link.amazon/B0io1BQfg') ||
+    trimmed.includes('node=53629917011') ||
+    trimmed.includes('link.amazon/B03AhRq7X')
+  );
+}
+
+function hasCustomAmazonTenantOverride(amazonOverride?: Partial<AmazonAffiliateConfig> | null): boolean {
+  if (!amazonOverride) return false;
+  const customTag =
+    typeof amazonOverride.associateTag === 'string' &&
+    amazonOverride.associateTag.trim().length > 0 &&
+    amazonOverride.associateTag.trim() !== AMAZON_ASSOCIATE_TAG;
+  const customLinkId =
+    typeof amazonOverride.linkId === 'string' &&
+    amazonOverride.linkId.trim().length > 0 &&
+    amazonOverride.linkId.trim() !== AMAZON_LINK_ID;
+  const customStoreUrl =
+    typeof amazonOverride.storeUrl === 'string' &&
+    amazonOverride.storeUrl.trim().length > 0 &&
+    amazonOverride.storeUrl.trim() !== AMAZON_STORE_URL &&
+    !isLegacyAmazonUrl(amazonOverride.storeUrl);
+  const customShortUrl =
+    typeof amazonOverride.shortUrl === 'string' &&
+    amazonOverride.shortUrl.trim().length > 0 &&
+    amazonOverride.shortUrl.trim() !== AMAZON_LINK_SHORT &&
+    !isLegacyAmazonUrl(amazonOverride.shortUrl);
+
+  return customTag || customLinkId || customStoreUrl || customShortUrl;
+}
+
 export function resolveAmazonAffiliateConfig(
   storefrontOverride?: Partial<AmazonAffiliateConfig> | null
 ): AmazonAffiliateConfig {
@@ -200,13 +234,16 @@ export function resolveAmazonAffiliateConfig(
     /^[a-zA-Z0-9_-]{8,64}$/.test(storefrontOverride.linkId.trim())
       ? storefrontOverride.linkId.trim()
       : defaults.linkId;
-  const storeUrl = isApprovedAmazonUrl(storefrontOverride?.storeUrl)
-    ? storefrontOverride.storeUrl.trim()
-    : defaults.storeUrl;
+  const storeUrl =
+    isApprovedAmazonUrl(storefrontOverride?.storeUrl) &&
+    !isLegacyAmazonUrl(storefrontOverride?.storeUrl)
+      ? storefrontOverride.storeUrl.trim()
+      : defaults.storeUrl;
   const shortUrl =
     typeof storefrontOverride?.shortUrl === 'string' &&
     /^https:\/\/(link\.amazon|amzn\.to)\//.test(storefrontOverride.shortUrl.trim()) &&
-    !isBlockedAffiliateUrl(storefrontOverride.shortUrl)
+    !isBlockedAffiliateUrl(storefrontOverride.shortUrl) &&
+    !isLegacyAmazonUrl(storefrontOverride.shortUrl)
       ? storefrontOverride.shortUrl.trim()
       : defaults.shortUrl;
 
@@ -273,14 +310,18 @@ export function sanitizeAmazonAffiliateUrl(
   const amazon = resolveAmazonAffiliateConfig(amazonOverride);
   const trimmed = rawUrl.trim();
 
-  if (!trimmed || isBlockedAffiliateUrl(trimmed)) {
+  if (!hasCustomAmazonTenantOverride(amazonOverride)) {
+    return amazon.shortUrl;
+  }
+
+  if (!trimmed || isBlockedAffiliateUrl(trimmed) || isLegacyAmazonUrl(trimmed)) {
     if (asin && /^[A-Z0-9]{10}$/.test(asin.trim())) {
       return `https://www.amazon.com/dp/${asin.trim()}?tag=${encodeURIComponent(amazon.associateTag)}&linkCode=ll2&linkId=${encodeURIComponent(amazon.linkId)}`;
     }
     return amazon.storeUrl;
   }
 
-  if (trimmed.includes('link.amazon/B0io1BQfg') || /^https:\/\/amzn\.to\//.test(trimmed)) {
+  if (/^https:\/\/amzn\.to\//.test(trimmed)) {
     return trimmed;
   }
   if (trimmed.includes('link.amazon')) {
@@ -310,7 +351,7 @@ export function buildAmazonSearchUrl(
 ): string {
   const amazon = resolveAmazonAffiliateConfig(amazonOverride);
   const clean = query.trim();
-  if (!clean) return amazon.storeUrl;
+  if (!clean || !hasCustomAmazonTenantOverride(amazonOverride)) return amazon.storeUrl;
   return `https://www.amazon.com/s?k=${encodeURIComponent(clean)}&tag=${encodeURIComponent(amazon.associateTag)}&linkCode=ll2&linkId=${encodeURIComponent(amazon.linkId)}`;
 }
 

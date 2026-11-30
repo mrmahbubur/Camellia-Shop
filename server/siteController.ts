@@ -121,6 +121,7 @@ const VALID_CATEGORIES = new Set<CustomStoreProduct['category']>([
   'Smart Home & Power',
   'Wearables & Smartwatches',
   'Office & Workspace',
+  'Amazon Fashion & Jewelry',
   'Shopz BD Tech Deals',
   'Star Tech BD Gadgets',
   'Releva BD Picks',

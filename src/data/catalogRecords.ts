@@ -2,6 +2,7 @@ import type { PartnerStoreOrigin } from '../utils/regionProfile.ts';
 import startechBulkCatalogRaw from './startechBulkCatalog.json' with { type: 'json' };
 import relevaCatalogRaw from './relevaCatalog.json' with { type: 'json' };
 import shopzScrapedCatalogRaw from './shopzScrapedCatalog.json' with { type: 'json' };
+import amazonCsvCatalogRaw from './amazonCsvCatalog.json' with { type: 'json' };
 
 export type ProductCategory =
   | 'All Departments (Mega Store)'
@@ -11,6 +12,7 @@ export type ProductCategory =
   | 'Smart Home & Power'
   | 'Wearables & Smartwatches'
   | 'Office & Workspace'
+  | 'Amazon Fashion & Jewelry'
   | 'Shopz BD Tech Deals'
   | 'Releva BD Picks'
   | 'BanglaShoppers Beauty'
@@ -64,9 +66,9 @@ export interface CatalogRecord {
 
 export const AMAZON_ASSOCIATE_TAG = 'mrxshahin06-20';
 export const AMAZON_LINK_ID = 'f69ce6631cea5fb5a49ce7ba4d3968b6';
-export const AMAZON_STORE_URL =
-  'https://www.amazon.com/b?node=53629917011&linkCode=ll2&tag=mrxshahin06-20&linkId=f69ce6631cea5fb5a49ce7ba4d3968b6&language=en_US&ref_=as_li_ss_tl';
-export const AMAZON_LINK_SHORT = 'https://link.amazon/B0io1BQfg';
+export const AMAZON_AFFILIATE_URL = 'https://link.amazon/B08HHSrsG';
+export const AMAZON_STORE_URL = AMAZON_AFFILIATE_URL;
+export const AMAZON_LINK_SHORT = AMAZON_AFFILIATE_URL;
 export const SHOPZ_REF_BASE = 'https://www.shopz.com.bd/?ref=mahbubur-rahman-shahin';
 export const SHOPZ_PRODUCTS_REF_URL = 'https://www.shopz.com.bd/products?ref=mahbubur-rahman-shahin';
 export const EXONHOST_AFFILIATE_URL = 'https://my.exonhost.com/affiliate?aff=5993';
@@ -82,8 +84,8 @@ export const ALIEXPRESS_AFFILIATE_URL = ALIEXPRESS_JEWELRY_URL;
 export const RELEVA_HOME_URL = 'https://releva.com.bd/';
 export const RELEVA_TRACKING_PARAM = 'J64O1CC92FJNsi3ogTGcx7H9139T4GCUmIqKFO6igVEE9EOWpPe6bYY053BwALrR';
 
-export function buildAmazonAsinUrl(asin: string): string {
-  return `https://www.amazon.com/dp/${asin}?tag=${AMAZON_ASSOCIATE_TAG}&linkCode=ll2&linkId=${AMAZON_LINK_ID}`;
+export function buildAmazonAsinUrl(_asin?: string): string {
+  return AMAZON_AFFILIATE_URL;
 }
 
 export function buildRelevaProductUrl(productId: number): string {
@@ -521,6 +523,9 @@ export const CURATED_CATALOG_RECORDS: CatalogRecord[] = [
     originStore: 'Amazon',
     tags: ['audio', 'creator', 'microphone', 'studio', 'podcast']
   },
+
+  // --- 213 AMAZON FASHION, DRESSES, SWEATERS & JEWELRY ITEMS FROM CSV ---
+  ...(amazonCsvCatalogRaw as CatalogRecord[]),
 
   // --- 48 RELEVA BD PRODUCTS IMPORTED FROM releva_products_tracked_373c44f5.csv ---
   ...(relevaCatalogRaw as CatalogRecord[]),

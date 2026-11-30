@@ -36,6 +36,7 @@ export const STORE_CATEGORIES: ProductCategory[] = [
   'Smart Home & Power',
   'Wearables & Smartwatches',
   'Office & Workspace',
+  'Amazon Fashion & Jewelry',
   'Shopz BD Tech Deals',
   'Star Tech BD Gadgets',
   'BanglaShoppers Beauty',

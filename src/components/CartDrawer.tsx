@@ -22,7 +22,7 @@ export const CartDrawer: React.FC = () => {
   const {
     sponsors,
     products,
-    affiliateTag,
+    amazonShortUrl,
     aliexpressEventUrl,
     storefrontCopy,
     getAffiliateBuyUrl,
@@ -50,22 +50,12 @@ export const CartDrawer: React.FC = () => {
   const amazonAsinItems = cart
     .map((item) => {
       const matched = products.find((p) => p.id === item.product.id);
-      const asin = item.product.asin || matched?.asin;
       const store = item.product.originStore || matched?.originStore;
-      return store === 'Amazon' && asin ? { asin, quantity: item.quantity } : null;
+      return store === 'Amazon' ? { quantity: item.quantity } : null;
     })
-    .filter((entry): entry is { asin: string; quantity: number } => entry !== null);
+    .filter((entry): entry is { quantity: number } => entry !== null);
 
-  const amazonCartCheckoutUrl = (() => {
-    if (amazonAsinItems.length === 0) return null;
-    const params = new URLSearchParams();
-    params.set('AssociateTag', affiliateTag);
-    amazonAsinItems.forEach((entry, idx) => {
-      params.set(`ASIN.${idx + 1}`, entry.asin);
-      params.set(`Quantity.${idx + 1}`, String(entry.quantity));
-    });
-    return `https://www.amazon.com/gp/aws/cart/add.html?${params.toString()}`;
-  })();
+  const amazonCartCheckoutUrl = amazonAsinItems.length > 0 ? amazonShortUrl : null;
 
   const aliexpressSavedCount = cart.reduce(
     (sum, item) => sum + (item.product.originStore === 'AliExpress' ? item.quantity : 0),

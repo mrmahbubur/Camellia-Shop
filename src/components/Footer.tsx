@@ -216,6 +216,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <li>
                 <button
                   type="button"
+                  onClick={() => handleCategoryNav('Amazon Fashion & Jewelry')}
+                  className="min-h-[44px] inline-flex items-center hover:text-white transition-colors cursor-pointer py-1.5"
+                >
+                  Amazon Fashion &amp; Jewelry
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
                   onClick={() => onNavigate('amazon-products')}
                   className="min-h-[44px] inline-flex items-center hover:text-white transition-colors cursor-pointer py-1.5"
                 >
