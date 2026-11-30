@@ -430,22 +430,32 @@ test('parseShopzCsvRecords imports all 60 CSV rows and skips any fabrilife rows'
   assert.ok(parsed.every((r) => r.affiliateUrl.endsWith('?ref=mahbubur-rahman-shahin')));
 });
 
-test('shopz-com-bd__5__32acd510.csv imports all 525 Shopz BD products with ?ref=mahbubur-rahman-shahin links', () => {
-  const scrapedCsvPath = path.join(ROOT, 'public/assets/aistudio/shopz-com-bd__5__32acd510.csv');
+test('All_Products___Shopz paginated CSV imports all 625 Shopz BD products with exact /product/ links ending in ?ref=mahbubur-rahman-shahin', () => {
+  const scrapedCsvPath = path.join(
+    ROOT,
+    'public/assets/aistudio/All_Products___Shopz_-_Browse_Our_Comple___paginated_2026-11-30T22-13-49_bfaf7414.csv'
+  );
   const scrapedCsvText = fs.readFileSync(scrapedCsvPath, 'utf8');
   const parsedScraped = parseShopzScraperCsvRecords(scrapedCsvText);
 
-  assert.equal(parsedScraped.length, 525, 'Expected 525 products parsed from shopz-com-bd__5__32acd510.csv');
+  assert.equal(parsedScraped.length, 625, 'Expected 625 products parsed from paginated Shopz BD CSV');
   assert.equal(SHOPZ_PRODUCTS_REF_URL, 'https://www.shopz.com.bd/products?ref=mahbubur-rahman-shahin');
 
   const curatedShopz = CURATED_CATALOG_RECORDS.filter((r) => r.originStore === 'Shopz BD');
-  assert.equal(curatedShopz.length, 525, 'Expected all 525 scraped Shopz BD products in CURATED_CATALOG_RECORDS');
+  assert.equal(curatedShopz.length, 625, 'Expected all 625 paginated Shopz BD products in CURATED_CATALOG_RECORDS');
 
+  const seenUrls = new Set<string>();
   for (const item of curatedShopz) {
+    assert.equal(item.urlKind, 'product', `Expected urlKind=product for ${item.id}`);
+    assert.ok(
+      item.affiliateUrl.startsWith('https://www.shopz.com.bd/product/'),
+      `Expected specific /product/ Shopz BD URL for ${item.id}, got ${item.affiliateUrl}`
+    );
     assert.ok(
       item.affiliateUrl.endsWith('?ref=mahbubur-rahman-shahin'),
       `Expected Shopz BD link to end with ?ref=mahbubur-rahman-shahin for ${item.id}, got ${item.affiliateUrl}`
     );
+    seenUrls.add(item.affiliateUrl);
     assert.equal(item.nativeCurrency, 'BDT');
     assert.ok(typeof item.nativePrice === 'number' && item.nativePrice > 0, `Expected BDT price for ${item.id}`);
     assert.ok(item.price > 0, `Expected USD reference price for ${item.id}`);
@@ -455,11 +465,31 @@ test('shopz-com-bd__5__32acd510.csv imports all 525 Shopz BD products with ?ref=
     );
     assert.equal(
       resolvePartnerProductUrl({
-        rawUrl: 'https://www.shopz.com.bd/products',
+        rawUrl: item.affiliateUrl.replace('?ref=mahbubur-rahman-shahin', ''),
         originStore: 'Shopz BD',
         urlKind: item.urlKind
       }),
-      'https://www.shopz.com.bd/products?ref=mahbubur-rahman-shahin'
+      item.affiliateUrl
+    );
+  }
+  assert.equal(seenUrls.size, 625, 'Expected 625 unique specific Shopz BD product URLs');
+
+  const bloggerCatalogPath = path.join(ROOT, 'blogger/catalog.json');
+  if (fs.existsSync(bloggerCatalogPath)) {
+    const blogger = JSON.parse(fs.readFileSync(bloggerCatalogPath, 'utf8')) as {
+      count: number;
+      products: Array<{ store: string; affiliateUrl: string; urlKind: string }>;
+    };
+    const bloggerShopz = blogger.products.filter((p) => p.store === 'Shopz BD');
+    assert.equal(bloggerShopz.length, 625);
+    assert.ok(
+      bloggerShopz.every(
+        (p) =>
+          p.urlKind === 'product' &&
+          p.affiliateUrl.startsWith('https://www.shopz.com.bd/product/') &&
+          p.affiliateUrl.endsWith('?ref=mahbubur-rahman-shahin')
+      ),
+      'Expected all 625 Shopz BD products in blogger/catalog.json to use specific ?ref=mahbubur-rahman-shahin product URLs'
     );
   }
 });

@@ -2054,12 +2054,13 @@ function buildCsvProductId(link: string, title: string, idx: number): string {
 export function ensureShopzReferralUrl(rawUrl: string): string {
   const trimmed = rawUrl.trim();
   if (!trimmed) return SHOPZ_PRODUCTS_REF_URL;
-  if (trimmed.includes('ref=mahbubur-rahman-shahin')) return trimmed;
   try {
     const u = new URL(trimmed);
+    u.searchParams.delete('ref');
     u.searchParams.set('ref', 'mahbubur-rahman-shahin');
     return u.toString();
   } catch {
+    if (trimmed.includes('ref=mahbubur-rahman-shahin')) return trimmed;
     const cleaned = trimmed.replace(/([?&])ref=[^&]*(&?)/gi, (_m, sep, tail) =>
       sep === '?' && tail ? '?' : tail ? '&' : ''
     );
@@ -2112,52 +2113,52 @@ export function parseShopzCsvRecords(csvText: string, defaultBdtRate = 121.5): C
     records.push(
       withRecordFallbackImage({
         id,
-      title: product,
-      brand,
-      category,
-      department: 'Shopz BD Tech Deals',
-      csvCategory,
-      sourceType: 'uploaded-csv',
-      nativePrice: rawBdt,
-      nativeCurrency: 'BDT',
-      price: usdPrice,
-      priceStatus: hasRefPrice ? 'reference' : 'live-at-partner',
-      badge: 'Shopz BD',
-      primeEligible: false,
-      deliveryEstimate: 'Check delivery & stock on Shopz BD',
-      affiliateUrl,
-      urlKind: 'product',
-      imageKey: images.main,
-      secondaryImageKey: images.secondary,
-      imageIsIllustrative: true,
-      description: hasRefPrice
-        ? `${product} (${csvCategory}) available on Shopz BD. View live stock, specifications, and delivery options.`
-        : `${product} (${csvCategory}) available on Shopz BD. Check current price, stock, and Bangladesh shipping on Shopz BD.`,
-      highlights: [
-        `Product: ${product}`,
-        `Department: ${csvCategory}`,
-        hasRefPrice
-          ? `Listed Price: ${rawBdt.toLocaleString('en-US')} BDT`
-          : 'Live pricing and availability appear directly on Shopz BD',
-        'Direct checkout via Shopz BD'
-      ],
-      specs: [
-        { label: 'Brand', value: brand },
-        { label: 'Department', value: csvCategory },
-        {
-          label: 'Price',
-          value: hasRefPrice ? `${rawBdt.toLocaleString('en-US')} BDT` : 'Check live price on Shopz BD'
-        },
-        { label: 'Retailer', value: 'Shopz BD' }
-      ],
-      originStore: 'Shopz BD',
-      tags: [
-        category.toLowerCase(),
-        csvCategory.toLowerCase(),
-        brand.toLowerCase(),
-        'bangladesh',
-        'shopz'
-      ]
+        title: product,
+        brand,
+        category,
+        department: 'Shopz BD Tech Deals',
+        csvCategory,
+        sourceType: 'uploaded-csv',
+        nativePrice: rawBdt,
+        nativeCurrency: 'BDT',
+        price: usdPrice,
+        priceStatus: hasRefPrice ? 'reference' : 'live-at-partner',
+        badge: 'Shopz BD',
+        primeEligible: false,
+        deliveryEstimate: 'Check delivery & stock on Shopz BD',
+        affiliateUrl,
+        urlKind: 'product',
+        imageKey: images.main,
+        secondaryImageKey: images.secondary,
+        imageIsIllustrative: true,
+        description: hasRefPrice
+          ? `${product} (${csvCategory}) available on Shopz BD. View live stock, specifications, and delivery options.`
+          : `${product} (${csvCategory}) available on Shopz BD. Check current price, stock, and Bangladesh shipping on Shopz BD.`,
+        highlights: [
+          `Product: ${product}`,
+          `Department: ${csvCategory}`,
+          hasRefPrice
+            ? `Listed Price: ${rawBdt.toLocaleString('en-US')} BDT`
+            : 'Live pricing and availability appear directly on Shopz BD',
+          'Direct checkout via Shopz BD'
+        ],
+        specs: [
+          { label: 'Brand', value: brand },
+          { label: 'Department', value: csvCategory },
+          {
+            label: 'Price',
+            value: hasRefPrice ? `${rawBdt.toLocaleString('en-US')} BDT` : 'Check live price on Shopz BD'
+          },
+          { label: 'Retailer', value: 'Shopz BD' }
+        ],
+        originStore: 'Shopz BD',
+        tags: [
+          category.toLowerCase(),
+          csvCategory.toLowerCase(),
+          brand.toLowerCase(),
+          'bangladesh',
+          'shopz'
+        ]
       })
     );
   }
@@ -2165,20 +2166,60 @@ export function parseShopzCsvRecords(csvText: string, defaultBdtRate = 121.5): C
   return records;
 }
 
+function parseCombinedBdtPricePair(rawText: string): { currentBdt: number; originalBdt: number } {
+  const matches = rawText.match(/[\d,]+(?:\.\d+)?/g) || [];
+  const parsed = matches
+    .map((m) => Number.parseFloat(m.replace(/,/g, '')))
+    .filter((n) => Number.isFinite(n) && n > 0);
+  const currentBdt = parsed[0] || 0;
+  const originalBdt = parsed[1] && parsed[1] > currentBdt ? parsed[1] : 0;
+  return { currentBdt, originalBdt };
+}
+
+function buildShopzScrapedProductId(productUrl: string, title: string, idx: number, isDirectProduct: boolean): string {
+  if (isDirectProduct) {
+    try {
+      const parsed = new URL(productUrl);
+      const seg = parsed.pathname.split('/').filter(Boolean).pop();
+      if (seg) {
+        const cleanSlug = seg.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 96).replace(/-+$/, '');
+        if (cleanSlug) return `shopz-${cleanSlug}`;
+      }
+    } catch {
+      // Fallback to title slug
+    }
+  }
+  const slug =
+    title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 52) || `item-${idx}`;
+  return isDirectProduct ? `shopz-${slug}` : `shopz-5-${slug}`;
+}
+
 export function parseShopzScraperCsvRecords(csvText: string, defaultBdtRate = 121.5): CatalogRecord[] {
   const matrix = parseCsvMatrix(csvText);
   if (matrix.length < 2) return [];
 
   const header = matrix[0].map((h) => h.toLowerCase());
-  const iStart = header.indexOf('web_scraper_start_url');
-  const iTitle = header.indexOf('data');
-  const iBrand = header.indexOf('data2');
-  const iPrice = header.indexOf('price');
-  const iBadge = header.indexOf('data3');
-  const iOrig = header.indexOf('price2');
+  const iUrl = header.indexOf('url');
+  const iDirectTitle = header.indexOf('title');
+  const iDirectBrand = header.indexOf('text 2');
+  const iDirectExtra = header.indexOf('aspect square 2');
+  const iDirectPrice = header.indexOf('text');
   const iImg = header.indexOf('image');
 
-  if (iTitle < 0 || iPrice < 0) return [];
+  const isPaginatedProductExport = iUrl >= 0 && iDirectTitle >= 0 && iDirectPrice >= 0;
+
+  const iStart = header.indexOf('web_scraper_start_url');
+  const iLegacyTitle = header.indexOf('data');
+  const iLegacyBrand = header.indexOf('data2');
+  const iLegacyPrice = header.indexOf('price');
+  const iLegacyBadge = header.indexOf('data3');
+  const iLegacyOrig = header.indexOf('price2');
+
+  if (!isPaginatedProductExport && (iLegacyTitle < 0 || iLegacyPrice < 0)) return [];
 
   const safeRate = defaultBdtRate > 1 ? defaultBdtRate : 121.5;
   const seenIds = new Set<string>();
@@ -2186,35 +2227,64 @@ export function parseShopzScraperCsvRecords(csvText: string, defaultBdtRate = 12
 
   for (let idx = 0; idx < matrix.length - 1; idx++) {
     const cols = matrix[idx + 1];
-    const title = (cols[iTitle] || '').trim();
+    const title = (isPaginatedProductExport ? cols[iDirectTitle] : cols[iLegacyTitle] || '').trim();
     if (!title) continue;
 
-    const rawStart = iStart >= 0 ? (cols[iStart] || SHOPZ_PRODUCTS_REF_URL).trim() : SHOPZ_PRODUCTS_REF_URL;
-    if (rawStart.toLowerCase().includes('fabrilife.com')) continue;
-    const affiliateUrl = ensureShopzReferralUrl(rawStart);
+    const rawUrl = isPaginatedProductExport
+      ? (cols[iUrl] || '').trim()
+      : iStart >= 0
+      ? (cols[iStart] || SHOPZ_PRODUCTS_REF_URL).trim()
+      : SHOPZ_PRODUCTS_REF_URL;
 
-    const rawBrand = iBrand >= 0 ? (cols[iBrand] || '').trim() : '';
+    if (!rawUrl.startsWith('https://')) continue;
+    if (rawUrl.toLowerCase().includes('fabrilife.com')) continue;
+
+    const affiliateUrl = ensureShopzReferralUrl(rawUrl);
+    const isSpecificProductUrl = /^https:\/\/(?:www\.)?shopz\.com\.bd\/product\/[^/?#]+/i.test(affiliateUrl);
+    const urlKind: 'product' | 'portal' = isSpecificProductUrl ? 'product' : 'portal';
+
+    const rawBrand = isPaginatedProductExport
+      ? iDirectBrand >= 0
+        ? (cols[iDirectBrand] || '').trim()
+        : ''
+      : iLegacyBrand >= 0
+      ? (cols[iLegacyBrand] || '').trim()
+      : '';
     const brand = rawBrand || extractBrand(title);
-    const rawBdt = Number.parseFloat((cols[iPrice] || '').replace(/[^0-9.]/g, '')) || 0;
-    const rawOrigBdt = iOrig >= 0 ? Number.parseFloat((cols[iOrig] || '').replace(/[^0-9.]/g, '')) || 0 : 0;
+
+    let rawBdt = 0;
+    let rawOrigBdt = 0;
+    let extraTag = '';
+    if (isPaginatedProductExport) {
+      const parsedPrices = parseCombinedBdtPricePair(cols[iDirectPrice] || '');
+      rawBdt = parsedPrices.currentBdt;
+      rawOrigBdt = parsedPrices.originalBdt;
+      const rawExtra = iDirectExtra >= 0 ? (cols[iDirectExtra] || '').trim() : '';
+      if (/^\d+$/.test(rawExtra)) {
+        extraTag = `-${rawExtra}%`;
+      } else if (/^featured$/i.test(rawExtra)) {
+        extraTag = 'Featured';
+      } else {
+        extraTag = rawExtra;
+      }
+    } else {
+      rawBdt = Number.parseFloat((cols[iLegacyPrice] || '').replace(/[^0-9.]/g, '')) || 0;
+      rawOrigBdt = iLegacyOrig >= 0 ? Number.parseFloat((cols[iLegacyOrig] || '').replace(/[^0-9.]/g, '')) || 0 : 0;
+      extraTag = iLegacyBadge >= 0 ? (cols[iLegacyBadge] || '').trim() : '';
+    }
+
     const usdPrice = rawBdt > 0 ? Number((rawBdt / safeRate).toFixed(2)) : 0;
     const origUsd = rawOrigBdt > rawBdt ? Number((rawOrigBdt / safeRate).toFixed(2)) : undefined;
-    const extraTag = iBadge >= 0 ? (cols[iBadge] || '').trim() : '';
     const externalImageUrl = iImg >= 0 ? (cols[iImg] || '').trim() : '';
 
     const subCat = inferShopzSubCategory(title);
     const category = mapCsvCategoryToStoreCategory(subCat, title, 'Shopz BD');
     const images = pickImageKeys(subCat, title);
 
-    const slug =
-      title
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '')
-        .slice(0, 52) || `item-${idx}`;
-    let id = `shopz-5-${slug}`;
+    const baseId = buildShopzScrapedProductId(affiliateUrl, title, idx, isSpecificProductUrl);
+    let id = baseId;
     while (seenIds.has(id)) {
-      id = `shopz-5-${slug}-${idx}`;
+      id = `${baseId}-${idx}`;
     }
     seenIds.add(id);
 
@@ -2243,37 +2313,37 @@ export function parseShopzScraperCsvRecords(csvText: string, defaultBdtRate = 12
     records.push(
       withRecordFallbackImage({
         id,
-      title,
-      brand,
-      category,
-      department: 'Shopz BD Tech Deals',
-      csvCategory: subCat,
-      sourceType: 'uploaded-csv',
-      nativePrice: rawBdt,
-      nativeCurrency: 'BDT',
-      price: usdPrice,
-      priceStatus: rawBdt > 0 ? 'reference' : 'live-at-partner',
-      ...(origUsd ? { originalPrice: origUsd, nativeOriginalPrice: rawOrigBdt } : {}),
-      badge: 'Shopz BD',
-      primeEligible: false,
-      deliveryEstimate: 'Check delivery & stock on Shopz BD',
-      affiliateUrl,
-      urlKind: 'portal',
-      imageKey: images.main,
-      secondaryImageKey: images.secondary,
-      ...(externalImageUrl.startsWith('https://') ? { externalImageUrl } : {}),
-      imageIsIllustrative: false,
-      description: `${title} (${brand} · ${subCat}) listed at ৳${rawBdt.toLocaleString('en-US')}${origUsd ? ` (reg. ৳${rawOrigBdt.toLocaleString('en-US')})` : ''} on Shopz BD. View live stock and Bangladesh shipping on Shopz BD.`,
-      highlights,
-      specs,
-      originStore: 'Shopz BD',
-      tags: [
-        category.toLowerCase(),
-        subCat.toLowerCase(),
-        brand.toLowerCase(),
-        'bangladesh',
-        'shopz'
-      ]
+        title,
+        brand,
+        category,
+        department: 'Shopz BD Tech Deals',
+        csvCategory: subCat,
+        sourceType: 'uploaded-csv',
+        nativePrice: rawBdt,
+        nativeCurrency: 'BDT',
+        price: usdPrice,
+        priceStatus: rawBdt > 0 ? 'reference' : 'live-at-partner',
+        ...(origUsd ? { originalPrice: origUsd, nativeOriginalPrice: rawOrigBdt } : {}),
+        badge: 'Shopz BD',
+        primeEligible: false,
+        deliveryEstimate: 'Check delivery & stock on Shopz BD',
+        affiliateUrl,
+        urlKind,
+        imageKey: images.main,
+        secondaryImageKey: images.secondary,
+        ...(externalImageUrl.startsWith('https://') ? { externalImageUrl } : {}),
+        imageIsIllustrative: false,
+        description: `${title} (${brand} · ${subCat}) listed at ৳${rawBdt.toLocaleString('en-US')}${origUsd ? ` (reg. ৳${rawOrigBdt.toLocaleString('en-US')})` : ''} on Shopz BD. View live stock and Bangladesh shipping on Shopz BD.`,
+        highlights,
+        specs,
+        originStore: 'Shopz BD',
+        tags: [
+          category.toLowerCase(),
+          subCat.toLowerCase(),
+          brand.toLowerCase(),
+          'bangladesh',
+          'shopz'
+        ]
       })
     );
   }
