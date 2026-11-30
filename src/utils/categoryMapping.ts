@@ -536,6 +536,32 @@ export function mergeProductWithOverride<TBase extends MergeableProductFields>(
   };
 }
 
+const MAX_PRICE_OVERRIDE_AMOUNT = 1_000_000;
+const MAX_BADGE_LENGTH = 48;
+const MAX_PRICE_OVERRIDES = 2000;
+const FORBIDDEN_OVERRIDE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function sanitizeOverrideProductId(raw: unknown): string | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 128) return undefined;
+  if (/[\u0000-\u001f\u007f]/.test(trimmed)) return undefined;
+  if (FORBIDDEN_OVERRIDE_KEYS.has(trimmed)) return undefined;
+  return trimmed;
+}
+
+function sanitizeOverrideBadge(raw: unknown): string | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const stripped = raw
+    .replace(/<[^>]*>/g, '')
+    .replace(/[\u0000-\u001f\u007f<>]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, MAX_BADGE_LENGTH)
+    .trim();
+  return stripped || undefined;
+}
+
 export function sanitizePriceBadgeOverride(raw: unknown): PriceBadgeOverrideInput | undefined {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
   const candidate = raw as {
@@ -545,18 +571,28 @@ export function sanitizePriceBadgeOverride(raw: unknown): PriceBadgeOverrideInpu
   };
   const clean: PriceBadgeOverrideInput = {};
 
-  if (typeof candidate.price === 'number' && Number.isFinite(candidate.price) && candidate.price >= 0) {
+  if (
+    typeof candidate.price === 'number' &&
+    Number.isFinite(candidate.price) &&
+    candidate.price >= 0 &&
+    candidate.price <= MAX_PRICE_OVERRIDE_AMOUNT
+  ) {
     clean.price = Number(candidate.price.toFixed(2));
   }
   if (
     typeof candidate.originalPrice === 'number' &&
     Number.isFinite(candidate.originalPrice) &&
-    candidate.originalPrice > 0
+    candidate.originalPrice > 0 &&
+    candidate.originalPrice <= MAX_PRICE_OVERRIDE_AMOUNT
   ) {
-    clean.originalPrice = Number(candidate.originalPrice.toFixed(2));
+    const roundedOrig = Number(candidate.originalPrice.toFixed(2));
+    if (clean.price === undefined || roundedOrig > clean.price) {
+      clean.originalPrice = roundedOrig;
+    }
   }
-  if (typeof candidate.badge === 'string' && candidate.badge.trim()) {
-    clean.badge = candidate.badge.trim();
+  const cleanBadge = sanitizeOverrideBadge(candidate.badge);
+  if (cleanBadge) {
+    clean.badge = cleanBadge;
   }
 
   if (clean.price === undefined && clean.originalPrice === undefined && clean.badge === undefined) {
@@ -569,16 +605,19 @@ export function normalizePriceOverrideMap(
   raw: unknown
 ): Record<string, PriceBadgeOverrideInput> {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
-  const result: Record<string, PriceBadgeOverrideInput> = {};
-  for (const [productId, ov] of Object.entries(raw as Record<string, unknown>)) {
-    const cleanId = productId.trim();
+  const result = Object.create(null) as Record<string, PriceBadgeOverrideInput>;
+  let count = 0;
+  for (const key of Object.keys(raw as Record<string, unknown>)) {
+    if (count >= MAX_PRICE_OVERRIDES) break;
+    const cleanId = sanitizeOverrideProductId(key);
     if (!cleanId) continue;
-    const cleanOv = sanitizePriceBadgeOverride(ov);
+    const cleanOv = sanitizePriceBadgeOverride((raw as Record<string, unknown>)[key]);
     if (cleanOv) {
       result[cleanId] = cleanOv;
+      count++;
     }
   }
-  return result;
+  return { ...result };
 }
 
 export function mergePriceOverridePatches(
@@ -590,16 +629,21 @@ export function mergePriceOverridePatches(
     badge?: unknown;
   }>
 ): Record<string, PriceBadgeOverrideInput> {
-  const next = { ...currentMap };
+  const next = normalizePriceOverrideMap(currentMap);
+  if (!Array.isArray(patches)) return next;
+
   for (const patch of patches) {
-    if (typeof patch?.productId !== 'string' || !patch.productId.trim()) continue;
-    const id = patch.productId.trim();
+    const id = sanitizeOverrideProductId(patch?.productId);
+    if (!id) continue;
+    if (!(id in next) && Object.keys(next).length >= MAX_PRICE_OVERRIDES) continue;
     const cleanOv = sanitizePriceBadgeOverride(patch);
-    if (cleanOv) {
-      next[id] = {
-        ...next[id],
-        ...cleanOv
-      };
+    if (!cleanOv) continue;
+    const combined = sanitizePriceBadgeOverride({
+      ...(Object.hasOwn(next, id) ? next[id] : undefined),
+      ...cleanOv
+    });
+    if (combined) {
+      next[id] = combined;
     }
   }
   return next;
@@ -610,11 +654,19 @@ export function applyPriceAndBadgeOverride<
 >(item: T, override?: PriceBadgeOverrideInput | null): T {
   const cleanOverride = sanitizePriceBadgeOverride(override);
   if (!cleanOverride) return item;
+
+  const nextPrice = cleanOverride.price !== undefined ? cleanOverride.price : item.price;
+  const candidateOrig =
+    cleanOverride.originalPrice !== undefined ? cleanOverride.originalPrice : item.originalPrice;
+  const nextOrig =
+    typeof candidateOrig === 'number' && Number.isFinite(candidateOrig) && candidateOrig > nextPrice
+      ? candidateOrig
+      : undefined;
+
   return {
     ...item,
-    price: cleanOverride.price !== undefined ? cleanOverride.price : item.price,
-    originalPrice:
-      cleanOverride.originalPrice !== undefined ? cleanOverride.originalPrice : item.originalPrice,
+    price: nextPrice,
+    originalPrice: nextOrig,
     badge: cleanOverride.badge || item.badge
   };
 }

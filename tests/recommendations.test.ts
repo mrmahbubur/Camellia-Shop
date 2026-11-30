@@ -1888,14 +1888,21 @@ test('Consolidated category mapping, image fallback resolution, and saved cart i
   assert.equal(priceAdjusted.badge, 'Deal');
 
   assert.equal(sanitizePriceBadgeOverride({ price: -5, badge: '   ' }), undefined);
-  const normalizedOverrides = normalizePriceOverrideMap({
-    ' item-a ': { price: 14.559, originalPrice: 20, badge: ' Save ' },
-    'item-invalid': { price: -10 }
-  });
+  assert.equal(sanitizePriceBadgeOverride({ price: 999999999 }), undefined);
+  assert.deepEqual(
+    sanitizePriceBadgeOverride({ price: 25, originalPrice: 20, badge: '  <b>Hot\tDeal</b>  ' }),
+    { price: 25, badge: 'Hot Deal' }
+  );
+  const protoInjectedInput = JSON.parse(
+    '{"__proto__":{"price":1},"constructor":{"price":2},"prototype":{"price":3}," item-a ":{"price":14.559,"originalPrice":20,"badge":" Save "},"item-invalid":{"price":-10}}'
+  );
+  const normalizedOverrides = normalizePriceOverrideMap(protoInjectedInput);
   assert.deepEqual(normalizedOverrides, {
     'item-a': { price: 14.56, originalPrice: 20, badge: 'Save' }
   });
+  assert.equal(Object.prototype.hasOwnProperty.call(normalizedOverrides, 'constructor'), false);
   const patchedOverrides = mergePriceOverridePatches(normalizedOverrides, [
+    { productId: '__proto__', price: 1 },
     { productId: 'item-a', badge: 'Hot Deal' },
     { productId: 'item-b', price: 42 }
   ]);
@@ -1903,15 +1910,32 @@ test('Consolidated category mapping, image fallback resolution, and saved cart i
     'item-a': { price: 14.56, originalPrice: 20, badge: 'Hot Deal' },
     'item-b': { price: 42 }
   });
+  const raisedPriceOverrides = applyPriceAndBadgeOverride(
+    { price: 25, originalPrice: 35, badge: 'New' },
+    { price: 40 }
+  );
+  assert.equal(raisedPriceOverrides.price, 40);
+  assert.equal(raisedPriceOverrides.originalPrice, undefined);
 
   // 2. Standardized image fallback resolution filters blocked/unsafe URLs cleanly
   assert.equal(sanitizeImageUrl('https://fabrilife.com/bad.jpg'), undefined);
   assert.equal(sanitizeImageUrl('http://insecure.example.com/pic.jpg'), undefined);
   assert.equal(sanitizeImageUrl('//protocol-relative.example.com/pic.jpg'), undefined);
+  assert.equal(sanitizeImageUrl('/\\protocol-relative.example.com/pic.jpg'), undefined);
+  assert.equal(sanitizeImageUrl('\\\\evil.example.com\\share\\pic.jpg'), undefined);
+  assert.equal(sanitizeImageUrl('./images/../../etc/passwd'), undefined);
+  assert.equal(sanitizeImageUrl('java\tscript:alert(1)'), undefined);
+  assert.equal(sanitizeImageUrl('\u0000javascript:alert(1)'), undefined);
   assert.equal(sanitizeImageUrl('javascript:alert(1)'), undefined);
   assert.equal(sanitizeImageUrl('data:text/html,<script>alert(1)</script>'), undefined);
+  assert.equal(sanitizeImageUrl('data:image/svg+xml,<svg onload=alert(1)>'), undefined);
+  assert.equal(sanitizeImageUrl('https://user:pass@cdn.example.com/pic.jpg'), undefined);
+  assert.equal(sanitizeImageUrl('https://127.0.0.1/internal.jpg'), undefined);
+  assert.equal(sanitizeImageUrl('https://169.254.169.254/latest/meta-data/'), undefined);
+  assert.equal(sanitizeImageUrl('https://[::ffff:127.0.0.1]/internal.jpg'), undefined);
   assert.equal(sanitizeImageUrl('data:image/png;base64,iVBORw0KGgo='), 'data:image/png;base64,iVBORw0KGgo=');
   assert.equal(sanitizeImageUrl('  https://cdn.example.com/item.jpg  '), 'https://cdn.example.com/item.jpg');
+  assert.equal(sanitizeImageUrl('./images/products/amz-mx-master-3s.jpg'), './images/products/amz-mx-master-3s.jpg');
 
   const resolvedSet = resolveProductImages({
     externalImageUrl: 'https://fabrilife.com/blocked.jpg',

@@ -17,26 +17,80 @@ export interface ResolveProductImagesInput {
   galleryImages?: unknown[];
 }
 
+const CONTROL_OR_BIDI_CHARS_RE = /[\u0000-\u001f\u007f-\u009f]/;
+const SAFE_RASTER_DATA_IMAGE_RE =
+  /^data:image\/(png|jpeg|jpg|webp|gif|avif|bmp|ico);base64,[A-Za-z0-9+/]+=*$/i;
+const SAFE_RELATIVE_PATH_RE =
+  /^(\.\/|\/)?[a-zA-Z0-9._-]+(\/[a-zA-Z0-9._-]+)*(?:\?[a-zA-Z0-9_=&.-]+)?$/;
+
+function isBlockedPrivateImageHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (!host) return true;
+  if (
+    host === 'localhost' ||
+    host === '0.0.0.0' ||
+    host === '::' ||
+    host === '::1' ||
+    host.endsWith('.localhost') ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal') ||
+    host.includes('fabrilife.com')
+  ) {
+    return true;
+  }
+  if (/^127\./.test(host) || /^10\./.test(host) || /^169\.254\./.test(host) || /^192\.168\./.test(host)) {
+    return true;
+  }
+  if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(host)) {
+    return true;
+  }
+  if (/^(fc|fd|fe80:|::ffff:)/i.test(host)) {
+    return true;
+  }
+  return false;
+}
+
 export function sanitizeImageUrl(raw: unknown): string | undefined {
   if (typeof raw !== 'string') return undefined;
   const trimmed = raw.trim();
-  if (!trimmed) return undefined;
+  if (!trimmed || trimmed.length > 4096) return undefined;
+  if (CONTROL_OR_BIDI_CHARS_RE.test(trimmed)) return undefined;
+
+  // Reject backslashes and any protocol-relative forms (//, /\, \/)
+  if (trimmed.includes('\\') || trimmed.startsWith('//')) {
+    return undefined;
+  }
+
   const lower = trimmed.toLowerCase();
-  if (
-    lower.includes('fabrilife.com') ||
-    lower.startsWith('//') ||
-    lower.startsWith('http://') ||
-    lower.startsWith('javascript:') ||
-    lower.startsWith('vbscript:') ||
-    lower.startsWith('data:text/')
-  ) {
+  if (lower.includes('fabrilife.com')) return undefined;
+
+  if (lower.startsWith('data:')) {
+    return SAFE_RASTER_DATA_IMAGE_RE.test(trimmed) ? trimmed : undefined;
+  }
+
+  if (lower.startsWith('https://')) {
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol !== 'https:') return undefined;
+      if (parsed.username || parsed.password) return undefined;
+      if (isBlockedPrivateImageHost(parsed.hostname)) return undefined;
+      return parsed.toString();
+    } catch {
+      return undefined;
+    }
+  }
+
+  // Reject all other explicit schemes (http:, javascript:, vbscript:, file:, blob:, etc.)
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) {
     return undefined;
   }
-  const hasExplicitScheme = /^[a-z][a-z0-9+.-]*:/i.test(lower);
-  if (hasExplicitScheme && !lower.startsWith('https://') && !lower.startsWith('data:image/')) {
+
+  // Reject parent-directory traversal in relative asset paths
+  if (/(^|\/)\.\.(\/|$)/.test(trimmed)) {
     return undefined;
   }
-  return trimmed;
+
+  return SAFE_RELATIVE_PATH_RE.test(trimmed) ? trimmed : undefined;
 }
 
 export function isExternalHttpsImage(raw: unknown): raw is string {

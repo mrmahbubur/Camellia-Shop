@@ -203,7 +203,21 @@ function normalizeStorefront(raw?: Partial<StorefrontConfig> | null): Storefront
         )
       : [],
     priceOverrides: normalizePriceOverrideMap(src.priceOverrides),
-    customProducts: Array.isArray(src.customProducts) ? src.customProducts : [],
+    customProducts: Array.isArray(src.customProducts)
+      ? src.customProducts.map((prod) => {
+          const resolvedImgs = resolveProductImages({
+            primaryImage: prod?.mainImage,
+            fallbackImage: prod?.fallbackImage,
+            galleryImages: prod?.galleryImages
+          });
+          return {
+            ...prod,
+            mainImage: resolvedImgs.mainImage,
+            ...(resolvedImgs.fallbackImage ? { fallbackImage: resolvedImgs.fallbackImage } : {}),
+            galleryImages: resolvedImgs.galleryImages
+          };
+        })
+      : [],
     sponsors: Array.isArray(src.sponsors) ? src.sponsors : undefined,
     updatedAt: typeof src.updatedAt === 'string' ? src.updatedAt : new Date().toISOString()
   };
