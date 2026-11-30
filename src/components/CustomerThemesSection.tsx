@@ -13,7 +13,8 @@ import {
   Compass,
   SlidersHorizontal,
   Check,
-  Droplets
+  Droplets,
+  Tag
 } from 'lucide-react';
 import {
   EcomProduct,
@@ -200,6 +201,27 @@ const CUSTOMER_THEMES: CustomerThemeProfile[] = [
       'amz-sony-wh1000xm5'
     ],
     icon: ShoppingBag
+  },
+  {
+    id: 'amazon-fashion',
+    label: 'Amazon Fashion',
+    headline: 'Dresses, Sweaters, Necklaces, Rings & Jewelry from Amazon',
+    summary:
+      'Curated Amazon Fashion & Jewelry selections spanning occasion dresses, winter sweaters, sterling silver rings, personalized necklaces, and boots.',
+    idealFor: 'Everyday Wardrobe, Gifting & Fine Jewelry',
+    partnerStores: 'Amazon',
+    targetStore: 'Amazon',
+    targetCategory: 'Amazon Fashion & Jewelry',
+    sponsorContextKey: 'Amazon Fashion & Jewelry',
+    productIds: [
+      'amz-csv-iwd-women-s-bell-long-sleeve-mini-dress-tie-wais',
+      'amz-csv-grecerelle-2026-womens-fall-winter-mock-neck-min',
+      'amz-csv-grace-karin-women-s-fall-wedding-guest-dress-lon',
+      'amz-csv-sterling-silver-hug-ring-for-women-teen-girls-ad',
+      'amz-csv-to-my-daughter-necklace-personalized-daughter-ne',
+      'amz-csv-aiuniind-knee-high-boots-for-women-low-block-hee'
+    ],
+    icon: Tag
   }
 ];
 
@@ -250,7 +272,6 @@ export const CustomerThemesSection: React.FC = () => {
     recommendations,
     getAffiliateBuyUrl,
     amazonShortUrl,
-    amazonStoreUrl,
     aliexpressStoreUrl,
     shopzStoreUrl,
     relevaStoreUrl,
@@ -313,6 +334,7 @@ export const CustomerThemesSection: React.FC = () => {
       ).length;
 
     const rawAmazon: AffiliateCategoryLink[] = [
+      { label: 'Fashion, Dresses, Sweaters & Jewelry', count: countFor('Amazon', 'Amazon Fashion & Jewelry'), store: 'Amazon', category: 'Amazon Fashion & Jewelry' },
       { label: 'Computers & Peripherals', count: countFor('Amazon', 'Computers & Accessories'), store: 'Amazon', category: 'Computers & Accessories' },
       { label: 'Workspace & Ergonomics', count: countFor('Amazon', 'Office & Workspace'), store: 'Amazon', category: 'Office & Workspace' },
       { label: 'Audio & Studio Gear', count: countFor('Amazon', 'Audio & Headphones'), store: 'Amazon', category: 'Audio & Headphones' },
@@ -415,6 +437,7 @@ export const CustomerThemesSection: React.FC = () => {
         id: product.id,
         asin: product.asin,
         title: product.title,
+        brand: product.brand,
         category: product.category,
         price: product.price,
         originalPrice: product.originalPrice,
@@ -948,7 +971,7 @@ export const CustomerThemesSection: React.FC = () => {
                             Amazon
                           </h4>
                           <p className="text-[11px] text-amber-700 dark:text-amber-400 font-medium">
-                            Tech, Workspace &amp; Creator Gear
+                            Fashion, Jewelry, Tech &amp; Workspace
                           </p>
                         </div>
                         <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
@@ -976,23 +999,13 @@ export const CustomerThemesSection: React.FC = () => {
 
                     <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800 flex items-center gap-2">
                       <a
-                        href={amazonStoreUrl}
-                        target="_blank"
-                        rel="nofollow sponsored noopener noreferrer"
-                        onClick={() => recordAffiliateClick('dir-amazon-store', 'Amazon')}
-                        className="flex-1 min-h-[44px] px-3 py-2 bg-[#FF9900] hover:bg-[#e88b00] text-slate-950 font-bold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
-                      >
-                        <span>Amazon Store</span>
-                        <ExternalLink className="w-3 h-3 shrink-0" />
-                      </a>
-                      <a
                         href={amazonShortUrl}
                         target="_blank"
                         rel="nofollow sponsored noopener noreferrer"
-                        onClick={() => recordAffiliateClick('dir-amazon-deals', 'Amazon')}
-                        className="min-h-[44px] px-3 py-2 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-semibold text-xs rounded-lg inline-flex items-center justify-center gap-1 transition-colors whitespace-nowrap"
+                        onClick={() => recordAffiliateClick('dir-amazon-store', 'Amazon')}
+                        className="w-full min-h-[44px] px-3 py-2 bg-[#FF9900] hover:bg-[#e88b00] text-slate-950 font-bold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                       >
-                        <span>Shortlink</span>
+                        <span>Open Amazon Storefront</span>
                         <ExternalLink className="w-3 h-3 shrink-0" />
                       </a>
                     </div>

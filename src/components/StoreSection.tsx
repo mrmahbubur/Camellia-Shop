@@ -60,7 +60,7 @@ export const StoreSection: React.FC = () => {
     getShopzSearchAffiliateUrl,
     getRelevaSearchUrl,
     recordAffiliateClick,
-    amazonStoreUrl,
+    amazonShortUrl,
     aliexpressStoreUrl,
     shopzStoreUrl,
     relevaStoreUrl,
@@ -133,7 +133,7 @@ export const StoreSection: React.FC = () => {
     () => [
       {
         store: 'Amazon',
-        href: amazonStoreUrl,
+        href: amazonShortUrl,
         trackingKey: 'store-header-amazon',
         accentTextClass: 'text-amber-600 dark:text-amber-400'
       },
@@ -181,7 +181,7 @@ export const StoreSection: React.FC = () => {
       }
     ],
     [
-      amazonStoreUrl,
+      amazonShortUrl,
       aliexpressStoreUrl,
       shopzStoreUrl,
       relevaStoreUrl,
@@ -436,6 +436,7 @@ export const StoreSection: React.FC = () => {
         id: product.id,
         asin: product.asin,
         title: product.title,
+        brand: product.brand,
         category: product.category,
         price: product.price,
         originalPrice: product.originalPrice,

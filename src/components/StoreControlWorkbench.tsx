@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   ShoppingBag,
   SlidersHorizontal,
+  Tag,
   Watch,
   X,
   Zap
@@ -101,6 +102,8 @@ interface StoreControlWorkbenchProps {
 }
 
 const DEFAULT_QUICK_FILTER_TERMS = [
+  'Sweater Dress',
+  'Necklace',
   'Smartwatch',
   'POEDAGAR Watch',
   'COSRX',
@@ -448,6 +451,7 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
             {categories.map((c) => {
               const count = categoryCounts[c] || 0;
               const isSelected = selectedCategory === c;
+              const isAmazonFashionTab = c === 'Amazon Fashion & Jewelry';
               const isShopzTab = c === 'Shopz BD Tech Deals';
               const isStarTechTab = c === 'Star Tech BD Gadgets';
               const isBanglaShoppersTab = c === 'BanglaShoppers Beauty';
@@ -459,6 +463,8 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
 
               const iconColorClass = isSelected
                 ? 'text-amber-400 dark:text-slate-950'
+                : isAmazonFashionTab
+                ? 'text-amber-600 dark:text-amber-400'
                 : isShopzTab
                 ? 'text-emerald-600 dark:text-emerald-400'
                 : isStarTechTab
@@ -488,6 +494,7 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
                   }`}
                 >
                   {isMegaStoreTab && <Compass className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
+                  {isAmazonFashionTab && <Tag className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
                   {isAliExpressTab && (
                     <ShoppingBag className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />
                   )}

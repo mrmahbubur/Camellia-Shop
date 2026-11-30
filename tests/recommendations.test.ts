@@ -1488,4 +1488,126 @@ test('Security & structure hardening matches Website Security & Structure Guide'
   assert.ok(footerTsx.includes('Contact'));
 });
 
+test('Amazon Fashion & Jewelry category, streamlined short URLs, and brand + fallbackImage schema are wired end-to-end', () => {
+  // 1. Category registration in catalogRecords, STORE_CATEGORIES, siteController, and UI navigation
+  assert.equal(AMAZON_STORE_URL, 'https://link.amazon/B08HHSrsG');
+  assert.equal(AMAZON_LINK_SHORT, 'https://link.amazon/B08HHSrsG');
+
+  const amazonFashionRecords = CURATED_CATALOG_RECORDS.filter(
+    (r) => r.originStore === 'Amazon' && r.category === 'Amazon Fashion & Jewelry'
+  );
+  assert.ok(
+    amazonFashionRecords.length >= 200,
+    `Expected imported Amazon Fashion & Jewelry CSV records, got ${amazonFashionRecords.length}`
+  );
+  assert.ok(
+    amazonFashionRecords.every((r) => Boolean(r.brand && r.brand.trim().length > 0)),
+    'Expected every Amazon Fashion & Jewelry record to have a non-empty brand'
+  );
+
+  const siteControllerTs = fs.readFileSync(path.join(ROOT, 'server/siteController.ts'), 'utf8');
+  assert.ok(
+    siteControllerTs.includes("'Amazon Fashion & Jewelry'") &&
+      siteControllerTs.includes('fallbackImage?: string;') &&
+      siteControllerTs.includes('isAmazonFashionTitle'),
+    'Expected server/siteController.ts to support Amazon Fashion & Jewelry category and fallbackImage schema'
+  );
+
+  for (const relPath of [
+    'src/components/TopBar.tsx',
+    'src/components/Hero.tsx',
+    'src/components/CustomerThemesSection.tsx',
+    'src/components/StoreControlWorkbench.tsx',
+    'src/components/Footer.tsx'
+  ]) {
+    const content = fs.readFileSync(path.join(ROOT, relPath), 'utf8');
+    assert.ok(
+      content.includes('Amazon Fashion & Jewelry'),
+      `Expected ${relPath} to reference Amazon Fashion & Jewelry`
+    );
+  }
+
+  // 2. Streamlined Amazon short URL routing and custom shortUrl overrides
+  assert.equal(
+    sanitizeAmazonAffiliateUrl('https://www.amazon.com/dp/B0B7CPSN2K'),
+    'https://link.amazon/B08HHSrsG'
+  );
+  const customShortConfig = resolveStorefrontAffiliateConfig({
+    amazon: { shortUrl: 'https://link.amazon/custom99' }
+  });
+  assert.equal(
+    sanitizeAmazonAffiliateUrl(
+      'https://www.amazon.com/dp/B0B7CPSN2K',
+      undefined,
+      customShortConfig.amazon
+    ),
+    'https://link.amazon/custom99'
+  );
+  assert.equal(
+    buildAmazonSearchUrl('sweater dress', customShortConfig.amazon),
+    'https://link.amazon/custom99'
+  );
+
+  for (const relPath of [
+    'src/components/CartDrawer.tsx',
+    'src/components/TopBar.tsx',
+    'src/components/Hero.tsx',
+    'src/components/CustomerThemesSection.tsx',
+    'src/components/AmazonShowcaseSection.tsx',
+    'src/components/StoreSection.tsx'
+  ]) {
+    const content = fs.readFileSync(path.join(ROOT, relPath), 'utf8');
+    assert.ok(
+      content.includes('amazonShortUrl'),
+      `Expected ${relPath} to use streamlined amazonShortUrl`
+    );
+    assert.equal(
+      content.includes('amazonStoreUrl'),
+      false,
+      `Expected ${relPath} to replace duplicate amazonStoreUrl with streamlined amazonShortUrl`
+    );
+  }
+
+  // 3. brand & fallbackImage schema support across types, hydration, showcase, context, and addToCart consumers
+  const productTypesTs = fs.readFileSync(path.join(ROOT, 'src/types/product.ts'), 'utf8');
+  assert.ok(
+    productTypesTs.includes('brand?: string;') && productTypesTs.includes('fallbackImage?: string;'),
+    'Expected Product interface to include brand and fallbackImage'
+  );
+
+  const amazonShowcaseTs = fs.readFileSync(path.join(ROOT, 'src/data/amazonProductsData.ts'), 'utf8');
+  assert.ok(
+    amazonShowcaseTs.includes('brand: string;') && amazonShowcaseTs.includes('fallbackImage: string;'),
+    'Expected AmazonShowcaseProduct to include brand and fallbackImage'
+  );
+
+  const unifiedProductsTs = fs.readFileSync(path.join(ROOT, 'src/data/unifiedProductsData.ts'), 'utf8');
+  assert.ok(
+    unifiedProductsTs.includes('record.fallbackImage') &&
+      unifiedProductsTs.includes('fallbackImage: localFallback'),
+    'Expected hydrateCatalogRecord in unifiedProductsData.ts to respect record.fallbackImage'
+  );
+
+  const productsCtxTs = fs.readFileSync(path.join(ROOT, 'src/context/ProductsContext.tsx'), 'utf8');
+  assert.ok(
+    productsCtxTs.includes('fallbackImage: p.fallbackImage || p.mainImage'),
+    'Expected ProductsContext.tsx to normalize fallbackImage for customProducts'
+  );
+
+  for (const relPath of [
+    'src/components/Hero.tsx',
+    'src/components/AmazonShowcaseSection.tsx',
+    'src/components/CustomerThemesSection.tsx',
+    'src/components/StoreSection.tsx',
+    'src/components/ModernProductModal.tsx'
+  ]) {
+    const content = fs.readFileSync(path.join(ROOT, relPath), 'utf8');
+    assert.ok(
+      content.includes('brand:') && content.includes('fallbackImage:'),
+      `Expected ${relPath} addToCart calls to include both brand and fallbackImage`
+    );
+  }
+});
+
+
 

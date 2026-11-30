@@ -598,7 +598,12 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const mergedBase = allKnown.map((p) => customMap.get(p.id) || p);
     const extraCustom = customList
       .filter((p) => !knownIds.has(p.id))
-      .map((p) => ({ ...p, sourceType: p.sourceType || ('linked-shop' as const) }));
+      .map((p) => ({
+        ...p,
+        brand: p.brand || 'Camellia Pick',
+        fallbackImage: p.fallbackImage || p.mainImage,
+        sourceType: p.sourceType || ('linked-shop' as const)
+      }));
 
     const hiddenSet = new Set(Array.isArray(activeStorefrontData?.hiddenProductIds) ? activeStorefrontData.hiddenProductIds : []);
     const overrides = activeStorefrontData?.priceOverrides || {};

@@ -62,6 +62,7 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
         id: product.id,
         asin: product.asin,
         title: product.title,
+        brand: product.brand,
         category: product.category,
         price: product.price,
         originalPrice: product.originalPrice,

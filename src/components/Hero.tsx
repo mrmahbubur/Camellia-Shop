@@ -26,6 +26,8 @@ interface HeroProps {
 
 const SPOTLIGHT_PRODUCT_IDS = [
   'amz-mx-master-3s',
+  'amz-csv-grecerelle-2026-womens-fall-winter-mock-neck-min',
+  'amz-csv-sterling-silver-hug-ring-for-women-teen-girls-ad',
   'aliexpress-jewelry-accessories',
   'startech-msi-cyborg-15-black-edition-a13uc-core-i5-laptop',
   'aliexpress-beauty-health',
@@ -52,7 +54,6 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
   const {
     setSelectedCategory,
     setSelectedStoreFilter,
-    amazonStoreUrl,
     amazonShortUrl,
     aliexpressStoreUrl,
     shopzStoreUrl,
@@ -154,6 +155,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
       {
         id: product.id,
         asin: product.asin,
+        brand: product.brand,
         title: product.title,
         category: product.category,
         price: product.price,
@@ -299,7 +301,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
     return (
       <a
         key="amazon"
-        href={amazonStoreUrl}
+        href={amazonShortUrl}
         target="_blank"
         rel="nofollow sponsored noopener noreferrer"
         onClick={() => recordAffiliateClick('hero-amazon-store', 'Amazon')}
@@ -316,7 +318,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
       ? typeof activeSpotlight.nativePrice === 'number' && activeSpotlight.nativePrice > 0
       : activeSpotlight.price > 0
     : false;
-  const activeBuyUrl = activeSpotlight ? getAffiliateBuyUrl(activeSpotlight) : amazonStoreUrl;
+  const activeBuyUrl = activeSpotlight ? getAffiliateBuyUrl(activeSpotlight) : amazonShortUrl;
   const activeIsSaved = activeSpotlight ? savedIds.has(activeSpotlight.id) : false;
 
   return (
@@ -377,16 +379,18 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {partnerButtons}
-                <a
-                  href={amazonShortUrl}
-                  target="_blank"
-                  rel="nofollow sponsored noopener noreferrer"
-                  onClick={() => recordAffiliateClick('hero-amazon-shortlink', 'Amazon')}
-                  className="min-h-[44px] px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:border-amber-400 bg-white dark:bg-slate-900 rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedStoreFilter('Amazon');
+                    setSelectedCategory('Amazon Fashion & Jewelry');
+                    onExploreStore();
+                  }}
+                  className="min-h-[44px] px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:border-amber-400 bg-white dark:bg-slate-900 rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
                 >
-                  <span>Amazon Deals</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
+                  <span>Amazon Fashion &amp; Jewelry</span>
+                  <ArrowRight className="w-3 h-3" />
+                </button>
               </div>
             </div>
 
@@ -646,7 +650,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
         <div className="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-slate-200/90 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-3 min-[1025px]:grid-cols-5 gap-2.5 sm:gap-3 lg:gap-5 items-stretch">
           {(
             [
-              { store: 'Amazon' as const, label: 'Amazon', count: storeCounts.Amazon, sub: 'Tech & workspace' },
+              { store: 'Amazon' as const, label: 'Amazon', count: storeCounts.Amazon, sub: 'Fashion, jewelry & workspace' },
               { store: 'AliExpress' as const, label: 'AliExpress', count: storeCounts.AliExpress, sub: 'Jewelry, beauty, toys & fashion' },
               { store: 'Shopz BD' as const, label: 'Shopz BD', count: storeCounts['Shopz BD'], sub: 'Tech, watches, mics' },
               { store: 'Star Tech' as const, label: 'Star Tech', count: storeCounts['Star Tech'], sub: 'PCs, audio, drones & power' },

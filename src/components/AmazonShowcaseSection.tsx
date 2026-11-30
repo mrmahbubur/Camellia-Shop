@@ -10,7 +10,7 @@ import { ResilientImage } from './ResilientImage';
 
 export const AmazonShowcaseSection: React.FC = () => {
   const { addToCart, cart, formatPrice } = useCart();
-  const { products, sponsors, recordAffiliateClick, amazonStoreUrl, amazonShortUrl } = useProducts();
+  const { products, sponsors, recordAffiliateClick, amazonShortUrl } = useProducts();
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [visibleCount, setVisibleCount] = useState<number>(24);
   const [modalProduct, setModalProduct] = useState<EcomProduct | null>(null);
@@ -43,6 +43,7 @@ export const AmazonShowcaseSection: React.FC = () => {
       title: item.title,
       brand: item.brand || item.title.split(' ')[0] || 'Amazon Partner',
       category: item.category === 'Tech & Workspace' ? 'Electronics & Gadgets' : 'Amazon Fashion & Jewelry',
+      csvCategory: item.category,
       department: 'Amazon Associates Picks',
       sourceType: 'uploaded-csv',
       price: item.price,
@@ -84,7 +85,7 @@ export const AmazonShowcaseSection: React.FC = () => {
           </div>
 
           <a
-            href={amazonStoreUrl}
+            href={amazonShortUrl}
             target="_blank"
             rel="nofollow sponsored noopener noreferrer"
             onClick={() => recordAffiliateClick('amazon-header-store', 'Amazon')}
@@ -236,6 +237,7 @@ export const AmazonShowcaseSection: React.FC = () => {
                                 id: fullProduct.id,
                                 asin: fullProduct.asin,
                                 title: fullProduct.title,
+                                brand: fullProduct.brand,
                                 category: fullProduct.category,
                                 price: fullProduct.price,
                                 originalPrice: fullProduct.originalPrice,
@@ -330,24 +332,13 @@ export const AmazonShowcaseSection: React.FC = () => {
 
           <div className="flex items-center gap-3 shrink-0 flex-wrap">
             <a
-              href={amazonStoreUrl}
+              href={amazonShortUrl}
               target="_blank"
               rel="nofollow sponsored noopener noreferrer"
               onClick={() => recordAffiliateClick('amazon-ribbon-store', 'Amazon')}
               className="text-amber-800 dark:text-amber-300 font-extrabold hover:underline inline-flex items-center gap-1 bg-amber-50 dark:bg-amber-500/15 px-3 min-h-[44px] py-2 rounded-md border border-amber-200 dark:border-amber-500/30"
             >
               <span>Explore Amazon Storefront</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
-            <span aria-hidden="true">·</span>
-            <a
-              href={amazonShortUrl}
-              target="_blank"
-              rel="nofollow sponsored noopener noreferrer"
-              onClick={() => recordAffiliateClick('amazon-ribbon-shortlink', 'Amazon')}
-              className="text-slate-700 dark:text-slate-200 font-semibold hover:underline inline-flex items-center gap-1 min-h-[44px] px-1"
-            >
-              <span>Direct Amazon Deals</span>
               <ExternalLink className="w-3 h-3" />
             </a>
           </div>

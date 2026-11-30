@@ -56,6 +56,7 @@ export interface CatalogRecord {
   imageKey: ImageKey;
   secondaryImageKey: ImageKey;
   externalImageUrl?: string;
+  fallbackImage?: string;
   imageIsIllustrative: boolean;
   description: string;
   highlights: string[];

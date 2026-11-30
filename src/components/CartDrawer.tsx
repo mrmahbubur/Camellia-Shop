@@ -41,9 +41,14 @@ export const CartDrawer: React.FC = () => {
 
   if (!isCartOpen) return null;
 
-  const resolvePartnerUrl = (itemId: string, fallbackUrl?: string) => {
+  const resolvePartnerUrl = (
+    itemId: string,
+    fallbackUrl?: string,
+    originStore?: string
+  ) => {
     const matched = products.find((p) => p.id === itemId);
     if (matched) return getAffiliateBuyUrl(matched);
+    if (originStore === 'Amazon') return amazonShortUrl;
     return fallbackUrl || '#store';
   };
 
@@ -77,7 +82,11 @@ export const CartDrawer: React.FC = () => {
 
   const handleCopyAllLinks = () => {
     const lines = cart.map((item, idx) => {
-      const url = resolvePartnerUrl(item.product.id, item.product.affiliateUrl);
+      const url = resolvePartnerUrl(
+        item.product.id,
+        item.product.affiliateUrl,
+        item.product.originStore
+      );
       const priceLabel = formatPrice(
         item.product.price * item.quantity,
         typeof item.product.nativePrice === 'number'
@@ -154,7 +163,11 @@ export const CartDrawer: React.FC = () => {
             </div>
           ) : (
             cart.map((item) => {
-              const partnerUrl = resolvePartnerUrl(item.product.id, item.product.affiliateUrl);
+              const partnerUrl = resolvePartnerUrl(
+                item.product.id,
+                item.product.affiliateUrl,
+                item.product.originStore
+              );
               const isAliExpress = item.product.originStore === 'AliExpress';
               const isShopz = item.product.originStore === 'Shopz BD';
               const isReleva = item.product.originStore === 'Releva BD';
@@ -183,10 +196,11 @@ export const CartDrawer: React.FC = () => {
 
                   <div className="flex-1 min-w-0 space-y-2">
                     <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      <span className="font-bold text-slate-700 dark:text-slate-200">
+                      <span className="font-bold text-slate-700 dark:text-slate-200 truncate">
                         {item.product.originStore || 'Amazon'}
+                        {item.product.brand ? ` · ${item.product.brand}` : ''}
                       </span>
-                      <span className="truncate">
+                      <span className="truncate shrink-0">
                         {item.product.asin ? `ASIN ${item.product.asin}` : item.product.csvCategory || item.product.category}
                       </span>
                     </div>

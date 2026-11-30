@@ -40,7 +40,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
     setSelectedCategory,
     setSelectedStoreFilter,
     setHighlightedProductId,
-    amazonStoreUrl,
+    amazonShortUrl,
     aliexpressEventUrl,
     recordAffiliateClick,
     storefrontCopy
@@ -143,6 +143,12 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
     handleNavClick('store');
   };
 
+  const handleAmazonFashionClick = () => {
+    setSelectedStoreFilter('Amazon');
+    setSelectedCategory('Amazon Fashion & Jewelry');
+    handleNavClick('store');
+  };
+
   const handleShopzDealsClick = () => {
     setSelectedStoreFilter('Shopz BD');
     setSelectedCategory('Shopz BD Tech Deals');
@@ -190,7 +196,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
             </a>
             <span aria-hidden="true" className="text-slate-700">|</span>
             <a
-              href={amazonStoreUrl}
+              href={amazonShortUrl}
               target="_blank"
               rel="nofollow sponsored noopener noreferrer"
               onClick={() => recordAffiliateClick('topbar-amazon-store', 'Amazon')}
@@ -244,6 +250,14 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
               className="hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 hover:underline underline-offset-8 cursor-pointer font-semibold"
             >
               Collections
+            </button>
+
+            <button
+              type="button"
+              onClick={handleAmazonFashionClick}
+              className="hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 hover:underline underline-offset-8 cursor-pointer font-semibold"
+            >
+              Fashion &amp; Jewelry
             </button>
 
             <button
@@ -564,16 +578,24 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
             <div className="flex flex-col gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
               <button
                 type="button"
-                onClick={handleAmazonDealsClick}
+                onClick={handleAmazonFashionClick}
                 className="text-left px-3 min-h-[44px] py-2 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-950 dark:text-amber-200 font-bold border border-amber-200 dark:border-amber-500/30 flex items-center justify-between gap-2 cursor-pointer"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <Tag className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-                  <span>Amazon Tech Picks</span>
+                  <span>Amazon Fashion &amp; Jewelry</span>
                 </div>
                 <span className="text-xs bg-amber-200 dark:bg-amber-500/30 text-amber-900 dark:text-amber-200 px-2 py-0.5 rounded font-mono shrink-0">
-                  Direct
+                  Featured
                 </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleAmazonDealsClick}
+                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-amber-700 dark:text-amber-400 font-semibold cursor-pointer"
+              >
+                All Amazon Storefront Picks
               </button>
 
               <button

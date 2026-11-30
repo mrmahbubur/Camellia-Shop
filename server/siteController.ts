@@ -30,6 +30,7 @@ export interface CustomStoreProduct {
   deliveryEstimate: string;
   affiliateUrl: string;
   mainImage: string;
+  fallbackImage?: string;
   galleryImages: string[];
   description: string;
   highlights: string[];
@@ -277,6 +278,7 @@ interface ControlPatch {
     deliveryEstimate: string;
     affiliateUrl: string;
     mainImage: string;
+    fallbackImage?: string;
     description: string;
     highlights: string[];
     originStore: string;
@@ -307,7 +309,8 @@ async function callGeminiWithRetry(
             '1. Never mention AI, models, automation, prompts, or system internals in any storefront copy.',
             '2. Keep everything strictly e-commerce focused and never fabricate live prices, discounts, reviews, or delivery guarantees.',
             '3. Preserve approved sponsor links (https://uplcm.com/4/...) and partner store checkout URLs; never add Fabrilife or blocked ad network links.',
-            '4. Preserve existing fields unless the instruction requests modifying them.'
+            '4. Preserve existing fields unless the instruction requests modifying them.',
+            `5. Allowed product categories are: ${Array.from(VALID_CATEGORIES).join(', ')}. Use "Amazon Fashion & Jewelry" for Amazon apparel, dresses, sweaters, footwear, beauty, necklaces, rings, and jewelry.`
           ].join(' '),
           responseMimeType: 'application/json',
           responseSchema: {
@@ -407,6 +410,7 @@ async function callGeminiWithRetry(
                     deliveryEstimate: { type: Type.STRING },
                     affiliateUrl: { type: Type.STRING },
                     mainImage: { type: Type.STRING },
+                    fallbackImage: { type: Type.STRING },
                     description: { type: Type.STRING },
                     highlights: { type: Type.ARRAY, items: { type: Type.STRING } },
                     originStore: { type: Type.STRING }
@@ -574,6 +578,11 @@ export async function executeBackendSiteControl(
           : rawProd.originStore === 'ExonHost'
           ? 'ExonHost'
           : 'Amazon';
+      const isAmazonFashionTitle =
+        originStore === 'Amazon' &&
+        /\b(dress|sweater|cardigan|knit|jeans|shirt|blouse|top|leggings|tights|boots|shoes|heel|necklace|ring|bracelet|earring|jewelry|fashion|apparel)\b/i.test(
+          `${rawProd.title} ${rawProd.department || ''} ${rawProd.category || ''}`
+        );
       const category = VALID_CATEGORIES.has(rawProd.category as CustomStoreProduct['category'])
         ? (rawProd.category as CustomStoreProduct['category'])
         : originStore === 'ExonHost'
@@ -590,6 +599,8 @@ export async function executeBackendSiteControl(
         ? 'BanglaShoppers Beauty'
         : originStore === 'Illin BD'
         ? 'Illin BD Home & Tech'
+        : isAmazonFashionTitle
+        ? 'Amazon Fashion & Jewelry'
         : 'Electronics & Gadgets';
       const safeImage =
         typeof rawProd.mainImage === 'string' &&
@@ -597,6 +608,12 @@ export async function executeBackendSiteControl(
         !isBlockedUrl(rawProd.mainImage)
           ? rawProd.mainImage.trim()
           : '';
+      const safeFallbackImage =
+        typeof rawProd.fallbackImage === 'string' &&
+        rawProd.fallbackImage.trim() &&
+        !isBlockedUrl(rawProd.fallbackImage)
+          ? rawProd.fallbackImage.trim()
+          : safeImage;
       const safeProd: CustomStoreProduct = {
         id: rawProd.id.trim(),
         title: rawProd.title.trim(),
@@ -632,7 +649,8 @@ export async function executeBackendSiteControl(
           next.affiliateConfig
         ),
         mainImage: safeImage,
-        galleryImages: safeImage ? [safeImage] : [],
+        ...(safeFallbackImage ? { fallbackImage: safeFallbackImage } : {}),
+        galleryImages: safeImage ? [safeImage] : safeFallbackImage ? [safeFallbackImage] : [],
         description: (rawProd.description || rawProd.title).trim(),
         highlights: Array.isArray(rawProd.highlights)
           ? rawProd.highlights.filter(

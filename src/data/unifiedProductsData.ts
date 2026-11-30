@@ -116,7 +116,13 @@ export interface EcomProduct {
 export function hydrateCatalogRecord(record: CatalogRecord): EcomProduct {
   const manifestImage = PRODUCT_IMAGE_MANIFEST[record.id];
   const isGeneratedManifestImage = Boolean(manifestImage && /\/gen-[^/]+$/i.test(manifestImage));
-  const localFallback = manifestImage || IMAGE_ASSET_MAP[record.imageKey] || heroWorkspaceImg;
+  const localFallback =
+    (typeof record.fallbackImage === 'string' && record.fallbackImage.trim()
+      ? record.fallbackImage.trim()
+      : undefined) ||
+    manifestImage ||
+    IMAGE_ASSET_MAP[record.imageKey] ||
+    heroWorkspaceImg;
   const externalImg =
     typeof record.externalImageUrl === 'string' && record.externalImageUrl.startsWith('https://')
       ? record.externalImageUrl

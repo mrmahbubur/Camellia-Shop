@@ -310,7 +310,15 @@ export function sanitizeAmazonAffiliateUrl(
   const amazon = resolveAmazonAffiliateConfig(amazonOverride);
   const trimmed = rawUrl.trim();
 
-  if (!hasCustomAmazonTenantOverride(amazonOverride)) {
+  const hasCustomTagOrLinkId =
+    (typeof amazonOverride?.associateTag === 'string' &&
+      amazonOverride.associateTag.trim().length > 0 &&
+      amazonOverride.associateTag.trim() !== AMAZON_ASSOCIATE_TAG) ||
+    (typeof amazonOverride?.linkId === 'string' &&
+      amazonOverride.linkId.trim().length > 0 &&
+      amazonOverride.linkId.trim() !== AMAZON_LINK_ID);
+
+  if (!hasCustomAmazonTenantOverride(amazonOverride) || !hasCustomTagOrLinkId) {
     return amazon.shortUrl;
   }
 
@@ -351,7 +359,17 @@ export function buildAmazonSearchUrl(
 ): string {
   const amazon = resolveAmazonAffiliateConfig(amazonOverride);
   const clean = query.trim();
-  if (!clean || !hasCustomAmazonTenantOverride(amazonOverride)) return amazon.storeUrl;
+  const hasCustomTagOrLinkId =
+    (typeof amazonOverride?.associateTag === 'string' &&
+      amazonOverride.associateTag.trim().length > 0 &&
+      amazonOverride.associateTag.trim() !== AMAZON_ASSOCIATE_TAG) ||
+    (typeof amazonOverride?.linkId === 'string' &&
+      amazonOverride.linkId.trim().length > 0 &&
+      amazonOverride.linkId.trim() !== AMAZON_LINK_ID);
+
+  if (!clean || !hasCustomAmazonTenantOverride(amazonOverride) || !hasCustomTagOrLinkId) {
+    return amazon.shortUrl;
+  }
   return `https://www.amazon.com/s?k=${encodeURIComponent(clean)}&tag=${encodeURIComponent(amazon.associateTag)}&linkCode=ll2&linkId=${encodeURIComponent(amazon.linkId)}`;
 }
 

@@ -11,6 +11,7 @@ export type PartnerStoreName =
 export interface Product {
   id: string;
   asin?: string;
+  brand?: string;
   title: string;
   category: string;
   price: number;
