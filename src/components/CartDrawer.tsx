@@ -3,6 +3,7 @@ import { X, Trash2, ShoppingBag, ExternalLink, Copy, Check } from 'lucide-react'
 import { useCart } from '../context/CartContext';
 import { useProducts } from '../context/ProductsContext';
 import { getContextualSponsors } from '../data/sponsorsData';
+import { resolveCartPartnerUrl } from '../utils/affiliateConfig';
 import { ResilientImage } from './ResilientImage';
 
 export const CartDrawer: React.FC = () => {
@@ -24,8 +25,8 @@ export const CartDrawer: React.FC = () => {
     products,
     amazonShortUrl,
     aliexpressEventUrl,
+    affiliateConfig,
     storefrontCopy,
-    getAffiliateBuyUrl,
     recordAffiliateClick
   } = useProducts();
   const [copiedLinks, setCopiedLinks] = React.useState(false);
@@ -44,18 +45,25 @@ export const CartDrawer: React.FC = () => {
   const resolvePartnerUrl = (
     itemId: string,
     fallbackUrl?: string,
-    originStore?: string
+    originStore?: string,
+    asin?: string,
+    urlKind?: 'product' | 'portal' | 'category'
   ) => {
-    const matched = products.find((p) => p.id === itemId);
-    if (matched) return getAffiliateBuyUrl(matched);
-    if (originStore === 'Amazon') return amazonShortUrl;
-    return fallbackUrl || '#store';
+    return resolveCartPartnerUrl({
+      itemId,
+      fallbackUrl,
+      originStore,
+      asin,
+      urlKind,
+      catalogProducts: products,
+      affiliateConfig
+    });
   };
 
   const amazonAsinItems = cart
     .map((item) => {
       const matched = products.find((p) => p.id === item.product.id);
-      const store = item.product.originStore || matched?.originStore;
+      const store = matched?.originStore || item.product.originStore;
       return store === 'Amazon' ? { quantity: item.quantity } : null;
     })
     .filter((entry): entry is { quantity: number } => entry !== null);
@@ -85,7 +93,9 @@ export const CartDrawer: React.FC = () => {
       const url = resolvePartnerUrl(
         item.product.id,
         item.product.affiliateUrl,
-        item.product.originStore
+        item.product.originStore,
+        item.product.asin,
+        item.product.urlKind
       );
       const priceLabel = formatPrice(
         item.product.price * item.quantity,
@@ -163,18 +173,22 @@ export const CartDrawer: React.FC = () => {
             </div>
           ) : (
             cart.map((item) => {
+              const matched = products.find((p) => p.id === item.product.id);
+              const effectiveStore = matched?.originStore || item.product.originStore || 'Amazon';
               const partnerUrl = resolvePartnerUrl(
                 item.product.id,
                 item.product.affiliateUrl,
-                item.product.originStore
+                effectiveStore,
+                item.product.asin,
+                item.product.urlKind
               );
-              const isAliExpress = item.product.originStore === 'AliExpress';
-              const isShopz = item.product.originStore === 'Shopz BD';
-              const isReleva = item.product.originStore === 'Releva BD';
-              const isExonHost = item.product.originStore === 'ExonHost';
-              const isBanglaShoppers = item.product.originStore === 'BanglaShoppers';
-              const isIllin = item.product.originStore === 'Illin BD';
-              const isStarTech = item.product.originStore === 'Star Tech';
+              const isAliExpress = effectiveStore === 'AliExpress';
+              const isShopz = effectiveStore === 'Shopz BD';
+              const isReleva = effectiveStore === 'Releva BD';
+              const isExonHost = effectiveStore === 'ExonHost';
+              const isBanglaShoppers = effectiveStore === 'BanglaShoppers';
+              const isIllin = effectiveStore === 'Illin BD';
+              const isStarTech = effectiveStore === 'Star Tech';
 
               const hasKnownPrice =
                 item.product.nativeCurrency === 'BDT'
@@ -188,7 +202,7 @@ export const CartDrawer: React.FC = () => {
                 >
                   <ResilientImage
                     src={item.product.image}
-                    fallbackSrc={item.product.fallbackImage}
+                    fallbackSrc={item.product.fallbackImage || matched?.fallbackImage || item.product.image}
                     alt={item.product.title}
                     className="w-16 h-16 sm:w-20 sm:h-20 object-contain bg-white p-1.5 rounded-lg shrink-0 border border-slate-200 dark:border-slate-700"
                     referrerPolicy="no-referrer"
@@ -197,8 +211,8 @@ export const CartDrawer: React.FC = () => {
                   <div className="flex-1 min-w-0 space-y-2">
                     <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       <span className="font-bold text-slate-700 dark:text-slate-200 truncate">
-                        {item.product.originStore || 'Amazon'}
-                        {item.product.brand ? ` · ${item.product.brand}` : ''}
+                        {effectiveStore}
+                        {item.product.brand || matched?.brand ? ` · ${item.product.brand || matched?.brand}` : ''}
                       </span>
                       <span className="truncate shrink-0">
                         {item.product.asin ? `ASIN ${item.product.asin}` : item.product.csvCategory || item.product.category}
@@ -262,7 +276,7 @@ export const CartDrawer: React.FC = () => {
                       onClick={() =>
                         recordAffiliateClick(
                           item.product.id,
-                          item.product.originStore,
+                          effectiveStore,
                           item.product.category
                         )
                       }
@@ -285,7 +299,7 @@ export const CartDrawer: React.FC = () => {
                       }`}
                     >
                       <span>
-                        {`Open on ${item.product.originStore || 'Amazon'}`}
+                        {`Open on ${effectiveStore}`}
                       </span>
                       <ExternalLink className="w-3 h-3" />
                     </a>

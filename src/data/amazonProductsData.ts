@@ -58,7 +58,12 @@ export const AMAZON_PRODUCTS: AmazonShowcaseProduct[] = CURATED_CATALOG_RECORDS.
   const asin =
     record.asin || record.id.replace(/^amz-csv-/, '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 10).toUpperCase();
   const manifestImg = PRODUCT_IMAGE_MANIFEST[record.id];
-  const fallbackImage = manifestImg || IMAGE_ASSET_MAP[record.imageKey];
+  const fallbackImage =
+    (typeof record.fallbackImage === 'string' && record.fallbackImage.trim()
+      ? record.fallbackImage.trim()
+      : undefined) ||
+    manifestImg ||
+    IMAGE_ASSET_MAP[record.imageKey];
   const primaryImage =
     typeof record.externalImageUrl === 'string' && record.externalImageUrl.startsWith('https://')
       ? record.externalImageUrl

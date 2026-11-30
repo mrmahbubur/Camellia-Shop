@@ -33,7 +33,9 @@ import {
   buildRelevaSearchUrl,
   buildShopzSearchUrl,
   resolveAliExpressAffiliateConfig,
+  resolveCartPartnerUrl,
   resolvePartnerProductUrl,
+  resolveStorePortalUrl,
   resolveStorefrontAffiliateConfig,
   sanitizeAliExpressAffiliateUrl,
   sanitizeAmazonAffiliateUrl
@@ -46,7 +48,11 @@ import {
   resolveTenantApiUrl,
   resolveTenantFetchInit
 } from '../src/utils/apiClient.ts';
-import { sanitizeStorefrontConfig } from '../server/siteController.ts';
+import {
+  PRODUCT_CATEGORY_MAPPING_RULES,
+  mapProductCategoryForStore,
+  sanitizeStorefrontConfig
+} from '../server/siteController.ts';
 import {
   REGION_ORDER,
   REGION_PROFILES,
@@ -1509,8 +1515,9 @@ test('Amazon Fashion & Jewelry category, streamlined short URLs, and brand + fal
   assert.ok(
     siteControllerTs.includes("'Amazon Fashion & Jewelry'") &&
       siteControllerTs.includes('fallbackImage?: string;') &&
-      siteControllerTs.includes('isAmazonFashionTitle'),
-    'Expected server/siteController.ts to support Amazon Fashion & Jewelry category and fallbackImage schema'
+      siteControllerTs.includes('PRODUCT_CATEGORY_MAPPING_RULES') &&
+      siteControllerTs.includes('mapProductCategoryForStore'),
+    'Expected server/siteController.ts to support Amazon Fashion & Jewelry category, category mapping guide, and fallbackImage schema'
   );
 
   for (const relPath of [
@@ -1608,6 +1615,140 @@ test('Amazon Fashion & Jewelry category, streamlined short URLs, and brand + fal
     );
   }
 });
+
+test('resolveCartPartnerUrl prioritizes store-specific links in CartDrawer and AI storefront instructions include category mapping', () => {
+  // 1. Live matched product always takes priority with store-specific affiliate tracking
+  const liveCatalog = [
+    {
+      id: 'shopz-live-1',
+      originStore: 'Shopz BD' as const,
+      affiliateUrl: 'https://www.shopz.com.bd/product/baseus-lamp',
+      urlKind: 'product' as const
+    },
+    {
+      id: 'amz-live-1',
+      originStore: 'Amazon' as const,
+      affiliateUrl: 'https://www.amazon.com/dp/B0B7CPSN2K',
+      asin: 'B0B7CPSN2K',
+      urlKind: 'product' as const
+    }
+  ];
+
+  assert.equal(
+    resolveCartPartnerUrl({
+      itemId: 'shopz-live-1',
+      fallbackUrl: 'https://unrelated.example.com/item',
+      originStore: 'Shopz BD',
+      catalogProducts: liveCatalog
+    }),
+    'https://www.shopz.com.bd/product/baseus-lamp?ref=mahbubur-rahman-shahin'
+  );
+
+  assert.equal(
+    resolveCartPartnerUrl({
+      itemId: 'amz-live-1',
+      fallbackUrl: '#store',
+      originStore: 'Amazon',
+      catalogProducts: liveCatalog
+    }),
+    'https://link.amazon/B08HHSrsG'
+  );
+
+  // 2. When item is absent from live catalog, store-specific portal/tracked links take priority over stale/blocked/#store fallbacks
+  assert.equal(
+    resolveCartPartnerUrl({
+      itemId: 'missing-startech',
+      fallbackUrl: 'https://www.startech.com.bd/colmi-p71',
+      originStore: 'Star Tech',
+      catalogProducts: liveCatalog
+    }),
+    `https://www.startech.com.bd/colmi-p71?tracking=${STARTECH_TRACKING_PARAM}`
+  );
+
+  assert.equal(
+    resolveCartPartnerUrl({
+      itemId: 'missing-illin',
+      fallbackUrl: 'https://sohojaffiliates.com/legacy',
+      originStore: 'Illin BD',
+      catalogProducts: liveCatalog
+    }),
+    ILLIN_AFFILIATE_URL
+  );
+
+  assert.equal(
+    resolveCartPartnerUrl({
+      itemId: 'missing-exonhost',
+      fallbackUrl: '',
+      originStore: 'ExonHost',
+      catalogProducts: liveCatalog
+    }),
+    EXONHOST_AFFILIATE_URL
+  );
+
+  assert.equal(
+    resolveCartPartnerUrl({
+      itemId: 'missing-aliexpress',
+      fallbackUrl: 'https://fabrilife.com/blocked',
+      originStore: 'AliExpress',
+      catalogProducts: liveCatalog
+    }),
+    resolveStorePortalUrl('AliExpress')
+  );
+
+  assert.equal(
+    resolveCartPartnerUrl({
+      itemId: 'missing-shopz',
+      fallbackUrl: 'https://unrelated.example.com/redirect',
+      originStore: 'Shopz BD',
+      catalogProducts: liveCatalog
+    }),
+    SHOPZ_REF_BASE
+  );
+
+  // 3. CartDrawer & CartContext wire resolveCartPartnerUrl and fallbackImage normalization
+  const cartDrawerTsx = fs.readFileSync(path.join(ROOT, 'src/components/CartDrawer.tsx'), 'utf8');
+  assert.ok(
+    cartDrawerTsx.includes('resolveCartPartnerUrl') &&
+      cartDrawerTsx.includes('item.product.fallbackImage || matched?.fallbackImage'),
+    'Expected CartDrawer.tsx to resolve store-specific URLs via resolveCartPartnerUrl and preserve fallbackImage'
+  );
+
+  const cartContextTsx = fs.readFileSync(path.join(ROOT, 'src/context/CartContext.tsx'), 'utf8');
+  assert.ok(
+    cartContextTsx.includes('fallbackImage: product.fallbackImage || product.image'),
+    'Expected CartContext.tsx to normalize fallbackImage in addToCart'
+  );
+
+  // 4. AI storefront instructions & deterministic product category mapping cover all categories
+  assert.ok(
+    PRODUCT_CATEGORY_MAPPING_RULES.some((rule) => rule.startsWith('Amazon Fashion & Jewelry')) &&
+      PRODUCT_CATEGORY_MAPPING_RULES.some((rule) => rule.startsWith('BanglaShoppers Beauty')) &&
+      PRODUCT_CATEGORY_MAPPING_RULES.some((rule) => rule.startsWith('Cloud Hosting & Domains')),
+    'Expected PRODUCT_CATEGORY_MAPPING_RULES to document all storefront categories'
+  );
+
+  assert.equal(
+    mapProductCategoryForStore('Sweaters', 'Mock Neck Sweater Dress', 'Fashion', 'Amazon'),
+    'Amazon Fashion & Jewelry'
+  );
+  assert.equal(
+    mapProductCategoryForStore('Audio', 'Wireless ANC Headphones', 'Studio', 'Amazon'),
+    'Audio & Headphones'
+  );
+  assert.equal(
+    mapProductCategoryForStore('', 'Skincare Serum', 'Beauty', 'BanglaShoppers'),
+    'BanglaShoppers Beauty'
+  );
+  assert.equal(
+    mapProductCategoryForStore('', 'Turbo NVMe Plan', 'Hosting', 'ExonHost'),
+    'Cloud Hosting & Domains'
+  );
+  assert.equal(
+    mapProductCategoryForStore('', 'Portable Desk Gadget', 'General', 'Shopz BD'),
+    'Shopz BD Tech Deals'
+  );
+});
+
 
 
 

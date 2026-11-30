@@ -157,7 +157,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       product.nativePrice,
       product.nativeCurrency
     );
-    const normalizedProduct: Product = { ...product, price: normalizedPrice };
+    const normalizedProduct: Product = {
+      ...product,
+      price: normalizedPrice,
+      fallbackImage: product.fallbackImage || product.image
+    };
 
     setCart((prev) => {
       const existing = prev.find((item) => item.product.id === product.id);

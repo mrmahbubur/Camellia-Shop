@@ -432,11 +432,13 @@ export function resolvePartnerProductUrl({
     return sanitizeAliExpressAffiliateUrl(trimmed, aliCategoryKey, resolvedAffiliate.aliexpress);
   }
   if (originStore === 'Star Tech' || trimmed.includes('startech.com.bd')) {
+    if (!trimmed.toLowerCase().includes('startech.com.bd')) return STARTECH_AFFILIATE_URL;
     if (trimmed.includes('tracking=')) return trimmed;
     const sep = trimmed.includes('?') ? '&' : '?';
     return `${trimmed}${sep}tracking=${STARTECH_TRACKING_PARAM}`;
   }
   if (originStore === 'BanglaShoppers' || trimmed.includes('banglashoppers.com')) {
+    if (!trimmed.toLowerCase().includes('banglashoppers.com')) return BANGLASHOPPERS_AFFILIATE_URL;
     return trimmed.includes('/r/4ehxtB1p') ? trimmed : BANGLASHOPPERS_AFFILIATE_URL;
   }
   if (
@@ -444,16 +446,20 @@ export function resolvePartnerProductUrl({
     trimmed.includes('illin.com.bd') ||
     trimmed.includes('sohojaffiliates.com')
   ) {
-    if (trimmed.includes('sohojaffiliates.com')) return ILLIN_AFFILIATE_URL;
+    if (trimmed.toLowerCase().includes('sohojaffiliates.com')) return ILLIN_AFFILIATE_URL;
+    if (!trimmed.toLowerCase().includes('illin.com.bd')) return ILLIN_AFFILIATE_URL;
     return trimmed.includes('/40989') ? trimmed : ILLIN_AFFILIATE_URL;
   }
   if (originStore === 'Releva BD' || trimmed.includes('releva.com.bd')) {
+    if (!trimmed.toLowerCase().includes('releva.com.bd')) return RELEVA_HOME_URL;
     return normalizeRelevaAffiliateUrl(trimmed, urlKind);
   }
   if (originStore === 'ExonHost' || trimmed.includes('exonhost.com')) {
+    if (!trimmed.toLowerCase().includes('exonhost.com')) return EXONHOST_AFFILIATE_URL;
     return trimmed.includes('aff=') ? trimmed : EXONHOST_AFFILIATE_URL;
   }
   if (originStore === 'Shopz BD' || trimmed.includes('shopz.com.bd')) {
+    if (!trimmed.toLowerCase().includes('shopz.com.bd')) return SHOPZ_REF_BASE;
     if (trimmed.includes('ref=mahbubur-rahman-shahin')) return trimmed;
     try {
       const parsed = new URL(trimmed);
@@ -470,6 +476,7 @@ export function resolvePartnerProductUrl({
   if (
     originStore === 'Amazon' ||
     trimmed.includes('amazon.') ||
+    trimmed.includes('link.amazon') ||
     trimmed.includes('amzn.to')
   ) {
     return sanitizeAmazonAffiliateUrl(trimmed, asin, resolvedAffiliate.amazon);
@@ -477,3 +484,128 @@ export function resolvePartnerProductUrl({
 
   return trimmed;
 }
+
+export function inferPartnerStoreFromUrl(rawUrl?: string): PartnerStoreOrigin | undefined {
+  if (typeof rawUrl !== 'string') return undefined;
+  const lower = rawUrl.trim().toLowerCase();
+  if (!lower) return undefined;
+  if (lower.includes('amazon.') || lower.includes('link.amazon') || lower.includes('amzn.to')) {
+    return 'Amazon';
+  }
+  if (lower.includes('s.click.aliexpress.com') || lower.includes('aliexpress.')) {
+    return 'AliExpress';
+  }
+  if (lower.includes('shopz.com.bd')) return 'Shopz BD';
+  if (lower.includes('startech.com.bd')) return 'Star Tech';
+  if (lower.includes('releva.com.bd')) return 'Releva BD';
+  if (lower.includes('banglashoppers.com')) return 'BanglaShoppers';
+  if (lower.includes('illin.com.bd') || lower.includes('sohojaffiliates.com')) return 'Illin BD';
+  if (lower.includes('exonhost.com')) return 'ExonHost';
+  return undefined;
+}
+
+export function normalizePartnerStoreName(
+  originStore?: string,
+  fallbackUrl?: string
+): PartnerStoreOrigin | undefined {
+  const clean = typeof originStore === 'string' ? originStore.trim() : '';
+  if (clean === 'Amazon') return 'Amazon';
+  if (clean === 'AliExpress') return 'AliExpress';
+  if (clean === 'Shopz BD') return 'Shopz BD';
+  if (clean === 'Star Tech') return 'Star Tech';
+  if (clean === 'Releva BD') return 'Releva BD';
+  if (clean === 'BanglaShoppers') return 'BanglaShoppers';
+  if (clean === 'Illin BD' || clean === 'Sohoj Affiliates') return 'Illin BD';
+  if (clean === 'ExonHost') return 'ExonHost';
+  return inferPartnerStoreFromUrl(fallbackUrl);
+}
+
+export function resolveStorePortalUrl(
+  originStore: PartnerStoreOrigin,
+  affiliateConfig?: StorefrontAffiliateOverride | null
+): string {
+  const resolvedAffiliate = resolveStorefrontAffiliateConfig(affiliateConfig);
+  switch (originStore) {
+    case 'Amazon':
+      return resolvedAffiliate.amazon.shortUrl;
+    case 'AliExpress':
+      return resolvedAffiliate.aliexpress.portalUrl;
+    case 'Shopz BD':
+      return SHOPZ_REF_BASE;
+    case 'Star Tech':
+      return STARTECH_AFFILIATE_URL;
+    case 'Releva BD':
+      return RELEVA_HOME_URL;
+    case 'BanglaShoppers':
+      return BANGLASHOPPERS_AFFILIATE_URL;
+    case 'Illin BD':
+      return ILLIN_AFFILIATE_URL;
+    case 'ExonHost':
+      return EXONHOST_AFFILIATE_URL;
+  }
+}
+
+export interface CartCatalogProductCandidate {
+  id: string;
+  originStore: PartnerStoreOrigin;
+  affiliateUrl: string;
+  asin?: string;
+  urlKind?: 'product' | 'portal' | 'category';
+}
+
+export interface ResolveCartPartnerUrlParams {
+  itemId: string;
+  fallbackUrl?: string;
+  originStore?: string;
+  asin?: string;
+  urlKind?: 'product' | 'portal' | 'category';
+  catalogProducts?: CartCatalogProductCandidate[];
+  affiliateConfig?: StorefrontAffiliateOverride | null;
+}
+
+export function resolveCartPartnerUrl({
+  itemId,
+  fallbackUrl,
+  originStore,
+  asin,
+  urlKind,
+  catalogProducts,
+  affiliateConfig
+}: ResolveCartPartnerUrlParams): string {
+  const matched = catalogProducts?.find((p) => p.id === itemId);
+  if (matched) {
+    return resolvePartnerProductUrl({
+      rawUrl: matched.affiliateUrl || fallbackUrl || '',
+      originStore: matched.originStore,
+      asin: matched.asin || asin,
+      productId: matched.id,
+      urlKind: matched.urlKind || urlKind,
+      affiliateConfig
+    });
+  }
+
+  const resolvedStore = normalizePartnerStoreName(originStore, fallbackUrl);
+  if (resolvedStore) {
+    const cleanFallback = typeof fallbackUrl === 'string' ? fallbackUrl.trim() : '';
+    const storeUrl = resolvePartnerProductUrl({
+      rawUrl: cleanFallback,
+      originStore: resolvedStore,
+      asin,
+      productId: itemId,
+      urlKind,
+      affiliateConfig
+    });
+    if (storeUrl && storeUrl.startsWith('https://') && !isBlockedAffiliateUrl(storeUrl)) {
+      return storeUrl;
+    }
+    return resolveStorePortalUrl(resolvedStore, affiliateConfig);
+  }
+
+  const trimmedFallback = typeof fallbackUrl === 'string' ? fallbackUrl.trim() : '';
+  if (trimmedFallback.startsWith('https://') && !isBlockedAffiliateUrl(trimmedFallback)) {
+    return trimmedFallback;
+  }
+
+  return '#store';
+}
+

@@ -15,7 +15,8 @@ import {
   buildRelevaSearchUrl,
   buildShopzSearchUrl,
   resolvePartnerProductUrl,
-  resolveStorefrontAffiliateConfig
+  resolveStorefrontAffiliateConfig,
+  type StorefrontAffiliateConfig
 } from '../utils/affiliateConfig';
 import { DEFAULT_SPONSORS, SponsorPlacement } from '../data/sponsorsData';
 import {
@@ -189,6 +190,7 @@ interface ProductsContextType {
   getRelevaSearchUrl: (query: string) => string;
   amazonShortUrl: string;
   amazonStoreUrl: string;
+  affiliateConfig: StorefrontAffiliateConfig;
   aliexpressEnabled: boolean;
   aliexpressStoreUrl: string;
   aliexpressEventUrl: string;
@@ -595,7 +597,15 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const allKnown = [...baseCatalog, ...dedupedCsv];
     const knownIds = new Set(allKnown.map((p) => p.id));
 
-    const mergedBase = allKnown.map((p) => customMap.get(p.id) || p);
+    const mergedBase = allKnown.map((p) => {
+      const override = customMap.get(p.id);
+      if (!override) return p;
+      return {
+        ...override,
+        brand: override.brand || p.brand || 'Camellia Pick',
+        fallbackImage: override.fallbackImage || p.fallbackImage || override.mainImage || p.mainImage
+      };
+    });
     const extraCustom = customList
       .filter((p) => !knownIds.has(p.id))
       .map((p) => ({
@@ -826,6 +836,7 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         getRelevaSearchUrl,
         amazonShortUrl: activeAmazonShortUrl,
         amazonStoreUrl: activeAmazonStoreUrl,
+        affiliateConfig: resolvedAffiliateConfig,
         aliexpressEnabled: resolvedAffiliateConfig.aliexpress.enabled,
         aliexpressStoreUrl: activeAliExpressPortalUrl,
         aliexpressEventUrl: activeAliExpressEventUrl,
