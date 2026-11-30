@@ -1,4 +1,9 @@
 import type { PartnerStoreOrigin } from '../utils/regionProfile.ts';
+import {
+  inferShopzSubCategory,
+  mapCsvCategoryToStoreCategory
+} from '../utils/categoryMapping.ts';
+import { sanitizeImageUrl } from '../utils/imageFallback.ts';
 import startechBulkCatalogRaw from './startechBulkCatalog.json' with { type: 'json' };
 import relevaCatalogRaw from './relevaCatalog.json' with { type: 'json' };
 import shopzScrapedCatalogRaw from './shopzScrapedCatalog.json' with { type: 'json' };
@@ -8,11 +13,8 @@ import productImageManifestRaw from './productImageManifest.json' with { type: '
 const RECORD_IMAGE_MANIFEST = productImageManifestRaw as Record<string, string>;
 
 export function withRecordFallbackImage(record: CatalogRecord): CatalogRecord {
-  const existing =
-    typeof record.fallbackImage === 'string' && record.fallbackImage.trim()
-      ? record.fallbackImage.trim()
-      : undefined;
-  const manifestPath = RECORD_IMAGE_MANIFEST[record.id];
+  const existing = sanitizeImageUrl(record.fallbackImage);
+  const manifestPath = sanitizeImageUrl(RECORD_IMAGE_MANIFEST[record.id]);
   const fallbackImage = existing || manifestPath;
   if (!fallbackImage || fallbackImage === record.fallbackImage) {
     return record;
@@ -1942,87 +1944,6 @@ function parseCsvMatrix(text: string): string[][] {
   return rows;
 }
 
-function mapCsvCategory(
-  csvCategory: string,
-  title: string
-): Exclude<ProductCategory, 'All Departments (Mega Store)'> {
-  const cat = csvCategory.toLowerCase();
-  const name = title.toLowerCase();
-
-  if (
-    cat.includes('earbud') ||
-    cat.includes('headset') ||
-    cat.includes('headphone') ||
-    cat.includes('speaker') ||
-    cat.includes('microphone') ||
-    name.includes('earbud') ||
-    name.includes('earphone') ||
-    name.includes('headphone') ||
-    name.includes('microphone') ||
-    name.includes('speaker')
-  ) {
-    return 'Audio & Headphones';
-  }
-
-  if (
-    cat.includes('watch') ||
-    name.includes('smartwatch') ||
-    name.includes('smart watch') ||
-    name.includes('casio f-91') ||
-    name.includes('casio a') ||
-    name.includes('skmei') ||
-    name.includes('curren') ||
-    name.includes('naviforce') ||
-    name.includes('olevs') ||
-    name.includes('zeblaze') ||
-    name.includes('colmi')
-  ) {
-    return 'Wearables & Smartwatches';
-  }
-
-  if (
-    cat.includes('laptop stand') ||
-    cat.includes('calculator') ||
-    cat.includes('table lamp') ||
-    cat.includes('tripod') ||
-    cat.includes('photographic lighting') ||
-    cat.includes('stand mixer') ||
-    name.includes('tripod') ||
-    name.includes('laptop stand') ||
-    name.includes('desk lamp') ||
-    name.includes('clip lamp')
-  ) {
-    return 'Office & Workspace';
-  }
-
-  if (
-    cat.includes('light bulb') ||
-    cat.includes('flashlight') ||
-    cat.includes('fan') ||
-    cat.includes('insect') ||
-    name.includes('power bank') ||
-    name.includes('flashlight') ||
-    name.includes('fan') ||
-    name.includes('bulb')
-  ) {
-    return 'Smart Home & Power';
-  }
-
-  if (
-    cat.includes('shaver') ||
-    cat.includes('trimmer') ||
-    cat.includes('cooler') ||
-    cat.includes('lens') ||
-    cat.includes('tv box') ||
-    cat.includes('mobiles') ||
-    cat.includes('hand tool')
-  ) {
-    return 'Electronics & Gadgets';
-  }
-
-  return 'Shopz BD Tech Deals';
-}
-
 function pickImageKeys(csvCategory: string, title: string): { main: ImageKey; secondary: ImageKey } {
   const cat = csvCategory.toLowerCase();
   const name = title.toLowerCase();
@@ -2182,7 +2103,7 @@ export function parseShopzCsvRecords(csvText: string, defaultBdtRate = 121.5): C
 
     const rawBdt = Number.parseFloat(rawPriceStr.replace(/[^0-9.]/g, '')) || 0;
     const usdPrice = rawBdt > 0 ? Number((rawBdt / safeRate).toFixed(2)) : 0;
-    const category = mapCsvCategory(csvCategory, product);
+    const category = mapCsvCategoryToStoreCategory(csvCategory, product, 'Shopz BD');
     const brand = extractBrand(product);
     const images = pickImageKeys(csvCategory, product);
     const affiliateUrl = ensureShopzReferralUrl(rawLink);
@@ -2244,33 +2165,6 @@ export function parseShopzCsvRecords(csvText: string, defaultBdtRate = 121.5): C
   return records;
 }
 
-function inferShopzSubCategory(title: string): string {
-  const t = title.toLowerCase();
-  if (/(earbud|tws|airbud|airpod)/.test(t)) return 'Wireless Earbuds';
-  if (/(iem|earphone|in-ear|neckband)/.test(t)) return 'Earphones & IEM';
-  if (/(headphone|headset)/.test(t)) return 'Headphones & Headsets';
-  if (/(speaker|soundbar)/.test(t)) return 'Bluetooth Speakers';
-  if (/(microphone|mic |lavalier|sound card|audio mixer)/.test(t)) return 'Microphones & Studio';
-  if (/(smartwatch|smart watch|watch|band )/.test(t)) return 'Smartwatches & Watches';
-  if (/(power bank|powerbank|ups|mini dc)/.test(t)) return 'Power Banks & Mini UPS';
-  if (/(charger|charging|adapter|cable|hub|dock|usb-c|type-c|card reader|splitter)/.test(t)) {
-    return 'Chargers, Cables & Hubs';
-  }
-  if (/(fan|cooler|radiator|air cooler)/.test(t)) return 'Cooling & Portable Fans';
-  if (/(lamp|light|bulb|flashlight|torch|ring light|studio box)/.test(t)) return 'Lighting & Lamps';
-  if (/(tripod|gimbal|selfie|monopod|holder|mount|stand)/.test(t)) return 'Stands, Tripods & Mounts';
-  if (/(trimmer|shaver|hair dryer|grooming|razor)/.test(t)) return 'Grooming & Trimmers';
-  if (/(mouse|keyboard|gamepad|controller|laptop|webcam|monitor|ssd|router|wifi|projector)/.test(t)) {
-    return 'Computers & Peripherals';
-  }
-  if (/(kettle|coffee|toaster|blender|chopper|faucet|dryer|humidifier|massager|iron|scale|dispenser)/.test(t)) {
-    return 'Home & Kitchen Appliances';
-  }
-  if (/(badminton|racket|shuttle|yoga|dumbbell|fitness)/.test(t)) return 'Sports & Fitness';
-  if (/(cream|serum|oil|soap|perfume|beauty|skincare)/.test(t)) return 'Beauty & Personal Care';
-  return 'Tech & Lifestyle Deals';
-}
-
 export function parseShopzScraperCsvRecords(csvText: string, defaultBdtRate = 121.5): CatalogRecord[] {
   const matrix = parseCsvMatrix(csvText);
   if (matrix.length < 2) return [];
@@ -2309,7 +2203,7 @@ export function parseShopzScraperCsvRecords(csvText: string, defaultBdtRate = 12
     const externalImageUrl = iImg >= 0 ? (cols[iImg] || '').trim() : '';
 
     const subCat = inferShopzSubCategory(title);
-    const category = mapCsvCategory(subCat, title);
+    const category = mapCsvCategoryToStoreCategory(subCat, title, 'Shopz BD');
     const images = pickImageKeys(subCat, title);
 
     const slug =

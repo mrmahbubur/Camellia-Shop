@@ -4,6 +4,7 @@ import { useCart } from '../context/CartContext';
 import { useProducts } from '../context/ProductsContext';
 import { getContextualSponsors } from '../data/sponsorsData';
 import { resolveCartPartnerUrl } from '../utils/affiliateConfig';
+import { resolveSavedItemImagePair } from '../utils/imageFallback';
 import { ResilientImage } from './ResilientImage';
 
 export const CartDrawer: React.FC = () => {
@@ -195,14 +196,21 @@ export const CartDrawer: React.FC = () => {
                   ? typeof item.product.nativePrice === 'number' && item.product.nativePrice > 0
                   : item.product.price > 0;
 
+              const resolvedImages = resolveSavedItemImagePair({
+                image: item.product.image,
+                fallbackImage: item.product.fallbackImage || matched?.fallbackImage || item.product.image,
+                liveMainImage: matched?.mainImage,
+                liveFallbackImage: matched?.fallbackImage
+              });
+
               return (
                 <div
                   key={item.product.id}
                   className="flex gap-3 sm:gap-4 p-3 bg-slate-50 dark:bg-slate-800/70 rounded-xl border border-slate-200/70 dark:border-slate-700 items-start justify-between"
                 >
                   <ResilientImage
-                    src={item.product.image}
-                    fallbackSrc={item.product.fallbackImage || matched?.fallbackImage || item.product.image}
+                    src={resolvedImages.image}
+                    fallbackSrc={resolvedImages.fallbackImage}
                     alt={item.product.title}
                     className="w-16 h-16 sm:w-20 sm:h-20 object-contain bg-white p-1.5 rounded-lg shrink-0 border border-slate-200 dark:border-slate-700"
                     referrerPolicy="no-referrer"

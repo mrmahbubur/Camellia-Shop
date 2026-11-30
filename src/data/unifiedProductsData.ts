@@ -40,6 +40,7 @@ import {
   type ProductCategory
 } from './catalogRecords.ts';
 import type { PartnerStoreOrigin } from '../utils/regionProfile.ts';
+import { resolveProductImages, sanitizeImageUrl } from '../utils/imageFallback.ts';
 
 export type { ProductCategory, CatalogRecord, ImageKey };
 export {
@@ -113,34 +114,21 @@ export interface EcomProduct {
   recommendationReason?: string;
 }
 
-function cleanImageSrc(raw: unknown): string | undefined {
-  if (typeof raw !== 'string') return undefined;
-  const trimmed = raw.trim();
-  if (!trimmed || trimmed.toLowerCase().includes('fabrilife.com')) return undefined;
-  return trimmed;
-}
-
 export function hydrateCatalogRecord(record: CatalogRecord): EcomProduct {
-  const manifestImage = cleanImageSrc(PRODUCT_IMAGE_MANIFEST[record.id]);
+  const manifestImage = sanitizeImageUrl(PRODUCT_IMAGE_MANIFEST[record.id]);
   const isGeneratedManifestImage = Boolean(manifestImage && /\/gen-[^/]+$/i.test(manifestImage));
-  const explicitFallback = cleanImageSrc(record.fallbackImage);
-  const localFallback =
-    explicitFallback || manifestImage || IMAGE_ASSET_MAP[record.imageKey] || heroWorkspaceImg;
-  const externalCandidate = cleanImageSrc(record.externalImageUrl);
-  const externalImg =
-    externalCandidate && externalCandidate.startsWith('https://') ? externalCandidate : undefined;
-  const mainImage = externalImg || localFallback;
-  const secondaryImage = IMAGE_ASSET_MAP[record.secondaryImageKey] || localFallback;
-  const galleryImages = Array.from(
-    new Set(
-      (externalImg
-        ? [externalImg, localFallback]
-        : manifestImage
-        ? [manifestImage, localFallback]
-        : [mainImage, secondaryImage]
-      ).filter(Boolean)
-    )
-  );
+  const resolvedImages = resolveProductImages({
+    externalImageUrl: record.externalImageUrl,
+    fallbackImage: record.fallbackImage,
+    manifestImage,
+    assetPrimary: IMAGE_ASSET_MAP[record.imageKey] || heroWorkspaceImg,
+    assetSecondary: IMAGE_ASSET_MAP[record.secondaryImageKey],
+    defaultFallback: heroWorkspaceImg
+  });
+  const localFallback = resolvedImages.fallbackImage;
+  const externalImg = resolvedImages.hasAuthenticExternal;
+  const mainImage = resolvedImages.mainImage;
+  const galleryImages = resolvedImages.galleryImages;
 
   return {
     id: record.id,

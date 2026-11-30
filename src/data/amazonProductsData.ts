@@ -4,6 +4,7 @@ import {
 } from './catalogRecords.ts';
 import { IMAGE_ASSET_MAP } from './unifiedProductsData.ts';
 import productImageManifest from './productImageManifest.json' with { type: 'json' };
+import { resolveProductImages, sanitizeImageUrl } from '../utils/imageFallback.ts';
 
 const PRODUCT_IMAGE_MANIFEST = productImageManifest as Record<string, string>;
 
@@ -57,18 +58,14 @@ export const AMAZON_PRODUCTS: AmazonShowcaseProduct[] = CURATED_CATALOG_RECORDS.
 ).map((record) => {
   const asin =
     record.asin || record.id.replace(/^amz-csv-/, '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 10).toUpperCase();
-  const manifestImg = PRODUCT_IMAGE_MANIFEST[record.id];
-  const fallbackImage =
-    (typeof record.fallbackImage === 'string' && record.fallbackImage.trim()
-      ? record.fallbackImage.trim()
-      : undefined) ||
-    manifestImg ||
-    IMAGE_ASSET_MAP[record.imageKey] ||
-    IMAGE_ASSET_MAP.heroWorkspace;
-  const primaryImage =
-    typeof record.externalImageUrl === 'string' && record.externalImageUrl.startsWith('https://')
-      ? record.externalImageUrl
-      : fallbackImage;
+  const manifestImg = sanitizeImageUrl(PRODUCT_IMAGE_MANIFEST[record.id]);
+  const resolvedImages = resolveProductImages({
+    externalImageUrl: record.externalImageUrl,
+    fallbackImage: record.fallbackImage,
+    manifestImage: manifestImg,
+    assetPrimary: IMAGE_ASSET_MAP[record.imageKey],
+    defaultFallback: IMAGE_ASSET_MAP.heroWorkspace
+  });
 
   return {
     id: record.id,
@@ -83,9 +80,11 @@ export const AMAZON_PRODUCTS: AmazonShowcaseProduct[] = CURATED_CATALOG_RECORDS.
     primeEligible: record.primeEligible,
     deliveryInfo: record.deliveryEstimate || 'Check live availability & shipping on Amazon',
     affiliateUrl: buildAmazonAsinUrl(record.asin),
-    image: primaryImage,
-    fallbackImage,
-    imageIsIllustrative: record.externalImageUrl ? false : !manifestImg,
+    image: resolvedImages.mainImage,
+    fallbackImage: resolvedImages.fallbackImage,
+    imageIsIllustrative: resolvedImages.hasAuthenticExternal
+      ? false
+      : !manifestImg || resolvedImages.isGeneratedManifest,
     description: record.description,
     features: record.highlights
   };

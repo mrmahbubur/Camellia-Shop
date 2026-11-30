@@ -20,9 +20,11 @@ import {
   type StorefrontAffiliateConfig
 } from '../utils/affiliateConfig';
 import {
+  applyPriceAndBadgeOverride,
   enrichProductCategoryMetadata,
   mergeProductWithOverride
 } from '../utils/categoryMapping';
+import { sanitizeImageUrl } from '../utils/imageFallback';
 import { DEFAULT_SPONSORS, SponsorPlacement } from '../data/sponsorsData';
 import {
   parseAffiliateCsv,
@@ -633,16 +635,7 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     const combined = [...extraCustom, ...mergedBase]
       .filter((p) => !hiddenSet.has(p.id) && !p.affiliateUrl.toLowerCase().includes('fabrilife.com'))
-      .map((p) => {
-        const ov = overrides[p.id];
-        if (!ov) return p;
-        return {
-          ...p,
-          price: typeof ov.price === 'number' ? ov.price : p.price,
-          originalPrice: typeof ov.originalPrice === 'number' ? ov.originalPrice : p.originalPrice,
-          badge: typeof ov.badge === 'string' && ov.badge.trim() ? ov.badge : p.badge
-        };
-      });
+      .map((p) => applyPriceAndBadgeOverride(p, overrides[p.id]));
 
     const featured = Array.isArray(activeStorefrontData?.featuredProductIds) ? activeStorefrontData.featuredProductIds : [];
     const rank = new Map(featured.map((id, idx) => [id, idx]));
@@ -703,7 +696,10 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             .map((s) => ({
               ...s,
               disclosure: s.disclosure || 'Sponsored external partner redirect',
-              image: s.image || defaultById.get(s.id)?.image || fallbackImg
+              image:
+                sanitizeImageUrl(s.image) ||
+                sanitizeImageUrl(defaultById.get(s.id)?.image) ||
+                fallbackImg
             }))
         : DEFAULT_SPONSORS;
 

@@ -55,7 +55,22 @@ import {
   mapProductCategoryForStore,
   sanitizeStorefrontConfig
 } from '../server/siteController.ts';
-import { mergeProductWithOverride } from '../src/utils/categoryMapping.ts';
+import {
+  applyPriceAndBadgeOverride,
+  inferShopzSubCategory,
+  mapCsvCategoryToStoreCategory,
+  mergeProductWithOverride
+} from '../src/utils/categoryMapping.ts';
+import {
+  resolveProductImages,
+  resolveSavedItemImagePair,
+  sanitizeImageUrl
+} from '../src/utils/imageFallback.ts';
+import {
+  normalizeCartQuantity,
+  normalizeSavedCartItems,
+  normalizeSavedProduct
+} from '../src/utils/cartNormalization.ts';
 import {
   REGION_ORDER,
   REGION_PROFILES,
@@ -1720,8 +1735,10 @@ test('resolveCartPartnerUrl prioritizes store-specific links in CartDrawer and A
 
   const cartContextTsx = fs.readFileSync(path.join(ROOT, 'src/context/CartContext.tsx'), 'utf8');
   assert.ok(
-    cartContextTsx.includes('fallbackImage: product.fallbackImage || product.image'),
-    'Expected CartContext.tsx to normalize fallbackImage in addToCart'
+    cartContextTsx.includes('normalizeSavedCartItems') &&
+      cartContextTsx.includes('normalizeSavedCartProduct') &&
+      cartContextTsx.includes('normalizeCartQuantity'),
+    'Expected CartContext.tsx to normalize saved cart items and fallbackImage in hydration and addToCart'
   );
 
   // 4. AI storefront instructions & deterministic product category mapping cover all categories
@@ -1846,6 +1863,128 @@ test('Product category mapping definitions enrich storefront metadata and mergeP
     parsedCsv.some((r) => Boolean(r.fallbackImage)),
     'Expected parseShopzCsvRecords data loader to populate fallbackImage from manifest'
   );
+});
+
+test('Consolidated category mapping, image fallback resolution, and saved cart item normalization behave deterministically', () => {
+  // 1. Consolidated Shopz/CSV category classification and price/badge overrides
+  assert.equal(inferShopzSubCategory('QCY T13 ANC Wireless Earbuds'), 'Wireless Earbuds');
+  assert.equal(
+    mapCsvCategoryToStoreCategory('Smartwatch', 'COLMI P71 Smart Watch', 'Shopz BD'),
+    'Wearables & Smartwatches'
+  );
+  assert.equal(
+    mapCsvCategoryToStoreCategory('Dresses', 'Summer Maxi Dress', 'Amazon'),
+    'Amazon Fashion & Jewelry'
+  );
+  const priceAdjusted = applyPriceAndBadgeOverride(
+    { price: 25, originalPrice: 35, badge: 'New' },
+    { price: 19.99, badge: 'Deal' }
+  );
+  assert.equal(priceAdjusted.price, 19.99);
+  assert.equal(priceAdjusted.originalPrice, 35);
+  assert.equal(priceAdjusted.badge, 'Deal');
+
+  // 2. Standardized image fallback resolution filters blocked/unsafe URLs cleanly
+  assert.equal(sanitizeImageUrl('https://fabrilife.com/bad.jpg'), undefined);
+  assert.equal(sanitizeImageUrl('javascript:alert(1)'), undefined);
+  assert.equal(sanitizeImageUrl('  https://cdn.example.com/item.jpg  '), 'https://cdn.example.com/item.jpg');
+
+  const resolvedSet = resolveProductImages({
+    externalImageUrl: 'https://fabrilife.com/blocked.jpg',
+    fallbackImage: './images/products/local-item.jpg',
+    assetSecondary: './images/products/secondary.jpg',
+    defaultFallback: './images/products/default.jpg'
+  });
+  assert.equal(resolvedSet.hasAuthenticExternal, false);
+  assert.equal(resolvedSet.mainImage, './images/products/local-item.jpg');
+  assert.equal(resolvedSet.fallbackImage, './images/products/local-item.jpg');
+  assert.deepEqual(resolvedSet.galleryImages, [
+    './images/products/local-item.jpg',
+    './images/products/secondary.jpg'
+  ]);
+
+  const savedPair = resolveSavedItemImagePair({
+    image: 'https://fabrilife.com/bad.jpg',
+    fallbackImage: '',
+    liveMainImage: 'https://cdn.example.com/fresh.jpg',
+    liveFallbackImage: './images/products/fresh-local.jpg',
+    defaultFallback: './images/products/default.jpg'
+  });
+  assert.equal(savedPair.image, 'https://cdn.example.com/fresh.jpg');
+  assert.equal(savedPair.fallbackImage, './images/products/fresh-local.jpg');
+
+  // 3. Improved cart saved-item normalization sanitizes quantities, legacy stores, prices, and duplicates
+  assert.equal(normalizeCartQuantity(-3), 1);
+  assert.equal(normalizeCartQuantity(2.9), 2);
+  assert.equal(normalizeCartQuantity(500), 99);
+
+  const normalizedLegacy = normalizeSavedProduct(
+    {
+      id: '  illin-bedsheet-1  ',
+      title: '  Cotton Queen Bedsheet  ',
+      brand: 'unknown',
+      category: 'Home',
+      price: -10,
+      nativePrice: 2430,
+      nativeCurrency: undefined,
+      description: '',
+      highlights: ['  Soft cotton  ', ''],
+      specs: [{ label: ' Fabric ', value: ' Cotton ' }, { label: '', value: 'bad' }],
+      image: 'https://fabrilife.com/stale.jpg',
+      fallbackImage: './images/products/illin-1.jpg',
+      originStore: 'Sohoj Affiliates' as unknown as 'Illin BD',
+      affiliateUrl: 'https://sohojaffiliates.com/old'
+    },
+    { defaultFallbackImage: './images/products/default.jpg', bdtRate: 121.5 }
+  );
+
+  assert.equal(normalizedLegacy.id, 'illin-bedsheet-1');
+  assert.equal(normalizedLegacy.originStore, 'Illin BD');
+  assert.equal(normalizedLegacy.affiliateUrl, ILLIN_AFFILIATE_URL);
+  assert.equal(normalizedLegacy.nativeCurrency, 'BDT');
+  assert.equal(normalizedLegacy.price, 20);
+  assert.equal(normalizedLegacy.brand, undefined);
+  assert.equal(normalizedLegacy.image, './images/products/illin-1.jpg');
+  assert.equal(normalizedLegacy.fallbackImage, './images/products/illin-1.jpg');
+  assert.deepEqual(normalizedLegacy.highlights, ['Soft cotton']);
+  assert.deepEqual(normalizedLegacy.specs, [{ label: 'Fabric', value: 'Cotton' }]);
+
+  const dedupedCart = normalizeSavedCartItems(
+    [
+      {
+        product: {
+          id: 'amz-1',
+          title: 'Silk Dress',
+          category: 'Fashion',
+          price: 49.5,
+          description: 'Dress',
+          highlights: [],
+          specs: [],
+          image: './images/products/amz-1.jpg',
+          originStore: 'Amazon'
+        },
+        quantity: 2
+      },
+      {
+        product: {
+          id: 'amz-1',
+          title: 'Silk Dress',
+          category: 'Fashion',
+          price: 49.5,
+          description: 'Dress',
+          highlights: [],
+          specs: [],
+          image: './images/products/amz-1.jpg',
+          originStore: 'Amazon'
+        },
+        quantity: 3
+      },
+      { product: { title: 'Invalid Missing ID' }, quantity: 1 }
+    ],
+    { defaultFallbackImage: './images/products/default.jpg' }
+  );
+  assert.equal(dedupedCart.length, 1);
+  assert.equal(dedupedCart[0].quantity, 5);
 });
 
 

@@ -2,6 +2,12 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Product } from '../types/product';
 import type { CurrencyCode } from '../utils/regionProfile';
 import { isStaticHostedWithoutApi, resolveApiUrl } from '../utils/apiClient';
+import { IMAGE_ASSET_MAP } from '../data/unifiedProductsData';
+import {
+  normalizeCartQuantity,
+  normalizeSavedCartItems,
+  normalizeSavedProduct as normalizeSavedCartProduct
+} from '../utils/cartNormalization';
 import {
   CURRENCY_META,
   DEFAULT_EXCHANGE_RATES,
@@ -47,10 +53,14 @@ const DEFAULT_RATES_DISCLAIMER =
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-function normalizeSavedProduct(product: Product): Product {
+function normalizeSavedProduct(product: Product, bdtRate?: number): Product {
+  const normalized = normalizeSavedCartProduct(product, {
+    defaultFallbackImage: IMAGE_ASSET_MAP.heroWorkspace,
+    bdtRate
+  });
   return {
-    ...product,
-    fallbackImage: product.fallbackImage || product.image
+    ...normalized,
+    fallbackImage: normalized.fallbackImage || product.fallbackImage || product.image
   };
 }
 
@@ -60,13 +70,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const saved = localStorage.getItem('mrs_cart');
       if (!saved) return [];
       const parsed = JSON.parse(saved);
-      if (!Array.isArray(parsed)) return [];
-      return parsed
-        .filter((item): item is SavedItem => Boolean(item && item.product && item.product.id))
-        .map((item) => ({
-          ...item,
-          product: normalizeSavedProduct(item.product)
-        }));
+      return normalizeSavedCartItems(parsed, {
+        defaultFallbackImage: IMAGE_ASSET_MAP.heroWorkspace
+      });
     } catch {
       return [];
     }
@@ -165,28 +171,36 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   ): number => toUsdPriceAmount(usdFallback, nativePrice, nativeCurrency, bdtRate);
 
   const addToCart = (product: Product, quantity = 1) => {
+    const safeQuantity = normalizeCartQuantity(quantity);
     const normalizedPrice = toUsdAmount(
       product.price,
       product.nativePrice,
       product.nativeCurrency
     );
-    const normalizedProduct: Product = normalizeSavedProduct({
-      ...product,
-      price: normalizedPrice
-    });
+    const normalizedProduct: Product = normalizeSavedProduct(
+      {
+        ...product,
+        price: normalizedPrice
+      },
+      bdtRate
+    );
 
     setCart((prev) => {
-      const existing = prev.find((item) => item.product.id === product.id);
+      const existing = prev.find((item) => item.product.id === normalizedProduct.id);
       if (existing) {
         return prev.map((item) =>
-          item.product.id === product.id
-            ? { ...item, product: normalizedProduct, quantity: item.quantity + quantity }
+          item.product.id === normalizedProduct.id
+            ? {
+                ...item,
+                product: normalizedProduct,
+                quantity: normalizeCartQuantity(item.quantity + safeQuantity)
+              }
             : item
         );
       }
-      return [...prev, { product: normalizedProduct, quantity }];
+      return [...prev, { product: normalizedProduct, quantity: safeQuantity }];
     });
-    showNotification(`Saved "${product.title}" to your list`);
+    showNotification(`Saved "${normalizedProduct.title}" to your list`);
   };
 
   const updateQuantity = (productId: string, delta: number) => {

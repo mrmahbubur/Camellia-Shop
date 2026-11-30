@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import fallbackWorkspaceImg from '../assets/images/mrs_hero_workspace_1792262853659.jpg';
+import { sanitizeImageUrl } from '../utils/imageFallback';
 
 const INLINE_SVG_PLACEHOLDER =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23f8fafc'/%3E%3Crect x='140' y='85' width='120' height='95' rx='12' fill='%23e2e8f0'/%3E%3Ccircle cx='175' cy='118' r='12' fill='%2394a3b8'/%3E%3Cpath d='M150 168l36-32 24 22 18-16 22 26z' fill='%2394a3b8'/%3E%3Ctext x='200' y='218' font-family='system-ui,sans-serif' font-size='14' font-weight='600' text-anchor='middle' fill='%2364748b'%3EProduct Image%3C/text%3E%3C/svg%3E";
@@ -26,11 +27,13 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
   referrerPolicy,
   ...rest
 }) => {
-  const [imgSrc, setImgSrc] = useState<string>(src || fallbackSrc || fallbackWorkspaceImg);
+  const cleanSrc = sanitizeImageUrl(src);
+  const cleanFallback = sanitizeImageUrl(fallbackSrc);
+  const [imgSrc, setImgSrc] = useState<string>(cleanSrc || cleanFallback || fallbackWorkspaceImg);
 
   useEffect(() => {
-    setImgSrc(src || fallbackSrc || fallbackWorkspaceImg);
-  }, [src, fallbackSrc]);
+    setImgSrc(cleanSrc || cleanFallback || fallbackWorkspaceImg);
+  }, [cleanSrc, cleanFallback]);
 
   const resolvedAlt = alt?.trim() || 'Partner store product photo';
   const resolvedSrcSet =
@@ -51,12 +54,12 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
       referrerPolicy={resolvedReferrerPolicy}
       onError={(e) => {
         if (
-          fallbackSrc &&
-          imgSrc !== fallbackSrc &&
+          cleanFallback &&
+          imgSrc !== cleanFallback &&
           imgSrc !== fallbackWorkspaceImg &&
           imgSrc !== INLINE_SVG_PLACEHOLDER
         ) {
-          setImgSrc(fallbackSrc);
+          setImgSrc(cleanFallback);
         } else if (imgSrc !== fallbackWorkspaceImg && imgSrc !== INLINE_SVG_PLACEHOLDER) {
           setImgSrc(fallbackWorkspaceImg);
         } else if (imgSrc !== INLINE_SVG_PLACEHOLDER) {

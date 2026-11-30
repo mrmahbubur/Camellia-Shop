@@ -1,5 +1,6 @@
 import type { ProductCategory } from '../data/catalogRecords.ts';
 import type { PartnerStoreOrigin } from './regionProfile.ts';
+import { resolveProductImages, sanitizeImageUrl } from './imageFallback.ts';
 
 export type ActiveProductCategory = Exclude<ProductCategory, 'All Departments (Mega Store)'>;
 
@@ -67,6 +68,7 @@ export const PRODUCT_CATEGORY_DEFINITIONS: readonly ProductCategoryDefinition[] 
     stores: ['Amazon', 'Shopz BD', 'Star Tech'],
     keywords: [
       'headphone',
+      'headset',
       'earbud',
       'earphone',
       'speaker',
@@ -93,6 +95,9 @@ export const PRODUCT_CATEGORY_DEFINITIONS: readonly ProductCategoryDefinition[] 
       'smart home',
       'fan',
       'bulb',
+      'light bulb',
+      'flashlight',
+      'insect',
       'air fryer'
     ],
     description: 'GaN chargers, MagSafe stands, power banks, power stations, smart lighting, and cooling fans.'
@@ -101,7 +106,23 @@ export const PRODUCT_CATEGORY_DEFINITIONS: readonly ProductCategoryDefinition[] 
     category: 'Wearables & Smartwatches',
     departmentLabel: 'Wearables & Smartwatches',
     stores: ['Amazon', 'Shopz BD', 'Star Tech', 'Illin BD'],
-    keywords: ['watch', 'smartwatch', 'wristwear', 'band', 'chronograph', 'poedagar', 'colmi'],
+    keywords: [
+      'watch',
+      'smartwatch',
+      'smart watch',
+      'wristwear',
+      'band',
+      'chronograph',
+      'poedagar',
+      'colmi',
+      'skmei',
+      'curren',
+      'naviforce',
+      'olevs',
+      'zeblaze',
+      'casio f-91',
+      'casio a'
+    ],
     description: 'Smartwatches, quartz/digital wristwatches, and fitness wearables.'
   },
   {
@@ -112,7 +133,12 @@ export const PRODUCT_CATEGORY_DEFINITIONS: readonly ProductCategoryDefinition[] 
       'monitor arm',
       'desk mat',
       'desk lamp',
+      'clip lamp',
+      'table lamp',
+      'photographic lighting',
       'laptop stand',
+      'calculator',
+      'stand mixer',
       'ergonomic',
       'workspace',
       'office',
@@ -125,7 +151,19 @@ export const PRODUCT_CATEGORY_DEFINITIONS: readonly ProductCategoryDefinition[] 
     category: 'Electronics & Gadgets',
     departmentLabel: 'Electronics & Gadgets',
     stores: ['Amazon', 'Shopz BD', 'Star Tech'],
-    keywords: ['drone', 'trimmer', 'calculator', 'camera', 'gadget', 'flashlight', 'projector'],
+    keywords: [
+      'drone',
+      'trimmer',
+      'shaver',
+      'cooler',
+      'lens',
+      'tv box',
+      'mobiles',
+      'hand tool',
+      'camera',
+      'gadget',
+      'projector'
+    ],
     description: 'General consumer electronics, drones, trimmers, calculators, and camera gear.'
   },
   {
@@ -192,6 +230,117 @@ function matchesDefinitionKeywords(haystack: string, keywords: string[]): boolea
     const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return new RegExp(`\\b${escaped}`, 'i').test(haystack);
   });
+}
+
+export function inferShopzSubCategory(title: string): string {
+  const t = title.toLowerCase();
+  if (/(earbud|tws|airbud|airpod)/.test(t)) return 'Wireless Earbuds';
+  if (/(iem|earphone|in-ear|neckband)/.test(t)) return 'Earphones & IEM';
+  if (/(headphone|headset)/.test(t)) return 'Headphones & Headsets';
+  if (/(speaker|soundbar)/.test(t)) return 'Bluetooth Speakers';
+  if (/(microphone|mic |lavalier|sound card|audio mixer)/.test(t)) return 'Microphones & Studio';
+  if (/(smartwatch|smart watch|watch|band )/.test(t)) return 'Smartwatches & Watches';
+  if (/(power bank|powerbank|ups|mini dc)/.test(t)) return 'Power Banks & Mini UPS';
+  if (/(charger|charging|adapter|cable|hub|dock|usb-c|type-c|card reader|splitter)/.test(t)) {
+    return 'Chargers, Cables & Hubs';
+  }
+  if (/(fan|cooler|radiator|air cooler)/.test(t)) return 'Cooling & Portable Fans';
+  if (/(lamp|light|bulb|flashlight|torch|ring light|studio box)/.test(t)) return 'Lighting & Lamps';
+  if (/(tripod|gimbal|selfie|monopod|holder|mount|stand)/.test(t)) return 'Stands, Tripods & Mounts';
+  if (/(trimmer|shaver|hair dryer|grooming|razor)/.test(t)) return 'Grooming & Trimmers';
+  if (/(mouse|keyboard|gamepad|controller|laptop|webcam|monitor|ssd|router|wifi|projector)/.test(t)) {
+    return 'Computers & Peripherals';
+  }
+  if (/(kettle|coffee|toaster|blender|chopper|faucet|dryer|humidifier|massager|iron|scale|dispenser)/.test(t)) {
+    return 'Home & Kitchen Appliances';
+  }
+  if (/(badminton|racket|shuttle|yoga|dumbbell|fitness)/.test(t)) return 'Sports & Fitness';
+  if (/(cream|serum|oil|soap|perfume|beauty|skincare)/.test(t)) return 'Beauty & Personal Care';
+  return 'Tech & Lifestyle Deals';
+}
+
+export function mapCsvCategoryToStoreCategory(
+  csvCategory: string,
+  title: string,
+  originStore: PartnerStoreOrigin = 'Shopz BD'
+): ActiveProductCategory {
+  const cat = csvCategory.toLowerCase();
+  const name = title.toLowerCase();
+
+  if (
+    cat.includes('earbud') ||
+    cat.includes('headset') ||
+    cat.includes('headphone') ||
+    cat.includes('speaker') ||
+    cat.includes('microphone') ||
+    name.includes('earbud') ||
+    name.includes('earphone') ||
+    name.includes('headphone') ||
+    name.includes('microphone') ||
+    name.includes('speaker')
+  ) {
+    return 'Audio & Headphones';
+  }
+
+  if (
+    cat.includes('watch') ||
+    name.includes('smartwatch') ||
+    name.includes('smart watch') ||
+    name.includes('casio f-91') ||
+    name.includes('casio a') ||
+    name.includes('skmei') ||
+    name.includes('curren') ||
+    name.includes('naviforce') ||
+    name.includes('olevs') ||
+    name.includes('zeblaze') ||
+    name.includes('colmi')
+  ) {
+    return 'Wearables & Smartwatches';
+  }
+
+  if (
+    cat.includes('laptop stand') ||
+    cat.includes('calculator') ||
+    cat.includes('table lamp') ||
+    cat.includes('tripod') ||
+    cat.includes('photographic lighting') ||
+    cat.includes('stand mixer') ||
+    name.includes('tripod') ||
+    name.includes('laptop stand') ||
+    name.includes('desk lamp') ||
+    name.includes('clip lamp')
+  ) {
+    return 'Office & Workspace';
+  }
+
+  if (
+    cat.includes('light bulb') ||
+    cat.includes('flashlight') ||
+    cat.includes('fan') ||
+    cat.includes('insect') ||
+    name.includes('power bank') ||
+    name.includes('flashlight') ||
+    name.includes('fan') ||
+    name.includes('bulb')
+  ) {
+    return 'Smart Home & Power';
+  }
+
+  if (
+    cat.includes('shaver') ||
+    cat.includes('trimmer') ||
+    cat.includes('cooler') ||
+    cat.includes('lens') ||
+    cat.includes('tv box') ||
+    cat.includes('mobiles') ||
+    cat.includes('hand tool')
+  ) {
+    return 'Electronics & Gadgets';
+  }
+
+  return originStore === 'Shopz BD'
+    ? 'Shopz BD Tech Deals'
+    : mapProductCategoryForStore(csvCategory, title, csvCategory, originStore);
 }
 
 export function mapProductCategoryForStore(
@@ -267,6 +416,9 @@ export interface MergeableProductFields {
   id: string;
   title: string;
   brand?: string;
+  category?: string;
+  department?: string;
+  originStore?: PartnerStoreOrigin;
   mainImage?: string;
   fallbackImage?: string;
   galleryImages?: string[];
@@ -282,7 +434,19 @@ export interface MergeableProductFields {
   tags?: string[];
 }
 
-const GENERIC_PLACEHOLDER_BRANDS = new Set(['camellia pick', 'amazon partner', 'partner store', 'unknown', '']);
+export interface PriceBadgeOverrideInput {
+  price?: number;
+  originalPrice?: number;
+  badge?: string;
+}
+
+const GENERIC_PLACEHOLDER_BRANDS = new Set([
+  'camellia pick',
+  'amazon partner',
+  'partner store',
+  'unknown',
+  ''
+]);
 
 function resolvePreferredBrand(overrideBrand?: string, baseBrand?: string): string {
   const cleanOverride = typeof overrideBrand === 'string' ? overrideBrand.trim() : '';
@@ -295,50 +459,63 @@ function resolvePreferredBrand(overrideBrand?: string, baseBrand?: string): stri
   return cleanOverride || cleanBase || 'Camellia Pick';
 }
 
-function cleanImageCandidate(val?: string): string {
-  return typeof val === 'string' ? val.trim() : '';
-}
-
 export function mergeProductWithOverride<TBase extends MergeableProductFields>(
   base: TBase,
   override: Partial<TBase>,
   defaultFallbackImage = ''
 ): TBase {
-  const overrideMain = cleanImageCandidate(override.mainImage);
-  const baseMain = cleanImageCandidate(base.mainImage);
-  const overrideFallback = cleanImageCandidate(override.fallbackImage);
-  const baseFallback = cleanImageCandidate(base.fallbackImage);
-
-  const resolvedMainImage =
-    overrideMain || baseMain || overrideFallback || baseFallback || defaultFallbackImage;
-  const resolvedFallbackImage =
-    overrideFallback || baseFallback || baseMain || overrideMain || defaultFallbackImage;
+  const overrideMain = sanitizeImageUrl(override.mainImage) || '';
+  const baseMain = sanitizeImageUrl(base.mainImage) || '';
+  const overrideFallback = sanitizeImageUrl(override.fallbackImage) || '';
+  const baseFallback = sanitizeImageUrl(base.fallbackImage) || '';
 
   const overrideGallery = Array.isArray(override.galleryImages)
-    ? override.galleryImages.map((img) => img.trim()).filter(Boolean)
+    ? override.galleryImages.map((img) => sanitizeImageUrl(img)).filter((img): img is string => Boolean(img))
     : [];
   const baseGallery = Array.isArray(base.galleryImages)
-    ? base.galleryImages.map((img) => img.trim()).filter(Boolean)
+    ? base.galleryImages.map((img) => sanitizeImageUrl(img)).filter((img): img is string => Boolean(img))
     : [];
 
-  const resolvedGalleryImages =
-    overrideGallery.length > 0
-      ? overrideGallery
-      : overrideMain && overrideMain !== baseMain
-      ? [overrideMain]
-      : baseGallery.length > 0
-      ? baseGallery
-      : resolvedMainImage
-      ? [resolvedMainImage]
-      : [];
+  const resolvedImages = resolveProductImages({
+    primaryImage: overrideMain || baseMain,
+    fallbackImage: overrideFallback || baseFallback,
+    defaultFallback: defaultFallbackImage,
+    galleryImages:
+      overrideGallery.length > 0
+        ? overrideGallery
+        : overrideMain && overrideMain !== baseMain
+        ? [overrideMain]
+        : baseGallery
+  });
+
+  const resolvedOriginStore = override.originStore || base.originStore;
+  const resolvedTitle =
+    typeof override.title === 'string' && override.title.trim()
+      ? override.title.trim()
+      : base.title;
+  const enrichedCategory = resolvedOriginStore
+    ? enrichProductCategoryMetadata({
+        rawCategory: override.category || base.category,
+        title: resolvedTitle,
+        department: override.department || base.department,
+        originStore: resolvedOriginStore
+      })
+    : undefined;
 
   return {
     ...base,
     ...override,
+    title: resolvedTitle,
+    ...(enrichedCategory
+      ? {
+          category: enrichedCategory.category,
+          department: enrichedCategory.department
+        }
+      : {}),
     brand: resolvePreferredBrand(override.brand, base.brand),
-    mainImage: resolvedMainImage,
-    fallbackImage: resolvedFallbackImage,
-    galleryImages: resolvedGalleryImages,
+    mainImage: resolvedImages.mainImage,
+    fallbackImage: resolvedImages.fallbackImage,
+    galleryImages: resolvedImages.galleryImages,
     imageIsIllustrative:
       typeof override.imageIsIllustrative === 'boolean'
         ? override.imageIsIllustrative
@@ -356,5 +533,23 @@ export function mergeProductWithOverride<TBase extends MergeableProductFields>(
     specs:
       Array.isArray(override.specs) && override.specs.length > 0 ? override.specs : base.specs,
     tags: Array.isArray(override.tags) && override.tags.length > 0 ? override.tags : base.tags
+  };
+}
+
+export function applyPriceAndBadgeOverride<
+  T extends { price: number; originalPrice?: number; badge?: string }
+>(item: T, override?: PriceBadgeOverrideInput | null): T {
+  if (!override) return item;
+  const hasPrice = typeof override.price === 'number' && Number.isFinite(override.price);
+  const hasOrig =
+    typeof override.originalPrice === 'number' && Number.isFinite(override.originalPrice);
+  const cleanBadge = typeof override.badge === 'string' && override.badge.trim() ? override.badge.trim() : undefined;
+
+  if (!hasPrice && !hasOrig && !cleanBadge) return item;
+  return {
+    ...item,
+    price: hasPrice ? override.price! : item.price,
+    originalPrice: hasOrig ? override.originalPrice : item.originalPrice,
+    badge: cleanBadge || item.badge
   };
 }

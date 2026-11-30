@@ -33,7 +33,11 @@ import {
   resolveStorefrontAffiliateConfig,
   type StorefrontAffiliateOverride
 } from './server/affiliateConfig.ts';
-import { mergeProductWithOverride } from './src/utils/categoryMapping.ts';
+import {
+  applyPriceAndBadgeOverride,
+  enrichProductCategoryMetadata,
+  mergeProductWithOverride
+} from './src/utils/categoryMapping.ts';
 import {
   BANGLASHOPPERS_AFFILIATE_URL,
   CURATED_CATALOG_RECORDS,
@@ -813,16 +817,11 @@ async function startServer() {
           : item;
         const mergedMainImage =
           'mainImage' in merged && typeof merged.mainImage === 'string' ? merged.mainImage : '';
-        const ov = priceOverrides[item.id];
-        return {
+        const withImage = {
           ...merged,
           ...(mergedMainImage && mergedMainImage.startsWith('https://')
             ? { externalImageUrl: mergedMainImage }
             : {}),
-          price: typeof ov?.price === 'number' ? ov.price : merged.price,
-          originalPrice:
-            typeof ov?.originalPrice === 'number' ? ov.originalPrice : merged.originalPrice,
-          badge: typeof ov?.badge === 'string' && ov.badge.trim() ? ov.badge : merged.badge,
           affiliateUrl: resolveCartPartnerUrl({
             itemId: merged.id,
             fallbackUrl: merged.affiliateUrl,
@@ -832,31 +831,51 @@ async function startServer() {
             affiliateConfig: resolvedAffiliate
           })
         };
+        return applyPriceAndBadgeOverride(withImage, priceOverrides[item.id]);
       });
 
     const knownIds = new Set(baseRecords.map((r) => r.id));
     const extraCustomRecords = (storefront.customProducts || [])
       .filter((p) => !knownIds.has(p.id) && !hiddenSet.has(p.id))
-      .map((p) => ({
-        ...p,
-        sourceType: 'linked-shop' as const,
-        priceStatus: p.price > 0 ? ('reference' as const) : ('live-at-partner' as const),
-        urlKind: 'product' as const,
-        imageKey: 'heroWorkspace' as const,
-        secondaryImageKey: 'growthBundle' as const,
-        externalImageUrl: p.mainImage || p.fallbackImage || undefined,
-        fallbackImage: p.fallbackImage || p.mainImage || undefined,
-        imageIsIllustrative: false,
-        tags: [p.category.toLowerCase(), p.brand.toLowerCase()],
-        affiliateUrl: resolveCartPartnerUrl({
-          itemId: p.id,
-          fallbackUrl: p.affiliateUrl,
-          originStore: p.originStore,
-          asin: p.asin,
-          urlKind: 'product',
-          affiliateConfig: resolvedAffiliate
-        })
-      }));
+      .map((p) => {
+        const enrichedMeta = enrichProductCategoryMetadata({
+          rawCategory: p.category,
+          title: p.title,
+          department: p.department,
+          originStore: p.originStore
+        });
+        const mergedCustom = mergeProductWithOverride(
+          {
+            ...p,
+            category: enrichedMeta.category,
+            department: enrichedMeta.department,
+            sourceType: 'linked-shop' as const,
+            priceStatus: p.price > 0 ? ('reference' as const) : ('live-at-partner' as const),
+            urlKind: 'product' as const,
+            imageKey: 'heroWorkspace' as const,
+            secondaryImageKey: 'growthBundle' as const,
+            externalImageUrl: p.mainImage || p.fallbackImage || undefined,
+            imageIsIllustrative: false,
+            tags: [enrichedMeta.category.toLowerCase(), p.brand.toLowerCase()]
+          },
+          p
+        );
+        return applyPriceAndBadgeOverride(
+          {
+            ...mergedCustom,
+            externalImageUrl: mergedCustom.mainImage || mergedCustom.fallbackImage || undefined,
+            affiliateUrl: resolveCartPartnerUrl({
+              itemId: mergedCustom.id,
+              fallbackUrl: mergedCustom.affiliateUrl,
+              originStore: mergedCustom.originStore,
+              asin: mergedCustom.asin,
+              urlKind: 'product',
+              affiliateConfig: resolvedAffiliate
+            })
+          },
+          priceOverrides[p.id]
+        );
+      });
 
     const records = [...extraCustomRecords, ...baseRecords];
     const queryParsed = catalogQuerySchema.safeParse(req.query);
