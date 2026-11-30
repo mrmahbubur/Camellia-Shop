@@ -47,13 +47,26 @@ const DEFAULT_RATES_DISCLAIMER =
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
+function normalizeSavedProduct(product: Product): Product {
+  return {
+    ...product,
+    fallbackImage: product.fallbackImage || product.image
+  };
+}
+
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [cart, setCart] = useState<SavedItem[]>(() => {
     try {
       const saved = localStorage.getItem('mrs_cart');
       if (!saved) return [];
       const parsed = JSON.parse(saved);
-      return Array.isArray(parsed) ? parsed : [];
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter((item): item is SavedItem => Boolean(item && item.product && item.product.id))
+        .map((item) => ({
+          ...item,
+          product: normalizeSavedProduct(item.product)
+        }));
     } catch {
       return [];
     }
@@ -157,11 +170,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       product.nativePrice,
       product.nativeCurrency
     );
-    const normalizedProduct: Product = {
+    const normalizedProduct: Product = normalizeSavedProduct({
       ...product,
-      price: normalizedPrice,
-      fallbackImage: product.fallbackImage || product.image
-    };
+      price: normalizedPrice
+    });
 
     setCart((prev) => {
       const existing = prev.find((item) => item.product.id === product.id);

@@ -10,5 +10,11 @@ export const UPLOADED_AFFILIATE_CSV_FETCH_PATHS = [
 ];
 
 export function parseAffiliateCsv(csvText: string, defaultBdtRate = 121.5): EcomProduct[] {
-  return parseShopzCsvRecords(csvText, defaultBdtRate).map(hydrateCatalogRecord);
+  return parseShopzCsvRecords(csvText, defaultBdtRate).map((record) => {
+    const hydrated = hydrateCatalogRecord(record);
+    return {
+      ...hydrated,
+      fallbackImage: hydrated.fallbackImage || hydrated.mainImage
+    };
+  });
 }

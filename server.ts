@@ -28,10 +28,12 @@ import {
   executeBackendSiteControl
 } from './server/siteController.ts';
 import {
+  resolveCartPartnerUrl,
   resolvePartnerProductUrl,
   resolveStorefrontAffiliateConfig,
   type StorefrontAffiliateOverride
 } from './server/affiliateConfig.ts';
+import { mergeProductWithOverride } from './src/utils/categoryMapping.ts';
 import {
   BANGLASHOPPERS_AFFILIATE_URL,
   CURATED_CATALOG_RECORDS,
@@ -792,22 +794,71 @@ async function startServer() {
     const tenantId = resolveTenantId(req);
     const storefront = getTenantStorefront(db, tenantId);
     const resolvedAffiliate = resolveStorefrontAffiliateConfig(storefront.affiliateConfig);
-    const records = (await getFullCatalogRecords(ratesData.rates.BDT)).map((item) => {
-      if (item.originStore !== 'AliExpress' && item.originStore !== 'Amazon') {
-        return item;
-      }
-      return {
-        ...item,
-        affiliateUrl: resolvePartnerProductUrl({
-          rawUrl: item.affiliateUrl,
-          originStore: item.originStore,
-          asin: item.asin,
-          productId: item.id,
-          urlKind: item.urlKind,
+    const customMap = new Map((storefront.customProducts || []).map((p) => [p.id, p]));
+    const hiddenSet = new Set(storefront.hiddenProductIds || []);
+    const priceOverrides = storefront.priceOverrides || {};
+
+    const baseRecords = (await getFullCatalogRecords(ratesData.rates.BDT))
+      .filter((item) => !hiddenSet.has(item.id))
+      .map((item) => {
+        const custom = customMap.get(item.id);
+        const merged = custom
+          ? mergeProductWithOverride(
+              {
+                ...item,
+                mainImage: item.externalImageUrl || item.fallbackImage || ''
+              },
+              custom
+            )
+          : item;
+        const mergedMainImage =
+          'mainImage' in merged && typeof merged.mainImage === 'string' ? merged.mainImage : '';
+        const ov = priceOverrides[item.id];
+        return {
+          ...merged,
+          ...(mergedMainImage && mergedMainImage.startsWith('https://')
+            ? { externalImageUrl: mergedMainImage }
+            : {}),
+          price: typeof ov?.price === 'number' ? ov.price : merged.price,
+          originalPrice:
+            typeof ov?.originalPrice === 'number' ? ov.originalPrice : merged.originalPrice,
+          badge: typeof ov?.badge === 'string' && ov.badge.trim() ? ov.badge : merged.badge,
+          affiliateUrl: resolveCartPartnerUrl({
+            itemId: merged.id,
+            fallbackUrl: merged.affiliateUrl,
+            originStore: merged.originStore,
+            asin: merged.asin,
+            urlKind: merged.urlKind,
+            affiliateConfig: resolvedAffiliate
+          })
+        };
+      });
+
+    const knownIds = new Set(baseRecords.map((r) => r.id));
+    const extraCustomRecords = (storefront.customProducts || [])
+      .filter((p) => !knownIds.has(p.id) && !hiddenSet.has(p.id))
+      .map((p) => ({
+        ...p,
+        sourceType: 'linked-shop' as const,
+        priceStatus: p.price > 0 ? ('reference' as const) : ('live-at-partner' as const),
+        urlKind: 'product' as const,
+        imageKey: 'heroWorkspace' as const,
+        secondaryImageKey: 'growthBundle' as const,
+        externalImageUrl: p.mainImage || p.fallbackImage || undefined,
+        fallbackImage: p.fallbackImage || p.mainImage || undefined,
+        imageIsIllustrative: false,
+        tags: [p.category.toLowerCase(), p.brand.toLowerCase()],
+        affiliateUrl: resolveCartPartnerUrl({
+          itemId: p.id,
+          fallbackUrl: p.affiliateUrl,
+          originStore: p.originStore,
+          asin: p.asin,
+          urlKind: 'product',
           affiliateConfig: resolvedAffiliate
         })
-      };
-    });
+      }));
+
+    const records = [...extraCustomRecords, ...baseRecords];
     const queryParsed = catalogQuerySchema.safeParse(req.query);
     if (!queryParsed.success) {
       res.status(400).json({ error: 'Invalid catalog filter parameters.' });
@@ -827,7 +878,8 @@ async function startServer() {
         return false;
       }
       if (q) {
-        const hay = `${item.title} ${item.brand} ${item.category} ${item.csvCategory || ''} ${item.asin || ''}`.toLowerCase();
+        const csvCat = 'csvCategory' in item && typeof item.csvCategory === 'string' ? item.csvCategory : '';
+        const hay = `${item.title} ${item.brand} ${item.category} ${csvCat} ${item.asin || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;

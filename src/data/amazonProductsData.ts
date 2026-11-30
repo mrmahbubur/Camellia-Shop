@@ -63,7 +63,8 @@ export const AMAZON_PRODUCTS: AmazonShowcaseProduct[] = CURATED_CATALOG_RECORDS.
       ? record.fallbackImage.trim()
       : undefined) ||
     manifestImg ||
-    IMAGE_ASSET_MAP[record.imageKey];
+    IMAGE_ASSET_MAP[record.imageKey] ||
+    IMAGE_ASSET_MAP.heroWorkspace;
   const primaryImage =
     typeof record.externalImageUrl === 'string' && record.externalImageUrl.startsWith('https://')
       ? record.externalImageUrl

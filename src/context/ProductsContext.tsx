@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import {
   EcomProduct,
+  IMAGE_ASSET_MAP,
   ProductCategory,
   UNIFIED_PRODUCTS,
   SHOPZ_REF_BASE,
@@ -14,10 +15,14 @@ import {
   buildAmazonSearchUrl,
   buildRelevaSearchUrl,
   buildShopzSearchUrl,
-  resolvePartnerProductUrl,
+  resolveCartPartnerUrl,
   resolveStorefrontAffiliateConfig,
   type StorefrontAffiliateConfig
 } from '../utils/affiliateConfig';
+import {
+  enrichProductCategoryMetadata,
+  mergeProductWithOverride
+} from '../utils/categoryMapping';
 import { DEFAULT_SPONSORS, SponsorPlacement } from '../data/sponsorsData';
 import {
   parseAffiliateCsv,
@@ -600,20 +605,28 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const mergedBase = allKnown.map((p) => {
       const override = customMap.get(p.id);
       if (!override) return p;
-      return {
-        ...override,
-        brand: override.brand || p.brand || 'Camellia Pick',
-        fallbackImage: override.fallbackImage || p.fallbackImage || override.mainImage || p.mainImage
-      };
+      return mergeProductWithOverride(p, override, IMAGE_ASSET_MAP.heroWorkspace);
     });
     const extraCustom = customList
       .filter((p) => !knownIds.has(p.id))
-      .map((p) => ({
-        ...p,
-        brand: p.brand || 'Camellia Pick',
-        fallbackImage: p.fallbackImage || p.mainImage,
-        sourceType: p.sourceType || ('linked-shop' as const)
-      }));
+      .map((p) => {
+        const enrichedMeta = enrichProductCategoryMetadata({
+          rawCategory: p.category,
+          title: p.title,
+          department: p.department,
+          originStore: p.originStore
+        });
+        return mergeProductWithOverride(
+          {
+            ...p,
+            category: enrichedMeta.category,
+            department: enrichedMeta.department,
+            sourceType: p.sourceType || ('linked-shop' as const)
+          },
+          p,
+          IMAGE_ASSET_MAP.heroWorkspace
+        );
+      });
 
     const hiddenSet = new Set(Array.isArray(activeStorefrontData?.hiddenProductIds) ? activeStorefrontData.hiddenProductIds : []);
     const overrides = activeStorefrontData?.priceOverrides || {};
@@ -773,11 +786,11 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const activeAliExpressEventUrl = resolvedAffiliateConfig.aliexpress.eventUrl;
 
   const getAffiliateBuyUrl = (product: EcomProduct): string => {
-    return resolvePartnerProductUrl({
-      rawUrl: product.affiliateUrl || '',
+    return resolveCartPartnerUrl({
+      itemId: product.id,
+      fallbackUrl: product.affiliateUrl || '',
       originStore: product.originStore,
       asin: product.asin,
-      productId: product.id,
       urlKind: product.urlKind,
       affiliateConfig: resolvedAffiliateConfig
     });

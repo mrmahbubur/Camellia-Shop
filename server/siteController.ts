@@ -10,6 +10,21 @@ import {
   type StorefrontAffiliateConfig,
   type StorefrontAffiliateOverride
 } from './affiliateConfig.ts';
+import {
+  PRODUCT_CATEGORY_DEFINITIONS,
+  PRODUCT_CATEGORY_MAPPING_RULES,
+  VALID_PRODUCT_CATEGORIES,
+  enrichProductCategoryMetadata,
+  mapProductCategoryForStore,
+  mergeProductWithOverride
+} from '../src/utils/categoryMapping.ts';
+
+export {
+  PRODUCT_CATEGORY_DEFINITIONS,
+  PRODUCT_CATEGORY_MAPPING_RULES,
+  mapProductCategoryForStore,
+  enrichProductCategoryMetadata
+};
 
 export interface ProductSpec {
   label: string;
@@ -115,84 +130,7 @@ function sanitizePartnerUrl(
   });
 }
 
-const VALID_CATEGORIES = new Set<CustomStoreProduct['category']>([
-  'Electronics & Gadgets',
-  'Computers & Accessories',
-  'Audio & Headphones',
-  'Smart Home & Power',
-  'Wearables & Smartwatches',
-  'Office & Workspace',
-  'Amazon Fashion & Jewelry',
-  'Shopz BD Tech Deals',
-  'Star Tech BD Gadgets',
-  'Releva BD Picks',
-  'BanglaShoppers Beauty',
-  'Illin BD Home & Tech',
-  'Cloud Hosting & Domains',
-  'AliExpress Global Picks'
-]);
-
-export const PRODUCT_CATEGORY_MAPPING_RULES = [
-  'Amazon Fashion & Jewelry -> Amazon dresses, sweaters, knitwear, tops, jeans, footwear, beauty, necklaces, rings, bracelets, and jewelry.',
-  'Computers & Accessories -> laptops, monitors, mice, keyboards, USB-C docks, SSDs, and PC peripherals.',
-  'Audio & Headphones -> headphones, earbuds, speakers, microphones, and studio audio hardware.',
-  'Smart Home & Power -> GaN chargers, MagSafe stands, power banks, power stations, smart lighting, and cooling fans.',
-  'Wearables & Smartwatches -> smartwatches, quartz/digital wristwatches, and fitness wearables.',
-  'Office & Workspace -> ergonomic monitor arms, desk mats, desk lamps, laptop stands, and desk accessories.',
-  'Electronics & Gadgets -> general consumer electronics, drones, trimmers, calculators, and camera gear.',
-  'Shopz BD Tech Deals -> Shopz BD catalog products when not mapped to a specialized tech category.',
-  'Star Tech BD Gadgets -> Star Tech laptops, PC components, monitors, drones, smartwatches, and accessories.',
-  'Releva BD Picks -> Releva BD storefront products.',
-  'BanglaShoppers Beauty -> BanglaShoppers skincare serums, toners, cleansers, creams, and sunscreens.',
-  'Illin BD Home & Tech -> Illin BD home essentials, appliances, fans, coffee makers, and watches.',
-  'Cloud Hosting & Domains -> ExonHost NVMe shared hosting, managed WordPress, VPS, and domain plans.',
-  'AliExpress Global Picks -> AliExpress jewelry, beauty, toys, and women clothing category picks.'
-] as const;
-
-export function mapProductCategoryForStore(
-  rawCategory: unknown,
-  title: string,
-  department: unknown,
-  originStore: PartnerStoreOrigin
-): CustomStoreProduct['category'] {
-  if (typeof rawCategory === 'string' && VALID_CATEGORIES.has(rawCategory as CustomStoreProduct['category'])) {
-    return rawCategory as CustomStoreProduct['category'];
-  }
-  if (originStore === 'ExonHost') return 'Cloud Hosting & Domains';
-  if (originStore === 'AliExpress') return 'AliExpress Global Picks';
-  if (originStore === 'BanglaShoppers') return 'BanglaShoppers Beauty';
-  if (originStore === 'Releva BD') return 'Releva BD Picks';
-
-  const haystack = `${title} ${typeof department === 'string' ? department : ''} ${typeof rawCategory === 'string' ? rawCategory : ''}`.toLowerCase();
-
-  if (
-    originStore === 'Amazon' &&
-    /\b(dress|sweater|cardigan|knit|jeans|shirt|blouse|top|leggings|tights|boots|shoes|heel|necklace|ring|bracelet|earring|jewelry|fashion|apparel)\b/i.test(
-      haystack
-    )
-  ) {
-    return 'Amazon Fashion & Jewelry';
-  }
-  if (/\b(watch|smartwatch|wristwear|band|chronograph)\b/i.test(haystack)) {
-    return 'Wearables & Smartwatches';
-  }
-  if (/\b(headphone|earbud|earphone|speaker|microphone|mic|audio|soundbar)\b/i.test(haystack)) {
-    return 'Audio & Headphones';
-  }
-  if (/\b(monitor arm|desk mat|desk lamp|laptop stand|ergonomic|workspace|office)\b/i.test(haystack)) {
-    return 'Office & Workspace';
-  }
-  if (/\b(laptop|monitor|keyboard|mouse|dock|ssd|gpu|motherboard|router|webcam|computer)\b/i.test(haystack)) {
-    return 'Computers & Accessories';
-  }
-  if (/\b(charger|power bank|power station|ups|gan|magsafe|smart home|fan|bulb)\b/i.test(haystack)) {
-    return 'Smart Home & Power';
-  }
-  if (originStore === 'Shopz BD') return 'Shopz BD Tech Deals';
-  if (originStore === 'Star Tech') return 'Star Tech BD Gadgets';
-  if (originStore === 'Illin BD') return 'Illin BD Home & Tech';
-  return 'Electronics & Gadgets';
-}
+const VALID_CATEGORIES = VALID_PRODUCT_CATEGORIES;
 
 function ensureAliExpressIncluded(value: unknown, fallback: string): string {
   const clean = typeof value === 'string' && value.trim() ? value.trim() : fallback;
@@ -373,7 +311,7 @@ async function callGeminiWithRetry(
             '3. Preserve approved sponsor links (https://uplcm.com/4/...) and partner store checkout URLs; never add Fabrilife or blocked ad network links.',
             '4. Preserve existing fields unless the instruction requests modifying them.',
             `5. Allowed product categories are: ${Array.from(VALID_CATEGORIES).join(', ')}.`,
-            `6. Product Category Mapping: ${PRODUCT_CATEGORY_MAPPING_RULES.join(' ')}`
+            `6. Product Category Mapping (including 'Amazon Fashion & Jewelry'): ${PRODUCT_CATEGORY_MAPPING_RULES.join(' ')}`
           ].join(' '),
           responseMimeType: 'application/json',
           responseSchema: {
@@ -641,12 +579,12 @@ export async function executeBackendSiteControl(
           : rawProd.originStore === 'ExonHost'
           ? 'ExonHost'
           : 'Amazon';
-      const category = mapProductCategoryForStore(
-        rawProd.category,
-        rawProd.title,
-        rawProd.department,
+      const { category, department } = enrichProductCategoryMetadata({
+        rawCategory: rawProd.category,
+        title: rawProd.title,
+        department: rawProd.department,
         originStore
-      );
+      });
       const safeImage =
         typeof rawProd.mainImage === 'string' &&
         rawProd.mainImage.trim() &&
@@ -668,7 +606,7 @@ export async function executeBackendSiteControl(
             : undefined,
         brand: (rawProd.brand || 'Camellia Pick').trim(),
         category,
-        department: (rawProd.department || category).trim(),
+        department,
         price:
           typeof rawProd.price === 'number' && Number.isFinite(rawProd.price) && rawProd.price >= 0
             ? Number(rawProd.price.toFixed(2))
@@ -708,7 +646,10 @@ export async function executeBackendSiteControl(
 
       const existingIdx = next.customProducts.findIndex((p) => p.id === safeProd.id);
       if (existingIdx >= 0) {
-        next.customProducts[existingIdx] = safeProd;
+        next.customProducts[existingIdx] = mergeProductWithOverride(
+          next.customProducts[existingIdx],
+          safeProd
+        );
       } else {
         next.customProducts.unshift(safeProd);
       }

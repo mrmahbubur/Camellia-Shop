@@ -3,6 +3,25 @@ import startechBulkCatalogRaw from './startechBulkCatalog.json' with { type: 'js
 import relevaCatalogRaw from './relevaCatalog.json' with { type: 'json' };
 import shopzScrapedCatalogRaw from './shopzScrapedCatalog.json' with { type: 'json' };
 import amazonCsvCatalogRaw from './amazonCsvCatalog.json' with { type: 'json' };
+import productImageManifestRaw from './productImageManifest.json' with { type: 'json' };
+
+const RECORD_IMAGE_MANIFEST = productImageManifestRaw as Record<string, string>;
+
+export function withRecordFallbackImage(record: CatalogRecord): CatalogRecord {
+  const existing =
+    typeof record.fallbackImage === 'string' && record.fallbackImage.trim()
+      ? record.fallbackImage.trim()
+      : undefined;
+  const manifestPath = RECORD_IMAGE_MANIFEST[record.id];
+  const fallbackImage = existing || manifestPath;
+  if (!fallbackImage || fallbackImage === record.fallbackImage) {
+    return record;
+  }
+  return {
+    ...record,
+    fallbackImage
+  };
+}
 
 export type ProductCategory =
   | 'All Departments (Mega Store)'
@@ -173,7 +192,7 @@ export function normalizeRelevaAffiliateUrl(
   }
 }
 
-export const CURATED_CATALOG_RECORDS: CatalogRecord[] = [
+const RAW_CURATED_CATALOG_RECORDS: CatalogRecord[] = [
   // --- 10 VERIFIED AMAZON ASIN PRODUCT PAGES ---
   {
     id: 'amz-mx-master-3s',
@@ -1867,6 +1886,10 @@ export const CURATED_CATALOG_RECORDS: CatalogRecord[] = [
   ...(shopzScrapedCatalogRaw as CatalogRecord[])
 ];
 
+export const CURATED_CATALOG_RECORDS: CatalogRecord[] = RAW_CURATED_CATALOG_RECORDS.map(
+  withRecordFallbackImage
+);
+
 function parseCsvMatrix(text: string): string[][] {
   const clean = text.replace(/^\uFEFF/, '');
   const rows: string[][] = [];
@@ -2165,8 +2188,9 @@ export function parseShopzCsvRecords(csvText: string, defaultBdtRate = 121.5): C
     const affiliateUrl = ensureShopzReferralUrl(rawLink);
     const hasRefPrice = rawBdt > 0;
 
-    records.push({
-      id,
+    records.push(
+      withRecordFallbackImage({
+        id,
       title: product,
       brand,
       category,
@@ -2213,7 +2237,8 @@ export function parseShopzCsvRecords(csvText: string, defaultBdtRate = 121.5): C
         'bangladesh',
         'shopz'
       ]
-    });
+      })
+    );
   }
 
   return records;
@@ -2321,8 +2346,9 @@ export function parseShopzScraperCsvRecords(csvText: string, defaultBdtRate = 12
     if (isRating) specs.push({ label: 'Customer Rating', value: extraTag });
     specs.push({ label: 'Retailer', value: 'Shopz BD' });
 
-    records.push({
-      id,
+    records.push(
+      withRecordFallbackImage({
+        id,
       title,
       brand,
       category,
@@ -2354,7 +2380,8 @@ export function parseShopzScraperCsvRecords(csvText: string, defaultBdtRate = 12
         'bangladesh',
         'shopz'
       ]
-    });
+      })
+    );
   }
 
   return records;

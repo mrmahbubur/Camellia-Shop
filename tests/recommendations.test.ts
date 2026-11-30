@@ -49,10 +49,13 @@ import {
   resolveTenantFetchInit
 } from '../src/utils/apiClient.ts';
 import {
+  PRODUCT_CATEGORY_DEFINITIONS,
   PRODUCT_CATEGORY_MAPPING_RULES,
+  enrichProductCategoryMetadata,
   mapProductCategoryForStore,
   sanitizeStorefrontConfig
 } from '../server/siteController.ts';
+import { mergeProductWithOverride } from '../src/utils/categoryMapping.ts';
 import {
   REGION_ORDER,
   REGION_PROFILES,
@@ -1130,10 +1133,10 @@ test('Backend affiliate configuration is driven by StorefrontConfig for AliExpre
   const productsCtx = fs.readFileSync(path.join(ROOT, 'src/context/ProductsContext.tsx'), 'utf8');
   assert.ok(
     productsCtx.includes('storefrontCopy.seoDescription') &&
-      productsCtx.includes('resolvePartnerProductUrl') &&
+      productsCtx.includes('resolveCartPartnerUrl') &&
       productsCtx.includes('resolveTenantApiUrl') &&
       productsCtx.includes('affiliateConfig?.amazon'),
-    'Expected ProductsContext.tsx to use centralized resolvePartnerProductUrl, tenant URLs, and DB-driven affiliateConfig'
+    'Expected ProductsContext.tsx to use centralized resolveCartPartnerUrl, tenant URLs, and DB-driven affiliateConfig'
   );
 });
 
@@ -1597,8 +1600,10 @@ test('Amazon Fashion & Jewelry category, streamlined short URLs, and brand + fal
 
   const productsCtxTs = fs.readFileSync(path.join(ROOT, 'src/context/ProductsContext.tsx'), 'utf8');
   assert.ok(
-    productsCtxTs.includes('fallbackImage: p.fallbackImage || p.mainImage'),
-    'Expected ProductsContext.tsx to normalize fallbackImage for customProducts'
+    productsCtxTs.includes('mergeProductWithOverride') &&
+      productsCtxTs.includes('IMAGE_ASSET_MAP.heroWorkspace') &&
+      productsCtxTs.includes('resolveCartPartnerUrl'),
+    'Expected ProductsContext.tsx to use mergeProductWithOverride, IMAGE_ASSET_MAP.heroWorkspace fallback, and resolveCartPartnerUrl'
   );
 
   for (const relPath of [
@@ -1748,6 +1753,101 @@ test('resolveCartPartnerUrl prioritizes store-specific links in CartDrawer and A
     'Shopz BD Tech Deals'
   );
 });
+
+test('Product category mapping definitions enrich storefront metadata and mergeProductWithOverride prioritizes brand and image metadata', () => {
+  // 1. Category definitions cover all 14 storefront categories
+  assert.equal(PRODUCT_CATEGORY_DEFINITIONS.length, 14);
+  const amazonFashionDef = PRODUCT_CATEGORY_DEFINITIONS.find(
+    (d) => d.category === 'Amazon Fashion & Jewelry'
+  );
+  assert.ok(amazonFashionDef && amazonFashionDef.keywords.includes('necklace'));
+
+  const enrichedFashion = enrichProductCategoryMetadata({
+    rawCategory: 'Dresses',
+    title: 'GRACE KARIN Fall Wedding Guest Dress',
+    department: '',
+    originStore: 'Amazon'
+  });
+  assert.equal(enrichedFashion.category, 'Amazon Fashion & Jewelry');
+  assert.equal(enrichedFashion.department, 'Amazon Fashion & Jewelry');
+
+  // 2. Product merging prioritizes authentic base brand over generic placeholder and keeps image fallbacks
+  const baseProduct = {
+    id: 'amz-mx-master-3s',
+    title: 'Logitech MX Master 3S Wireless Mouse',
+    brand: 'Logitech',
+    mainImage: 'https://cdn.example.com/mx-master.jpg',
+    fallbackImage: './images/products/amz-mx-master-3s.jpg',
+    galleryImages: ['https://cdn.example.com/mx-master.jpg', './images/products/amz-mx-master-3s.jpg'],
+    imageIsIllustrative: false,
+    highlights: ['8K DPI sensor'],
+    specs: [{ label: 'Brand', value: 'Logitech' }],
+    tags: ['mouse']
+  };
+
+  const mergedWithGenericPlaceholder = mergeProductWithOverride(
+    baseProduct,
+    {
+      id: 'amz-mx-master-3s',
+      title: 'Logitech MX Master 3S — Featured Pick',
+      brand: 'Camellia Pick',
+      mainImage: '',
+      fallbackImage: '',
+      galleryImages: [],
+      highlights: [],
+      specs: []
+    },
+    './images/products/default-fallback.jpg'
+  );
+
+  assert.equal(mergedWithGenericPlaceholder.brand, 'Logitech');
+  assert.equal(mergedWithGenericPlaceholder.mainImage, 'https://cdn.example.com/mx-master.jpg');
+  assert.equal(
+    mergedWithGenericPlaceholder.fallbackImage,
+    './images/products/amz-mx-master-3s.jpg'
+  );
+  assert.deepEqual(mergedWithGenericPlaceholder.galleryImages, [
+    'https://cdn.example.com/mx-master.jpg',
+    './images/products/amz-mx-master-3s.jpg'
+  ]);
+  assert.deepEqual(mergedWithGenericPlaceholder.highlights, ['8K DPI sensor']);
+
+  // Explicit non-generic brand & new image override cleanly take precedence
+  const mergedWithExplicitUpdate = mergeProductWithOverride(baseProduct, {
+    id: 'amz-mx-master-3s',
+    brand: 'Logitech MX Series',
+    mainImage: 'https://cdn.example.com/mx-master-new.jpg'
+  });
+  assert.equal(mergedWithExplicitUpdate.brand, 'Logitech MX Series');
+  assert.equal(
+    mergedWithExplicitUpdate.mainImage,
+    'https://cdn.example.com/mx-master-new.jpg'
+  );
+  assert.equal(
+    mergedWithExplicitUpdate.fallbackImage,
+    './images/products/amz-mx-master-3s.jpg'
+  );
+
+  // 3. Curated records and CSV data loaders attach fallbackImage from manifest
+  const amzFashionSample = CURATED_CATALOG_RECORDS.find((r) =>
+    r.id.startsWith('amz-csv-') && r.fallbackImage
+  );
+  assert.ok(
+    amzFashionSample?.fallbackImage?.startsWith('./images/products/amz-csv-'),
+    'Expected CURATED_CATALOG_RECORDS Amazon Fashion records to include manifest fallbackImage'
+  );
+
+  const csvRaw = fs.readFileSync(
+    path.join(ROOT, 'public/assets/aistudio/my-affiliate-links-mahbubur-rahman-shahin_937a8a27.csv'),
+    'utf8'
+  );
+  const parsedCsv = parseShopzCsvRecords(csvRaw);
+  assert.ok(
+    parsedCsv.some((r) => Boolean(r.fallbackImage)),
+    'Expected parseShopzCsvRecords data loader to populate fallbackImage from manifest'
+  );
+});
+
 
 
 

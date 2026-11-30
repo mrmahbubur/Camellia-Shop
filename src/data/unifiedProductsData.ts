@@ -113,29 +113,34 @@ export interface EcomProduct {
   recommendationReason?: string;
 }
 
+function cleanImageSrc(raw: unknown): string | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.toLowerCase().includes('fabrilife.com')) return undefined;
+  return trimmed;
+}
+
 export function hydrateCatalogRecord(record: CatalogRecord): EcomProduct {
-  const manifestImage = PRODUCT_IMAGE_MANIFEST[record.id];
+  const manifestImage = cleanImageSrc(PRODUCT_IMAGE_MANIFEST[record.id]);
   const isGeneratedManifestImage = Boolean(manifestImage && /\/gen-[^/]+$/i.test(manifestImage));
+  const explicitFallback = cleanImageSrc(record.fallbackImage);
   const localFallback =
-    (typeof record.fallbackImage === 'string' && record.fallbackImage.trim()
-      ? record.fallbackImage.trim()
-      : undefined) ||
-    manifestImage ||
-    IMAGE_ASSET_MAP[record.imageKey] ||
-    heroWorkspaceImg;
+    explicitFallback || manifestImage || IMAGE_ASSET_MAP[record.imageKey] || heroWorkspaceImg;
+  const externalCandidate = cleanImageSrc(record.externalImageUrl);
   const externalImg =
-    typeof record.externalImageUrl === 'string' && record.externalImageUrl.startsWith('https://')
-      ? record.externalImageUrl
-      : undefined;
+    externalCandidate && externalCandidate.startsWith('https://') ? externalCandidate : undefined;
   const mainImage = externalImg || localFallback;
   const secondaryImage = IMAGE_ASSET_MAP[record.secondaryImageKey] || localFallback;
-  const galleryImages = externalImg
-    ? [externalImg]
-    : manifestImage
-    ? [manifestImage]
-    : mainImage === secondaryImage
-    ? [mainImage]
-    : [mainImage, secondaryImage];
+  const galleryImages = Array.from(
+    new Set(
+      (externalImg
+        ? [externalImg, localFallback]
+        : manifestImage
+        ? [manifestImage, localFallback]
+        : [mainImage, secondaryImage]
+      ).filter(Boolean)
+    )
+  );
 
   return {
     id: record.id,
