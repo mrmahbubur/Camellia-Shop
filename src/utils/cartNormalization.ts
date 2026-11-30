@@ -1,12 +1,15 @@
 import type { Product, PartnerStoreName } from '../types/product.ts';
+import productImageManifestRaw from '../data/productImageManifest.json' with { type: 'json' };
 import {
   normalizePartnerStoreName,
   resolveCartPartnerUrl,
   type StorefrontAffiliateOverride
 } from './affiliateConfig.ts';
 import { enrichProductCategoryMetadata } from './categoryMapping.ts';
-import { resolveSavedItemImagePair } from './imageFallback.ts';
+import { resolveSavedItemImagePair, sanitizeImageUrl } from './imageFallback.ts';
 import { DEFAULT_EXCHANGE_RATES, toUsdPriceAmount } from './priceFormat.ts';
+
+const CART_PRODUCT_IMAGE_MANIFEST = productImageManifestRaw as Record<string, string>;
 
 export interface SavedCartItem {
   product: Product;
@@ -41,10 +44,17 @@ function sanitizeNonNegativeNumber(raw: unknown): number {
   return Number(numeric.toFixed(2));
 }
 
+export interface CatalogImageLookupCandidate {
+  id: string;
+  mainImage?: string;
+  fallbackImage?: string;
+}
+
 export interface NormalizeSavedProductOptions {
   defaultFallbackImage?: string;
   bdtRate?: number;
   affiliateConfig?: StorefrontAffiliateOverride | null;
+  liveCatalogProducts?: CatalogImageLookupCandidate[];
 }
 
 export function normalizeSavedProduct(
@@ -57,6 +67,10 @@ export function normalizeSavedProduct(
       : DEFAULT_EXCHANGE_RATES.BDT;
 
   const id = typeof raw.id === 'string' ? raw.id.trim() : '';
+  const matchedCatalog = id
+    ? options.liveCatalogProducts?.find((entry) => entry.id === id)
+    : undefined;
+  const manifestFallback = id ? sanitizeImageUrl(CART_PRODUCT_IMAGE_MANIFEST[id]) : undefined;
   const title =
     typeof raw.title === 'string' && raw.title.trim() ? raw.title.trim() : 'Partner Store Item';
   const asin = typeof raw.asin === 'string' && raw.asin.trim() ? raw.asin.trim() : undefined;
@@ -89,6 +103,8 @@ export function normalizeSavedProduct(
   const { image, fallbackImage } = resolveSavedItemImagePair({
     image: raw.image,
     fallbackImage: raw.fallbackImage,
+    liveMainImage: matchedCatalog?.mainImage,
+    liveFallbackImage: matchedCatalog?.fallbackImage || manifestFallback,
     defaultFallback: options.defaultFallbackImage
   });
 

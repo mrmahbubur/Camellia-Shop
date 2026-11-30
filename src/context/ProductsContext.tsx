@@ -22,7 +22,8 @@ import {
 import {
   applyPriceAndBadgeOverride,
   enrichProductCategoryMetadata,
-  mergeProductWithOverride
+  mergeProductWithOverride,
+  type PriceBadgeOverrideInput
 } from '../utils/categoryMapping';
 import { sanitizeImageUrl } from '../utils/imageFallback';
 import { DEFAULT_SPONSORS, SponsorPlacement } from '../data/sponsorsData';
@@ -81,7 +82,7 @@ interface StorefrontResponse extends Partial<StorefrontCopyConfig> {
   tenantId?: string;
   hiddenProductIds?: string[];
   featuredProductIds?: string[];
-  priceOverrides?: Record<string, { price?: number; originalPrice?: number; badge?: string }>;
+  priceOverrides?: Record<string, PriceBadgeOverrideInput>;
   customProducts?: EcomProduct[];
   sponsors?: Array<Omit<SponsorPlacement, 'image'> & { image?: string }>;
   affiliateConfig?: {

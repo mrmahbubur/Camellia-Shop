@@ -59,7 +59,10 @@ import {
   applyPriceAndBadgeOverride,
   inferShopzSubCategory,
   mapCsvCategoryToStoreCategory,
-  mergeProductWithOverride
+  mergePriceOverridePatches,
+  mergeProductWithOverride,
+  normalizePriceOverrideMap,
+  sanitizePriceBadgeOverride
 } from '../src/utils/categoryMapping.ts';
 import {
   resolveProductImages,
@@ -1884,9 +1887,30 @@ test('Consolidated category mapping, image fallback resolution, and saved cart i
   assert.equal(priceAdjusted.originalPrice, 35);
   assert.equal(priceAdjusted.badge, 'Deal');
 
+  assert.equal(sanitizePriceBadgeOverride({ price: -5, badge: '   ' }), undefined);
+  const normalizedOverrides = normalizePriceOverrideMap({
+    ' item-a ': { price: 14.559, originalPrice: 20, badge: ' Save ' },
+    'item-invalid': { price: -10 }
+  });
+  assert.deepEqual(normalizedOverrides, {
+    'item-a': { price: 14.56, originalPrice: 20, badge: 'Save' }
+  });
+  const patchedOverrides = mergePriceOverridePatches(normalizedOverrides, [
+    { productId: 'item-a', badge: 'Hot Deal' },
+    { productId: 'item-b', price: 42 }
+  ]);
+  assert.deepEqual(patchedOverrides, {
+    'item-a': { price: 14.56, originalPrice: 20, badge: 'Hot Deal' },
+    'item-b': { price: 42 }
+  });
+
   // 2. Standardized image fallback resolution filters blocked/unsafe URLs cleanly
   assert.equal(sanitizeImageUrl('https://fabrilife.com/bad.jpg'), undefined);
+  assert.equal(sanitizeImageUrl('http://insecure.example.com/pic.jpg'), undefined);
+  assert.equal(sanitizeImageUrl('//protocol-relative.example.com/pic.jpg'), undefined);
   assert.equal(sanitizeImageUrl('javascript:alert(1)'), undefined);
+  assert.equal(sanitizeImageUrl('data:text/html,<script>alert(1)</script>'), undefined);
+  assert.equal(sanitizeImageUrl('data:image/png;base64,iVBORw0KGgo='), 'data:image/png;base64,iVBORw0KGgo=');
   assert.equal(sanitizeImageUrl('  https://cdn.example.com/item.jpg  '), 'https://cdn.example.com/item.jpg');
 
   const resolvedSet = resolveProductImages({
@@ -1985,6 +2009,28 @@ test('Consolidated category mapping, image fallback resolution, and saved cart i
   );
   assert.equal(dedupedCart.length, 1);
   assert.equal(dedupedCart[0].quantity, 5);
+
+  // Saved cart item with missing fallbackImage automatically recovers manifest fallback image
+  const manifestRecovered = normalizeSavedProduct(
+    {
+      id: 'amz-mx-master-3s',
+      title: 'Logitech MX Master 3S Wireless Performance Mouse',
+      brand: 'Logitech',
+      category: 'Computers & Accessories',
+      price: 99,
+      description: 'Mouse',
+      highlights: [],
+      specs: [],
+      image: '',
+      originStore: 'Amazon'
+    },
+    { defaultFallbackImage: './images/products/default.jpg' }
+  );
+  assert.equal(
+    manifestRecovered.fallbackImage,
+    './images/products/amz-mx-master-3s.jpg'
+  );
+  assert.equal(manifestRecovered.image, './images/products/amz-mx-master-3s.jpg');
 });
 
 

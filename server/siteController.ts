@@ -16,8 +16,12 @@ import {
   VALID_PRODUCT_CATEGORIES,
   enrichProductCategoryMetadata,
   mapProductCategoryForStore,
-  mergeProductWithOverride
+  mergePriceOverridePatches,
+  mergeProductWithOverride,
+  normalizePriceOverrideMap,
+  type PriceBadgeOverrideInput
 } from '../src/utils/categoryMapping.ts';
+import { resolveProductImages, sanitizeImageUrl } from '../src/utils/imageFallback.ts';
 
 export {
   PRODUCT_CATEGORY_DEFINITIONS,
@@ -53,11 +57,7 @@ export interface CustomStoreProduct {
   originStore: PartnerStoreOrigin;
 }
 
-export interface PriceOverride {
-  price?: number;
-  originalPrice?: number;
-  badge?: string;
-}
+export type PriceOverride = PriceBadgeOverrideInput;
 
 export interface SponsorAdConfig {
   id: string;
@@ -202,10 +202,7 @@ function normalizeStorefront(raw?: Partial<StorefrontConfig> | null): Storefront
           )
         )
       : [],
-    priceOverrides:
-      src.priceOverrides && typeof src.priceOverrides === 'object' && !Array.isArray(src.priceOverrides)
-        ? src.priceOverrides
-        : {},
+    priceOverrides: normalizePriceOverrideMap(src.priceOverrides),
     customProducts: Array.isArray(src.customProducts) ? src.customProducts : [],
     sponsors: Array.isArray(src.sponsors) ? src.sponsors : undefined,
     updatedAt: typeof src.updatedAt === 'string' ? src.updatedAt : new Date().toISOString()
@@ -531,27 +528,7 @@ export async function executeBackendSiteControl(
   }
 
   if (Array.isArray(patch.priceOverrides)) {
-    for (const ov of patch.priceOverrides) {
-      if (!ov?.productId) continue;
-      const cleanOv: PriceOverride = {};
-      if (typeof ov.price === 'number' && Number.isFinite(ov.price) && ov.price >= 0) {
-        cleanOv.price = Number(ov.price.toFixed(2));
-      }
-      if (
-        typeof ov.originalPrice === 'number' &&
-        Number.isFinite(ov.originalPrice) &&
-        ov.originalPrice > 0
-      ) {
-        cleanOv.originalPrice = Number(ov.originalPrice.toFixed(2));
-      }
-      if (typeof ov.badge === 'string' && ov.badge.trim()) {
-        cleanOv.badge = ov.badge.trim();
-      }
-      next.priceOverrides[ov.productId.trim()] = {
-        ...next.priceOverrides[ov.productId.trim()],
-        ...cleanOv
-      };
-    }
+    next.priceOverrides = mergePriceOverridePatches(next.priceOverrides, patch.priceOverrides);
   }
 
   if (Array.isArray(patch.removeCustomProductIds)) {
@@ -585,18 +562,12 @@ export async function executeBackendSiteControl(
         department: rawProd.department,
         originStore
       });
-      const safeImage =
-        typeof rawProd.mainImage === 'string' &&
-        rawProd.mainImage.trim() &&
-        !isBlockedUrl(rawProd.mainImage)
-          ? rawProd.mainImage.trim()
-          : '';
-      const safeFallbackImage =
-        typeof rawProd.fallbackImage === 'string' &&
-        rawProd.fallbackImage.trim() &&
-        !isBlockedUrl(rawProd.fallbackImage)
-          ? rawProd.fallbackImage.trim()
-          : safeImage;
+      const safeImage = sanitizeImageUrl(rawProd.mainImage) || '';
+      const safeFallbackImage = sanitizeImageUrl(rawProd.fallbackImage) || safeImage;
+      const resolvedProdImages = resolveProductImages({
+        primaryImage: safeImage,
+        fallbackImage: safeFallbackImage
+      });
       const safeProd: CustomStoreProduct = {
         id: rawProd.id.trim(),
         title: rawProd.title.trim(),
@@ -631,9 +602,11 @@ export async function executeBackendSiteControl(
           rawProd.asin,
           next.affiliateConfig
         ),
-        mainImage: safeImage,
-        ...(safeFallbackImage ? { fallbackImage: safeFallbackImage } : {}),
-        galleryImages: safeImage ? [safeImage] : safeFallbackImage ? [safeFallbackImage] : [],
+        mainImage: resolvedProdImages.mainImage,
+        ...(resolvedProdImages.fallbackImage
+          ? { fallbackImage: resolvedProdImages.fallbackImage }
+          : {}),
+        galleryImages: resolvedProdImages.galleryImages,
         description: (rawProd.description || rawProd.title).trim(),
         highlights: Array.isArray(rawProd.highlights)
           ? rawProd.highlights.filter(

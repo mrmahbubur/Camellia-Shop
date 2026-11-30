@@ -24,10 +24,16 @@ export function sanitizeImageUrl(raw: unknown): string | undefined {
   const lower = trimmed.toLowerCase();
   if (
     lower.includes('fabrilife.com') ||
+    lower.startsWith('//') ||
+    lower.startsWith('http://') ||
     lower.startsWith('javascript:') ||
     lower.startsWith('vbscript:') ||
-    lower.startsWith('data:text/html')
+    lower.startsWith('data:text/')
   ) {
+    return undefined;
+  }
+  const hasExplicitScheme = /^[a-z][a-z0-9+.-]*:/i.test(lower);
+  if (hasExplicitScheme && !lower.startsWith('https://') && !lower.startsWith('data:image/')) {
     return undefined;
   }
   return trimmed;
