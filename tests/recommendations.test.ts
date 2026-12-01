@@ -430,19 +430,24 @@ test('parseShopzCsvRecords imports all 60 CSV rows and skips any fabrilife rows'
   assert.ok(parsed.every((r) => r.affiliateUrl.endsWith('?ref=mahbubur-rahman-shahin')));
 });
 
-test('All_Products___Shopz paginated CSV imports all 625 Shopz BD products with exact /product/ links ending in ?ref=mahbubur-rahman-shahin', () => {
+test('All_Products___Shopz paginated CSVs import all 1,219 Shopz BD products with exact /product/ links ending in ?ref=mahbubur-rahman-shahin', () => {
   const scrapedCsvPath = path.join(
     ROOT,
     'public/assets/aistudio/All_Products___Shopz_-_Browse_Our_Comple___paginated_2026-11-30T22-13-49_bfaf7414.csv'
   );
-  const scrapedCsvText = fs.readFileSync(scrapedCsvPath, 'utf8');
-  const parsedScraped = parseShopzScraperCsvRecords(scrapedCsvText);
+  const scrapedPage26CsvPath = path.join(
+    ROOT,
+    'public/assets/aistudio/All_Products_-_Page_26___Shopz___paginated_2026-11-30T23-11-40_7e277c0b.csv'
+  );
+  const parsedScraped = parseShopzScraperCsvRecords(fs.readFileSync(scrapedCsvPath, 'utf8'));
+  const parsedPage26 = parseShopzScraperCsvRecords(fs.readFileSync(scrapedPage26CsvPath, 'utf8'));
 
   assert.equal(parsedScraped.length, 625, 'Expected 625 products parsed from paginated Shopz BD CSV');
+  assert.equal(parsedPage26.length, 594, 'Expected 594 products parsed from Page 26+ paginated Shopz BD CSV');
   assert.equal(SHOPZ_PRODUCTS_REF_URL, 'https://www.shopz.com.bd/products?ref=mahbubur-rahman-shahin');
 
   const curatedShopz = CURATED_CATALOG_RECORDS.filter((r) => r.originStore === 'Shopz BD');
-  assert.equal(curatedShopz.length, 625, 'Expected all 625 paginated Shopz BD products in CURATED_CATALOG_RECORDS');
+  assert.equal(curatedShopz.length, 1219, 'Expected all 1,219 paginated Shopz BD products in CURATED_CATALOG_RECORDS');
 
   const seenUrls = new Set<string>();
   for (const item of curatedShopz) {
@@ -454,6 +459,10 @@ test('All_Products___Shopz paginated CSV imports all 625 Shopz BD products with 
     assert.ok(
       item.affiliateUrl.endsWith('?ref=mahbubur-rahman-shahin'),
       `Expected Shopz BD link to end with ?ref=mahbubur-rahman-shahin for ${item.id}, got ${item.affiliateUrl}`
+    );
+    assert.ok(
+      item.brand && !/[৳$€£]|\bbdt\b|^[\d.,%\s+-]+$/i.test(item.brand),
+      `Expected clean brand name (not price) for ${item.id}, got ${item.brand}`
     );
     seenUrls.add(item.affiliateUrl);
     assert.equal(item.nativeCurrency, 'BDT');
@@ -472,7 +481,7 @@ test('All_Products___Shopz paginated CSV imports all 625 Shopz BD products with 
       item.affiliateUrl
     );
   }
-  assert.equal(seenUrls.size, 625, 'Expected 625 unique specific Shopz BD product URLs');
+  assert.equal(seenUrls.size, 1219, 'Expected 1,219 unique specific Shopz BD product URLs');
 
   const bloggerCatalogPath = path.join(ROOT, 'blogger/catalog.json');
   if (fs.existsSync(bloggerCatalogPath)) {
@@ -481,11 +490,11 @@ test('All_Products___Shopz paginated CSV imports all 625 Shopz BD products with 
       products: Array<{ id: string; store: string; affiliateUrl: string; urlKind: string; image: string }>;
     };
     const bloggerShopz = blogger.products.filter((p) => p.store === 'Shopz BD');
-    assert.equal(bloggerShopz.length, 685);
+    assert.equal(bloggerShopz.length, 1279);
     assert.equal(
       new Set(bloggerShopz.map((p) => p.affiliateUrl.toLowerCase())).size,
-      685,
-      'Expected 685 unique Shopz BD product URLs in blogger/catalog.json'
+      1279,
+      'Expected 1,279 unique Shopz BD product URLs in blogger/catalog.json'
     );
     assert.ok(
       bloggerShopz.every(
@@ -496,7 +505,7 @@ test('All_Products___Shopz paginated CSV imports all 625 Shopz BD products with 
           typeof p.image === 'string' &&
           p.image.startsWith('https://')
       ),
-      'Expected all 685 Shopz BD products in blogger/catalog.json to use specific ?ref=mahbubur-rahman-shahin product URLs and https images'
+      'Expected all 1,279 Shopz BD products in blogger/catalog.json to use specific ?ref=mahbubur-rahman-shahin product URLs and https images'
     );
   }
 });

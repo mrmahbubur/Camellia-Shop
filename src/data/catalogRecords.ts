@@ -1998,41 +1998,149 @@ function pickImageKeys(csvCategory: string, title: string): { main: ImageKey; se
 
 function extractBrand(title: string): string {
   const knownBrands = [
-    'WIWU',
-    'Casio',
-    'Xiaomi',
-    'Kemei',
-    'COLMI',
-    'Curren',
-    'Ulex',
-    'SKMEI',
-    'QCY',
-    'Wavefun',
-    'OnePlus',
-    'Hoco',
-    'ULANZI',
-    'VGR',
-    'Binge',
-    'UiiSii',
-    'KZ',
+    'Smiling Shark',
+    'SmilingShark',
+    'DUX DUCIS',
+    'DOCO LAB',
+    'DocoLab',
+    'DoCo Lab',
+    'JY Super',
+    'CMF by Nothing',
+    'PreSonus',
+    'Therabody',
+    'Theragun',
+    'Sennheiser',
+    'SteelSeries',
+    'Skullcandy',
+    'SmartDevil',
+    'HiFuture',
+    'Marshall',
+    'Logitech',
+    'Samsung',
+    'Panasonic',
+    'Sunnylife',
+    'UGREEN',
+    'Anker',
     'Baseus',
-    'NAVIFORCE',
-    'Lenovo',
-    'Zeblaze',
-    'YAGE',
+    'WIWU',
+    'Mcdodo',
+    'Hoco',
+    'Ulanzi',
+    'Joyroom',
+    'Borofone',
+    'ACEFAST',
+    'Ldnio',
+    'Remax',
     'Awei',
+    'HAVIT',
+    'CUKTECH',
+    'Hagibis',
+    'Nillkin',
+    'Ringke',
+    'Pitaka',
+    'Benks',
+    'Momax',
+    'X-Level',
+    'XUNDD',
+    'Blueo',
+    'ESR',
+    'Casio',
+    'Fastrack',
+    'Sonata',
+    'Poedagar',
+    'Timex',
+    'Seiko',
+    'Romanson',
+    'SKMEI',
+    'NAVIFORCE',
+    'Curren',
+    'OLEVS',
+    'SAMS',
+    'Xiaomi',
+    'Redmi',
+    'Haylou',
+    'Oraimo',
+    'Zeblaze',
+    'Huawei',
+    'Honor',
+    'OnePlus',
+    'COLMI',
+    'Kemei',
+    'Enchen',
+    'VGR',
+    'Philips',
+    'Braun',
+    'Yuwell',
+    'DJI',
+    'Insta360',
+    'SJCAM',
+    'Ausek',
+    'Foscam',
+    'HIVE',
+    'FIFINE',
+    'OZUKO',
+    'BANGE',
+    'Arctic Hunter',
+    'Jmary',
+    'Plokama',
+    'NeePho',
+    'TOKQI',
+    'SeeAudio',
+    'ZiiGaat',
+    'TANCHJIM',
+    'COZOY',
+    'Beats',
+    'Sony',
+    'JBL',
+    'Bose',
+    'Nothing',
+    'CMF',
+    'Rapoo',
+    'COUGAR',
+    'ASUS',
+    'Dell',
+    'Deli',
+    'YAGE',
+    'QCY',
+    'KZ',
     'QKZ',
+    'UiiSii',
+    'Wavefun',
+    'Binge',
+    'Ulex',
+    'Lenovo',
     'BIOAQUA',
     'PLEXTONE',
     'Apexel',
-    'OLEVS'
+    'Marsriva',
+    'SAKO',
+    'TQIU',
+    'LG',
+    'W-KING',
+    'Valdus',
+    'MEMO',
+    'PIVA',
+    'COTECi',
+    'Foneng',
+    'Luucco',
+    'CARTEKK',
+    'Charome',
+    'DexGen',
+    'ZAYAN',
+    'Supermoon',
+    'JYSUPER',
+    'Q&Q',
+    'SKE',
+    'KFI',
+    'XO'
   ];
 
   const lower = title.toLowerCase();
   const matched = knownBrands.find((b) => lower.startsWith(b.toLowerCase()));
   if (matched) return matched;
+  if (lower.startsWith('for dji ')) return 'DJI';
   const firstWord = title.split(/\s+/)[0] || 'Shopz BD';
-  return firstWord.replace(/[^a-zA-Z0-9-]/g, '') || 'Shopz BD';
+  return firstWord.replace(/[^a-zA-Z0-9&-]/g, '') || 'Shopz BD';
 }
 
 function buildCsvProductId(link: string, title: string, idx: number): string {
@@ -2243,20 +2351,24 @@ export function parseShopzScraperCsvRecords(csvText: string, defaultBdtRate = 12
     const isSpecificProductUrl = /^https:\/\/(?:www\.)?shopz\.com\.bd\/product\/[^/?#]+/i.test(affiliateUrl);
     const urlKind: 'product' | 'portal' = isSpecificProductUrl ? 'product' : 'portal';
 
-    const rawBrand = isPaginatedProductExport
+    const rawBrandCandidate = isPaginatedProductExport
       ? iDirectBrand >= 0
         ? (cols[iDirectBrand] || '').trim()
         : ''
       : iLegacyBrand >= 0
       ? (cols[iLegacyBrand] || '').trim()
       : '';
-    const brand = rawBrand || extractBrand(title);
+    const brandLooksInvalid =
+      !rawBrandCandidate ||
+      /[৳$€£]|\bbdt\b|^[\d.,%\s+-]+$/i.test(rawBrandCandidate);
+    const brand = brandLooksInvalid ? extractBrand(title) : rawBrandCandidate;
 
     let rawBdt = 0;
     let rawOrigBdt = 0;
     let extraTag = '';
     if (isPaginatedProductExport) {
-      const parsedPrices = parseCombinedBdtPricePair(cols[iDirectPrice] || '');
+      const priceSource = (cols[iDirectPrice] || '').trim() || (rawBrandCandidate.includes('৳') ? rawBrandCandidate : '');
+      const parsedPrices = parseCombinedBdtPricePair(priceSource);
       rawBdt = parsedPrices.currentBdt;
       rawOrigBdt = parsedPrices.originalBdt;
       const rawExtra = iDirectExtra >= 0 ? (cols[iDirectExtra] || '').trim() : '';
