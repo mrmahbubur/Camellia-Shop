@@ -478,18 +478,25 @@ test('All_Products___Shopz paginated CSV imports all 625 Shopz BD products with 
   if (fs.existsSync(bloggerCatalogPath)) {
     const blogger = JSON.parse(fs.readFileSync(bloggerCatalogPath, 'utf8')) as {
       count: number;
-      products: Array<{ store: string; affiliateUrl: string; urlKind: string }>;
+      products: Array<{ id: string; store: string; affiliateUrl: string; urlKind: string; image: string }>;
     };
     const bloggerShopz = blogger.products.filter((p) => p.store === 'Shopz BD');
-    assert.equal(bloggerShopz.length, 625);
+    assert.equal(bloggerShopz.length, 685);
+    assert.equal(
+      new Set(bloggerShopz.map((p) => p.affiliateUrl.toLowerCase())).size,
+      685,
+      'Expected 685 unique Shopz BD product URLs in blogger/catalog.json'
+    );
     assert.ok(
       bloggerShopz.every(
         (p) =>
           p.urlKind === 'product' &&
           p.affiliateUrl.startsWith('https://www.shopz.com.bd/product/') &&
-          p.affiliateUrl.endsWith('?ref=mahbubur-rahman-shahin')
+          p.affiliateUrl.endsWith('?ref=mahbubur-rahman-shahin') &&
+          typeof p.image === 'string' &&
+          p.image.startsWith('https://')
       ),
-      'Expected all 625 Shopz BD products in blogger/catalog.json to use specific ?ref=mahbubur-rahman-shahin product URLs'
+      'Expected all 685 Shopz BD products in blogger/catalog.json to use specific ?ref=mahbubur-rahman-shahin product URLs and https images'
     );
   }
 });
