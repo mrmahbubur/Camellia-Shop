@@ -7,7 +7,6 @@ import monitorArmImg from '../assets/images/product_monitor_arm_1792314478188.jp
 import mouseMxImg from '../assets/images/amazon_mouse_mx_1792276213882.jpg';
 import screenbarLightImg from '../assets/images/amazon_screenbar_light_1792276214090.jpg';
 import heroWorkspaceImg from '../assets/images/mrs_hero_workspace_1792262853659.jpg';
-import cloudServerImg from '../assets/images/product_cloud_server_1794916703257.jpg';
 import shopzCsvRaw from '../../public/assets/aistudio/my-affiliate-links-mahbubur-rahman-shahin_937a8a27.csv?raw';
 import productImageManifest from './productImageManifest.json' with { type: 'json' };
 
@@ -19,8 +18,6 @@ import {
   AMAZON_STORE_URL,
   AMAZON_LINK_SHORT,
   SHOPZ_REF_BASE,
-  EXONHOST_AFFILIATE_URL,
-  BANGLASHOPPERS_AFFILIATE_URL,
   ILLIN_AFFILIATE_URL,
   STARTECH_AFFILIATE_URL,
   STARTECH_TRACKING_PARAM,
@@ -49,8 +46,6 @@ export {
   AMAZON_STORE_URL,
   AMAZON_LINK_SHORT,
   SHOPZ_REF_BASE,
-  EXONHOST_AFFILIATE_URL,
-  BANGLASHOPPERS_AFFILIATE_URL,
   ILLIN_AFFILIATE_URL,
   STARTECH_AFFILIATE_URL,
   STARTECH_TRACKING_PARAM,
@@ -76,8 +71,7 @@ export const IMAGE_ASSET_MAP: Record<ImageKey, string> = {
   deskMat: deskMatImg,
   headphoneStand: headphoneStandImg,
   heroWorkspace: heroWorkspaceImg,
-  growthBundle: growthBundleImg,
-  cloudServer: cloudServerImg
+  growthBundle: growthBundleImg
 };
 
 const PRODUCT_IMAGE_MANIFEST = productImageManifest as Record<string, string>;

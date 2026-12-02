@@ -5,8 +5,6 @@ import {
   ProductCategory,
   UNIFIED_PRODUCTS,
   SHOPZ_REF_BASE,
-  EXONHOST_AFFILIATE_URL,
-  BANGLASHOPPERS_AFFILIATE_URL,
   ILLIN_AFFILIATE_URL,
   STARTECH_AFFILIATE_URL,
   RELEVA_HOME_URL
@@ -123,12 +121,12 @@ const DEFAULT_STOREFRONT_COPY: StorefrontCopyConfig = {
     'Camellia Shop · Curated Tech, Watches, Skincare, Jewelry, Fashion & Partner Stores incl. Amazon & AliExpress',
   heroTitle: 'Curated Tech, Watches, Skincare, Fashion, Jewelry & Partner Stores.',
   heroSubtitle:
-    'Shop workspace electronics, COLMI smartwatches, skincare, home essentials, fashion, jewelry, toys, and cloud hosting across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, BanglaShoppers, Illin BD, and ExonHost.',
-  storeTitle: 'Shop Workspace Gear, Smartwatches, Skincare, Fashion, Jewelry & Hosting',
+    'Shop workspace electronics, COLMI smartwatches, skincare, home essentials, fashion, jewelry, and toys across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, and Illin BD.',
+  storeTitle: 'Shop Workspace Gear, Smartwatches, Skincare, Fashion & Jewelry',
   storeSubtitle:
-    'Explore electronics, Bluetooth calling smartwatches, authentic skincare, fashion, jewelry, toys, home appliances, and hosting across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, BanglaShoppers, Illin BD, and ExonHost.',
+    'Explore electronics, Bluetooth calling smartwatches, authentic skincare, fashion, jewelry, toys, and home appliances across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, and Illin BD.',
   checkoutNotice:
-    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Amazon, AliExpress, Shopz BD, Star Tech, BanglaShoppers, Illin BD, Releva BD, or ExonHost.',
+    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Amazon, AliExpress, Shopz BD, Star Tech, Illin BD, or Releva BD.',
   seoDescription: DEFAULT_SEO_DESCRIPTION
 };
 
@@ -206,8 +204,6 @@ interface ProductsContextType {
   eventPromos: EventPromoCreative[];
   shopzStoreUrl: string;
   relevaStoreUrl: string;
-  exonhostStoreUrl: string;
-  banglashoppersStoreUrl: string;
   illinStoreUrl: string;
   startechStoreUrl: string;
   affiliateTag: string;
@@ -854,8 +850,6 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         eventPromos,
         shopzStoreUrl: SHOPZ_REF_BASE,
         relevaStoreUrl: RELEVA_HOME_URL,
-        exonhostStoreUrl: EXONHOST_AFFILIATE_URL,
-        banglashoppersStoreUrl: BANGLASHOPPERS_AFFILIATE_URL,
         illinStoreUrl: ILLIN_AFFILIATE_URL,
         startechStoreUrl: STARTECH_AFFILIATE_URL,
         affiliateTag: activeAmazonTag,

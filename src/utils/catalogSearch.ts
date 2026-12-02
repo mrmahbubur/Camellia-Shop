@@ -39,10 +39,8 @@ export const STORE_CATEGORIES: ProductCategory[] = [
   'Amazon Fashion & Jewelry',
   'Shopz BD Tech Deals',
   'Star Tech BD Gadgets',
-  'BanglaShoppers Beauty',
   'Illin BD Home & Tech',
   'Releva BD Picks',
-  'Cloud Hosting & Domains',
   'AliExpress Global Picks'
 ];
 
@@ -51,17 +49,15 @@ export const PARTNER_STORE_LIST: PartnerStoreOrigin[] = [
   'AliExpress',
   'Shopz BD',
   'Star Tech',
-  'BanglaShoppers',
   'Illin BD',
-  'Releva BD',
-  'ExonHost'
+  'Releva BD'
 ];
 
 export const POPULAR_SEARCH_TERMS: string[] = [
   'Smartwatch',
   'POEDAGAR Watch',
   'Wireless Earbuds',
-  'COSRX',
+  'Necklace',
   'Gaming Laptop',
   'Portable Fan',
   'Coffee Maker',

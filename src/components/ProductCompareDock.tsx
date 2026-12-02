@@ -21,10 +21,8 @@ export const ProductCompareDock: React.FC<ProductCompareDockProps> = ({
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const getStoreCtaClasses = (originStore: EcomProduct['originStore']) => {
-    if (originStore === 'ExonHost') return 'bg-sky-500 hover:bg-sky-400 text-slate-950';
     if (originStore === 'AliExpress') return 'bg-red-600 hover:bg-red-500 text-white';
     if (originStore === 'Shopz BD') return 'bg-emerald-500 hover:bg-emerald-400 text-slate-950';
-    if (originStore === 'BanglaShoppers') return 'bg-rose-500 hover:bg-rose-400 text-white';
     if (originStore === 'Illin BD') return 'bg-cyan-400 hover:bg-cyan-300 text-slate-950';
     if (originStore === 'Star Tech') return 'bg-orange-600 hover:bg-orange-500 text-white';
     if (originStore === 'Releva BD') return 'bg-teal-500 hover:bg-teal-400 text-slate-950';
@@ -300,14 +298,10 @@ export const ProductCompareDock: React.FC<ProductCompareDockProps> = ({
                           rel="nofollow sponsored noopener noreferrer"
                           onClick={() => recordAffiliateClick(p.id, p.originStore, p.category)}
                           className={`inline-flex items-center justify-center gap-1.5 px-3 min-h-[44px] py-2 font-bold rounded-lg text-xs shadow-xs whitespace-nowrap ${
-                            p.originStore === 'ExonHost'
-                              ? 'bg-sky-500 hover:bg-sky-400 text-slate-950'
-                              : p.originStore === 'AliExpress'
+                            p.originStore === 'AliExpress'
                               ? 'bg-red-600 hover:bg-red-500 text-white'
                               : p.originStore === 'Shopz BD'
                               ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
-                              : p.originStore === 'BanglaShoppers'
-                              ? 'bg-rose-500 hover:bg-rose-400 text-white'
                               : p.originStore === 'Illin BD'
                               ? 'bg-cyan-400 hover:bg-cyan-300 text-slate-950'
                               : p.originStore === 'Star Tech'

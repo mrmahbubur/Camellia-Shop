@@ -4,10 +4,8 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
-  Cloud,
   Compass,
   Cpu,
-  Droplets,
   ExternalLink,
   Grid,
   Headphones,
@@ -106,7 +104,7 @@ const DEFAULT_QUICK_FILTER_TERMS = [
   'Necklace',
   'Smartwatch',
   'POEDAGAR Watch',
-  'COSRX',
+  'Hair Straightener',
   'Wireless Earbuds',
   'Portable Fan',
   'Laptop',
@@ -128,10 +126,8 @@ const PARTNER_PLATFORM_BUTTONS: ReadonlyArray<{
   { name: 'AliExpress', activeClass: 'bg-red-600 text-white' },
   { name: 'Shopz BD', activeClass: 'bg-emerald-500 text-slate-950' },
   { name: 'Star Tech', activeClass: 'bg-orange-600 text-white' },
-  { name: 'BanglaShoppers', activeClass: 'bg-rose-500 text-white' },
   { name: 'Illin BD', activeClass: 'bg-cyan-400 text-slate-950' },
-  { name: 'Releva BD', activeClass: 'bg-teal-400 text-slate-950' },
-  { name: 'ExonHost', activeClass: 'bg-sky-400 text-slate-950' }
+  { name: 'Releva BD', activeClass: 'bg-teal-400 text-slate-950' }
 ];
 
 function renderStoreIcon(store: PartnerStoreOrigin, className: string) {
@@ -144,10 +140,6 @@ function renderStoreIcon(store: PartnerStoreOrigin, className: string) {
       return <Building2 className={className} />;
     case 'Releva BD':
       return <Layers className={className} />;
-    case 'ExonHost':
-      return <Cloud className={className} />;
-    case 'BanglaShoppers':
-      return <Droplets className={className} />;
     case 'Illin BD':
       return <Zap className={className} />;
     case 'Star Tech':
@@ -348,7 +340,7 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
               aria-expanded={showPartnerRail}
               className="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
             >
-              <span>{showPartnerRail ? 'Hide Stores' : 'Show Stores (8)'}</span>
+              <span>{showPartnerRail ? 'Hide Stores' : 'Show Stores (6)'}</span>
               {showPartnerRail ? (
                 <ChevronUp className="w-3.5 h-3.5 opacity-70" />
               ) : (
@@ -454,10 +446,8 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
               const isAmazonFashionTab = c === 'Amazon Fashion & Jewelry';
               const isShopzTab = c === 'Shopz BD Tech Deals';
               const isStarTechTab = c === 'Star Tech BD Gadgets';
-              const isBanglaShoppersTab = c === 'BanglaShoppers Beauty';
               const isIllinTab = c === 'Illin BD Home & Tech';
               const isRelevaTab = c === 'Releva BD Picks';
-              const isCloudTab = c === 'Cloud Hosting & Domains';
               const isAliExpressTab = c === 'AliExpress Global Picks';
               const isMegaStoreTab = c === 'All Departments (Mega Store)';
 
@@ -469,14 +459,10 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
                 ? 'text-emerald-600 dark:text-emerald-400'
                 : isStarTechTab
                 ? 'text-orange-600 dark:text-orange-400'
-                : isBanglaShoppersTab
-                ? 'text-rose-600 dark:text-rose-400'
                 : isIllinTab
                 ? 'text-cyan-600 dark:text-cyan-400'
                 : isRelevaTab
                 ? 'text-teal-600 dark:text-teal-400'
-                : isCloudTab
-                ? 'text-sky-600 dark:text-sky-400'
                 : isAliExpressTab
                 ? 'text-red-600 dark:text-red-400'
                 : 'text-slate-500 dark:text-slate-400';
@@ -498,14 +484,10 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
                   {isAliExpressTab && (
                     <ShoppingBag className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />
                   )}
-                  {isBanglaShoppersTab && (
-                    <Droplets className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />
-                  )}
                   {isStarTechTab && <Watch className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
                   {(isShopzTab || isRelevaTab || isIllinTab) && (
                     <Building2 className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />
                   )}
-                  {isCloudTab && <Cloud className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
                   {c.includes('Audio') && (
                     <Headphones className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />
                   )}

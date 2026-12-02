@@ -36,10 +36,8 @@ export type ProductCategory =
   | 'Amazon Fashion & Jewelry'
   | 'Shopz BD Tech Deals'
   | 'Releva BD Picks'
-  | 'BanglaShoppers Beauty'
   | 'Illin BD Home & Tech'
   | 'Star Tech BD Gadgets'
-  | 'Cloud Hosting & Domains'
   | 'AliExpress Global Picks';
 
 export type ImageKey =
@@ -51,8 +49,7 @@ export type ImageKey =
   | 'deskMat'
   | 'headphoneStand'
   | 'heroWorkspace'
-  | 'growthBundle'
-  | 'cloudServer';
+  | 'growthBundle';
 
 export interface CatalogRecord {
   id: string;
@@ -93,8 +90,6 @@ export const AMAZON_STORE_URL = AMAZON_AFFILIATE_URL;
 export const AMAZON_LINK_SHORT = AMAZON_AFFILIATE_URL;
 export const SHOPZ_REF_BASE = 'https://www.shopz.com.bd/?ref=mahbubur-rahman-shahin';
 export const SHOPZ_PRODUCTS_REF_URL = 'https://www.shopz.com.bd/products?ref=mahbubur-rahman-shahin';
-export const EXONHOST_AFFILIATE_URL = 'https://my.exonhost.com/affiliate?aff=5993';
-export const BANGLASHOPPERS_AFFILIATE_URL = 'https://www.banglashoppers.com/r/4ehxtB1p/';
 export const ILLIN_AFFILIATE_URL = 'https://www.illin.com.bd/40989';
 export const STARTECH_TRACKING_PARAM = '6ad935b5df200';
 export const STARTECH_AFFILIATE_URL = `https://www.startech.com.bd/?tracking=${STARTECH_TRACKING_PARAM}`;
@@ -551,279 +546,6 @@ const RAW_CURATED_CATALOG_RECORDS: CatalogRecord[] = [
 
   // --- 48 RELEVA BD PRODUCTS IMPORTED FROM releva_products_tracked_373c44f5.csv ---
   ...(relevaCatalogRaw as CatalogRecord[]),
-
-  // --- 3 EXONHOST CLOUD HOSTING & DOMAIN PLANS ---
-  {
-    id: 'exonhost-turbo-nvme',
-    title: 'ExonHost Shared & Turbo NVMe Web Hosting',
-    brand: 'ExonHost',
-    category: 'Cloud Hosting & Domains',
-    department: 'Cloud Hosting & Domains',
-    sourceType: 'linked-shop',
-    price: 0,
-    priceStatus: 'live-at-partner',
-    badge: 'ExonHost',
-    primeEligible: false,
-    deliveryEstimate: 'Instant setup via ExonHost',
-    affiliateUrl: EXONHOST_AFFILIATE_URL,
-    urlKind: 'portal',
-    imageKey: 'cloudServer',
-    secondaryImageKey: 'heroWorkspace',
-    imageIsIllustrative: true,
-    description:
-      'LiteSpeed + LSCache web hosting with unlimited Let’s Encrypt SSL, JetBackup daily backups, CloudLinux CageFS security, and BDIX or international servers.',
-    highlights: [
-      'LiteSpeed Web Server + LSCache & unlimited Let’s Encrypt SSL',
-      'JetBackup daily automated backups & CloudLinux CageFS security',
-      'BDIX (Dhaka) & international data center options available'
-    ],
-    specs: [
-      { label: 'Partner', value: 'ExonHost' },
-      { label: 'Stack', value: 'LiteSpeed + LSCache · CloudLinux' },
-      { label: 'Backups & SSL', value: 'JetBackup Daily · Free SSL' },
-      { label: 'Price', value: 'Check live plan rates on ExonHost' }
-    ],
-    originStore: 'ExonHost',
-    tags: ['hosting', 'web', 'cloud', 'domains', 'bangladesh']
-  },
-  {
-    id: 'exonhost-managed-wp',
-    title: 'ExonHost WordPress Hosting & LSCache Plans',
-    brand: 'ExonHost',
-    category: 'Cloud Hosting & Domains',
-    department: 'Cloud Hosting & Domains',
-    sourceType: 'linked-shop',
-    price: 0,
-    priceStatus: 'live-at-partner',
-    badge: 'ExonHost',
-    primeEligible: false,
-    deliveryEstimate: 'Instant setup via ExonHost',
-    affiliateUrl: EXONHOST_AFFILIATE_URL,
-    urlKind: 'portal',
-    imageKey: 'cloudServer',
-    secondaryImageKey: 'growthBundle',
-    imageIsIllustrative: true,
-    description:
-      'WordPress-optimized hosting featuring Softaculous 1-click installer, WP Manager, LSCache acceleration, PHP selector (5.6–8.x), and free site migration.',
-    highlights: [
-      'Softaculous 1-click WordPress setup & WP Manager tools',
-      'LSCache acceleration & complimentary website migration',
-      'Flexible PHP versions & CageFS + DDoS filtering'
-    ],
-    specs: [
-      { label: 'Partner', value: 'ExonHost' },
-      { label: 'Tools', value: 'Softaculous · WordPress Manager' },
-      { label: 'Protection', value: 'CageFS + 20 Gbps+ DDoS Filtering' },
-      { label: 'Price', value: 'Check live plan rates on ExonHost' }
-    ],
-    originStore: 'ExonHost',
-    tags: ['hosting', 'wordpress', 'web', 'cloud']
-  },
-  {
-    id: 'exonhost-domain-bundle',
-    title: 'ExonHost KVM NVMe VPS & Domain Registration',
-    brand: 'ExonHost',
-    category: 'Cloud Hosting & Domains',
-    department: 'Cloud Hosting & Domains',
-    sourceType: 'linked-shop',
-    price: 0,
-    priceStatus: 'live-at-partner',
-    badge: 'ExonHost',
-    primeEligible: false,
-    deliveryEstimate: 'Instant setup via ExonHost',
-    affiliateUrl: EXONHOST_AFFILIATE_URL,
-    urlKind: 'portal',
-    imageKey: 'cloudServer',
-    secondaryImageKey: 'deskMat',
-    imageIsIllustrative: true,
-    description:
-      'Linux KVM NVMe VPS (BDIX & global nodes) with full root SSH access, dedicated static IPv4, weekly snapshots, and domain registration via ExonHost.',
-    highlights: [
-      'Dedicated NVMe storage, full root SSH access & static IPv4',
-      'BDIX low-latency routing and global data center nodes',
-      'Top-level domain registration & weekly server snapshots'
-    ],
-    specs: [
-      { label: 'Partner', value: 'ExonHost' },
-      { label: 'Virtualization', value: 'Linux KVM · NVMe SSD · Root SSH' },
-      { label: 'Nodes', value: 'BDIX (Dhaka) & International' },
-      { label: 'Price', value: 'Check live rates on ExonHost' }
-    ],
-    originStore: 'ExonHost',
-    tags: ['hosting', 'domains', 'vps', 'web']
-  },
-
-  // --- 5 BANGLASHOPPERS REAL SKINCARE & BEAUTY PRODUCTS ---
-  {
-    id: 'bs-some-by-mi-miracle-serum',
-    title: 'Some By Mi AHA.BHA.PHA 30 Days Miracle Serum (50ml)',
-    brand: 'Some By Mi',
-    category: 'BanglaShoppers Beauty',
-    department: 'BanglaShoppers Beauty',
-    sourceType: 'linked-shop',
-    price: 0,
-    nativeCurrency: 'BDT',
-    priceStatus: 'live-at-partner',
-    badge: 'BanglaShoppers',
-    primeEligible: false,
-    deliveryEstimate: 'Authentic skincare delivery in Bangladesh via BanglaShoppers',
-    affiliateUrl: BANGLASHOPPERS_AFFILIATE_URL,
-    urlKind: 'portal',
-    imageKey: 'growthBundle',
-    secondaryImageKey: 'deskMat',
-    imageIsIllustrative: false,
-    description:
-      'Dual-layer AHA, BHA, and PHA soothing serum with tea tree leaf water and Centella Asiatica extract, available on BanglaShoppers.',
-    highlights: [
-      'Authentic Korean skincare distributed via BanglaShoppers',
-      '50ml bottle with gentle exfoliating AHA/BHA/PHA blend & tea tree calm care',
-      'Check live pricing, discount campaigns & Bangladesh delivery on BanglaShoppers'
-    ],
-    specs: [
-      { label: 'Brand', value: 'Some By Mi' },
-      { label: 'Volume', value: '50 ml' },
-      { label: 'Origin', value: 'South Korea' },
-      { label: 'Retailer', value: 'BanglaShoppers' }
-    ],
-    originStore: 'BanglaShoppers',
-    tags: ['skincare', 'serum', 'some by mi', 'banglashoppers', 'beauty', 'bangladesh']
-  },
-  {
-    id: 'bs-cosrx-propolis-toner',
-    title: 'COSRX Full Fit Propolis Synergy Toner (150ml)',
-    brand: 'COSRX',
-    category: 'BanglaShoppers Beauty',
-    department: 'BanglaShoppers Beauty',
-    sourceType: 'linked-shop',
-    price: 0,
-    nativeCurrency: 'BDT',
-    priceStatus: 'live-at-partner',
-    badge: 'BanglaShoppers',
-    primeEligible: false,
-    deliveryEstimate: 'Authentic skincare delivery in Bangladesh via BanglaShoppers',
-    affiliateUrl: BANGLASHOPPERS_AFFILIATE_URL,
-    urlKind: 'portal',
-    imageKey: 'growthBundle',
-    secondaryImageKey: 'deskMat',
-    imageIsIllustrative: false,
-    description:
-      'Hydrating daily toner formulated with 72.6% black bee propolis extract and 10% honey extract for smooth skin barrier support.',
-    highlights: [
-      '150ml alcohol-free nourishing K-beauty toner available at BanglaShoppers',
-      'Formulated with propolis and honey extracts for lightweight hydration',
-      'Live price, stock & nationwide shipping confirmed on BanglaShoppers'
-    ],
-    specs: [
-      { label: 'Brand', value: 'COSRX' },
-      { label: 'Volume', value: '150 ml' },
-      { label: 'Key Ingredient', value: 'Black Bee Propolis & Honey Extract' },
-      { label: 'Retailer', value: 'BanglaShoppers' }
-    ],
-    originStore: 'BanglaShoppers',
-    tags: ['skincare', 'toner', 'cosrx', 'banglashoppers', 'beauty', 'bangladesh']
-  },
-  {
-    id: 'bs-missha-aqua-sun-gel',
-    title: 'Missha All Around Safe Block Aqua Sun Gel SPF50+ / PA++++ (50ml)',
-    brand: 'Missha',
-    category: 'BanglaShoppers Beauty',
-    department: 'BanglaShoppers Beauty',
-    sourceType: 'linked-shop',
-    price: 0,
-    nativeCurrency: 'BDT',
-    priceStatus: 'live-at-partner',
-    badge: 'BanglaShoppers',
-    primeEligible: false,
-    deliveryEstimate: 'Authentic skincare delivery in Bangladesh via BanglaShoppers',
-    affiliateUrl: BANGLASHOPPERS_AFFILIATE_URL,
-    urlKind: 'portal',
-    imageKey: 'growthBundle',
-    secondaryImageKey: 'deskMat',
-    imageIsIllustrative: false,
-    description:
-      'Lightweight cooling water-gel sunscreen offering SPF50+ PA++++ broad-spectrum protection with zero white cast.',
-    highlights: [
-      'Fast-absorbing gel finish suitable for humid weather & daily wear',
-      'Glacier water & ice plant extracts refresh skin without stickiness',
-      'Verify live availability and promotional offers on BanglaShoppers'
-    ],
-    specs: [
-      { label: 'Brand', value: 'Missha' },
-      { label: 'Protection', value: 'SPF50+ / PA++++' },
-      { label: 'Volume', value: '50 ml' },
-      { label: 'Retailer', value: 'BanglaShoppers' }
-    ],
-    originStore: 'BanglaShoppers',
-    tags: ['sunscreen', 'sunblock', 'missha', 'banglashoppers', 'skincare', 'beauty']
-  },
-  {
-    id: 'bs-neutrogena-ultra-sheer',
-    title: 'Neutrogena Ultra Sheer Dry-Touch Sunscreen SPF 55 (88ml)',
-    brand: 'Neutrogena',
-    category: 'BanglaShoppers Beauty',
-    department: 'BanglaShoppers Beauty',
-    sourceType: 'linked-shop',
-    price: 0,
-    nativeCurrency: 'BDT',
-    priceStatus: 'live-at-partner',
-    badge: 'BanglaShoppers',
-    primeEligible: false,
-    deliveryEstimate: 'Authentic skincare delivery in Bangladesh via BanglaShoppers',
-    affiliateUrl: BANGLASHOPPERS_AFFILIATE_URL,
-    urlKind: 'portal',
-    imageKey: 'growthBundle',
-    secondaryImageKey: 'deskMat',
-    imageIsIllustrative: false,
-    description:
-      'Non-greasy, water-resistant SPF 55 broad-spectrum UVA/UVB sunscreen with Dry-Touch matte finish, stocked at BanglaShoppers.',
-    highlights: [
-      'Helioplex broad-spectrum UVA/UVB protection; water-resistant up to 80 minutes',
-      'Oil-free, non-comedogenic dry-touch matte formula for face and body',
-      'Check live BanglaShoppers price & showroom/home delivery options'
-    ],
-    specs: [
-      { label: 'Brand', value: 'Neutrogena' },
-      { label: 'Protection', value: 'Broad Spectrum SPF 55' },
-      { label: 'Volume', value: '88 ml (3 fl oz)' },
-      { label: 'Retailer', value: 'BanglaShoppers' }
-    ],
-    originStore: 'BanglaShoppers',
-    tags: ['sunscreen', 'neutrogena', 'banglashoppers', 'skincare', 'beauty']
-  },
-  {
-    id: 'bs-body-shop-vitamin-e',
-    title: 'The Body Shop Vitamin E Moisture Day Cream (50ml)',
-    brand: 'The Body Shop',
-    category: 'BanglaShoppers Beauty',
-    department: 'BanglaShoppers Beauty',
-    sourceType: 'linked-shop',
-    price: 0,
-    nativeCurrency: 'BDT',
-    priceStatus: 'live-at-partner',
-    badge: 'BanglaShoppers',
-    primeEligible: false,
-    deliveryEstimate: 'Authentic skincare delivery in Bangladesh via BanglaShoppers',
-    affiliateUrl: BANGLASHOPPERS_AFFILIATE_URL,
-    urlKind: 'portal',
-    imageKey: 'growthBundle',
-    secondaryImageKey: 'deskMat',
-    imageIsIllustrative: false,
-    description:
-      'Everyday hydrating day cream enriched with natural-origin Vitamin E and hyaluronic acid for 48-hour moisture lock.',
-    highlights: [
-      'Lightweight fast-absorbing day moisturizer suitable for all skin types',
-      'Official The Body Shop skincare curated through BanglaShoppers',
-      'Verify latest price & nationwide BD courier delivery on BanglaShoppers'
-    ],
-    specs: [
-      { label: 'Brand', value: 'The Body Shop' },
-      { label: 'Volume', value: '50 ml' },
-      { label: 'Formula', value: 'Vitamin E & Bio-Fermented Hyaluronic Acid' },
-      { label: 'Retailer', value: 'BanglaShoppers' }
-    ],
-    originStore: 'BanglaShoppers',
-    tags: ['moisturizer', 'cream', 'the body shop', 'banglashoppers', 'skincare', 'beauty']
-  },
 
   // --- 5 ILLIN BD REAL LIVE HOME & GADGET PRODUCTS ---
   {
@@ -1655,7 +1377,7 @@ const RAW_CURATED_CATALOG_RECORDS: CatalogRecord[] = [
     affiliateUrl: ILLIN_AFFILIATE_URL,
     urlKind: 'portal',
     imageKey: 'growthBundle',
-    secondaryImageKey: 'cloudServer',
+    secondaryImageKey: 'heroWorkspace',
     imageIsIllustrative: false,
     description:
       'Bangladesh affiliate and reseller platform connected to 3,900+ Illin BD consumer products with bKash, Nagad, Rocket & bank payouts and a 100 Tk onboarding credit.',
@@ -1688,8 +1410,8 @@ const RAW_CURATED_CATALOG_RECORDS: CatalogRecord[] = [
     deliveryEstimate: 'Instant registration & tracking dashboard via Illin BD',
     affiliateUrl: ILLIN_AFFILIATE_URL,
     urlKind: 'portal',
-    imageKey: 'cloudServer',
-    secondaryImageKey: 'growthBundle',
+    imageKey: 'growthBundle',
+    secondaryImageKey: 'deskMat',
     imageIsIllustrative: false,
     description:
       'Mobile-ready link tracking, real-time sales performance analytics, and guided affiliate onboarding connected with Illin BD & Jibonpata IT Limited (Dhaka).',

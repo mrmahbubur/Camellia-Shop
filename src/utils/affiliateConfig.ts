@@ -8,8 +8,6 @@ import {
   AMAZON_LINK_ID,
   AMAZON_LINK_SHORT,
   AMAZON_STORE_URL,
-  BANGLASHOPPERS_AFFILIATE_URL,
-  EXONHOST_AFFILIATE_URL,
   ILLIN_AFFILIATE_URL,
   RELEVA_HOME_URL,
   SHOPZ_REF_BASE,
@@ -407,14 +405,12 @@ export function resolvePartnerProductUrl({
   const aliCategoryKey = resolveAliExpressCategoryKeyForId(productId);
 
   if (!trimmed || isBlockedAffiliateUrl(trimmed)) {
-    if (originStore === 'ExonHost') return EXONHOST_AFFILIATE_URL;
     if (originStore === 'AliExpress') {
       return (
         (aliCategoryKey && resolvedAffiliate.aliexpress.categories[aliCategoryKey]) ||
         resolvedAffiliate.aliexpress.portalUrl
       );
     }
-    if (originStore === 'BanglaShoppers') return BANGLASHOPPERS_AFFILIATE_URL;
     if (originStore === 'Illin BD') return ILLIN_AFFILIATE_URL;
     if (originStore === 'Star Tech') return STARTECH_AFFILIATE_URL;
     if (originStore === 'Releva BD') {
@@ -437,10 +433,6 @@ export function resolvePartnerProductUrl({
     const sep = trimmed.includes('?') ? '&' : '?';
     return `${trimmed}${sep}tracking=${STARTECH_TRACKING_PARAM}`;
   }
-  if (originStore === 'BanglaShoppers' || trimmed.includes('banglashoppers.com')) {
-    if (!trimmed.toLowerCase().includes('banglashoppers.com')) return BANGLASHOPPERS_AFFILIATE_URL;
-    return trimmed.includes('/r/4ehxtB1p') ? trimmed : BANGLASHOPPERS_AFFILIATE_URL;
-  }
   if (
     originStore === 'Illin BD' ||
     trimmed.includes('illin.com.bd') ||
@@ -453,10 +445,6 @@ export function resolvePartnerProductUrl({
   if (originStore === 'Releva BD' || trimmed.includes('releva.com.bd')) {
     if (!trimmed.toLowerCase().includes('releva.com.bd')) return RELEVA_HOME_URL;
     return normalizeRelevaAffiliateUrl(trimmed, urlKind);
-  }
-  if (originStore === 'ExonHost' || trimmed.includes('exonhost.com')) {
-    if (!trimmed.toLowerCase().includes('exonhost.com')) return EXONHOST_AFFILIATE_URL;
-    return trimmed.includes('aff=') ? trimmed : EXONHOST_AFFILIATE_URL;
   }
   if (originStore === 'Shopz BD' || trimmed.includes('shopz.com.bd')) {
     if (!trimmed.toLowerCase().includes('shopz.com.bd')) return SHOPZ_REF_BASE;
@@ -498,9 +486,7 @@ export function inferPartnerStoreFromUrl(rawUrl?: string): PartnerStoreOrigin | 
   if (lower.includes('shopz.com.bd')) return 'Shopz BD';
   if (lower.includes('startech.com.bd')) return 'Star Tech';
   if (lower.includes('releva.com.bd')) return 'Releva BD';
-  if (lower.includes('banglashoppers.com')) return 'BanglaShoppers';
   if (lower.includes('illin.com.bd') || lower.includes('sohojaffiliates.com')) return 'Illin BD';
-  if (lower.includes('exonhost.com')) return 'ExonHost';
   return undefined;
 }
 
@@ -514,9 +500,7 @@ export function normalizePartnerStoreName(
   if (clean === 'Shopz BD') return 'Shopz BD';
   if (clean === 'Star Tech') return 'Star Tech';
   if (clean === 'Releva BD') return 'Releva BD';
-  if (clean === 'BanglaShoppers') return 'BanglaShoppers';
   if (clean === 'Illin BD' || clean === 'Sohoj Affiliates') return 'Illin BD';
-  if (clean === 'ExonHost') return 'ExonHost';
   return inferPartnerStoreFromUrl(fallbackUrl);
 }
 
@@ -536,12 +520,8 @@ export function resolveStorePortalUrl(
       return STARTECH_AFFILIATE_URL;
     case 'Releva BD':
       return RELEVA_HOME_URL;
-    case 'BanglaShoppers':
-      return BANGLASHOPPERS_AFFILIATE_URL;
     case 'Illin BD':
       return ILLIN_AFFILIATE_URL;
-    case 'ExonHost':
-      return EXONHOST_AFFILIATE_URL;
   }
 }
 

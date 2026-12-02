@@ -12342,7 +12342,8 @@
       "bangladesh",
       "shopz"
     ],
-    "fallbackImage": "./images/products/bs-some-by-mi-miracle-serum.jpg"
+    "fallbackImage": "./images/products/illin-toenailplus-relief-oil.png",
+    "image": "./images/products/illin-toenailplus-relief-oil.png"
   },
   {
     "id": "shopz-oraimo-watch-7-osw-8003-smartwatch",
@@ -35372,7 +35373,8 @@
       "bangladesh",
       "shopz"
     ],
-    "fallbackImage": "./images/products/bs-some-by-mi-miracle-serum.jpg"
+    "fallbackImage": "./images/products/startech-kemei-km-1291-hair-straightener.webp",
+    "image": "./images/products/startech-kemei-km-1291-hair-straightener.webp"
   },
   {
     "id": "shopz-skmei-9410-retro-oval-quartz-watch",
@@ -38211,7 +38213,8 @@
       "bangladesh",
       "shopz"
     ],
-    "fallbackImage": "./images/products/bs-some-by-mi-miracle-serum.jpg"
+    "fallbackImage": "./images/products/startech-kemei-km-329-hair-straightener.webp",
+    "image": "./images/products/startech-kemei-km-329-hair-straightener.webp"
   },
   {
     "id": "shopz-philips-onechef-33-in-1-6l-smart-cooking-device-nx5300-00",
@@ -62834,7 +62837,8 @@
       "bangladesh",
       "shopz"
     ],
-    "fallbackImage": "./images/products/bs-some-by-mi-miracle-serum.jpg"
+    "fallbackImage": "./images/products/startech-kemei-km-531-hair-straightener.webp",
+    "image": "./images/products/startech-kemei-km-531-hair-straightener.webp"
   },
   {
     "id": "shopz-enchen-h5-auto-iron-ceramic-hair-curler",
@@ -65298,7 +65302,8 @@
       "bangladesh",
       "shopz"
     ],
-    "fallbackImage": "./images/products/bs-some-by-mi-miracle-serum.jpg"
+    "fallbackImage": "./images/products/startech-kemei-km-9827-hair-straightener.webp",
+    "image": "./images/products/startech-kemei-km-9827-hair-straightener.webp"
   },
   {
     "id": "shopz-xiaomi-doco-lab-mini-electric-razor-ra001",
@@ -65522,7 +65527,8 @@
       "bangladesh",
       "shopz"
     ],
-    "fallbackImage": "./images/products/bs-some-by-mi-miracle-serum.jpg"
+    "fallbackImage": "./images/products/startech-kemei-km-5805-hair-dryer.webp",
+    "image": "./images/products/startech-kemei-km-5805-hair-dryer.webp"
   },
   {
     "id": "shopz-doco-lab-cy002-portable-water-flosser-180ml",

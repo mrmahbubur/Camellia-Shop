@@ -8,10 +8,8 @@ const STORE_FILTER_TABS = [
   { key: 'AliExpress', label: 'AliExpress', activeClass: 'bg-red-600 text-white' },
   { key: 'Shopz BD', label: 'Shopz BD', activeClass: 'bg-emerald-500 text-slate-950' },
   { key: 'Star Tech', label: 'Star Tech', activeClass: 'bg-orange-600 text-white' },
-  { key: 'BanglaShoppers', label: 'BanglaShoppers', activeClass: 'bg-rose-500 text-white' },
   { key: 'Illin BD', label: 'Illin BD', activeClass: 'bg-cyan-400 text-slate-950' },
-  { key: 'Releva BD', label: 'Releva BD', activeClass: 'bg-teal-400 text-slate-950' },
-  { key: 'ExonHost', label: 'ExonHost', activeClass: 'bg-sky-500 text-slate-950' }
+  { key: 'Releva BD', label: 'Releva BD', activeClass: 'bg-teal-400 text-slate-950' }
 ] as const;
 
 export const StoreFilterBar: React.FC = () => {
@@ -24,8 +22,6 @@ export const StoreFilterBar: React.FC = () => {
       AliExpress: 0,
       'Shopz BD': 0,
       'Releva BD': 0,
-      ExonHost: 0,
-      BanglaShoppers: 0,
       'Illin BD': 0,
       'Star Tech': 0
     };

@@ -15,7 +15,6 @@ export type BuyingNeed =
   | 'watches'
   | 'everyday'
   | 'beauty'
-  | 'hosting'
   | 'sourcing';
 
 export interface BuyingGuideInput {
@@ -90,21 +89,15 @@ export const BUYING_NEED_META: Record<
   },
   beauty: {
     label: 'Skincare, Jewelry & Apparel',
-    description: 'Skincare, jewelry, dresses, sweaters, and apparel from Amazon, BanglaShoppers, Illin BD, and AliExpress.',
-    targetCategories: ['Amazon Fashion & Jewelry', 'BanglaShoppers Beauty', 'Illin BD Home & Tech'],
-    keywords: ['skincare', 'serum', 'toner', 'sunscreen', 'cream', 'soap', 'toothpaste', 'oil', 'bedsheet', 'banglashoppers', 'coffee', 'appliance', 'illin', 'jewelry', 'beauty', 'clothing', 'apparel', 'dress', 'sweater', 'necklace', 'ring', 'pearl', 'moissanite', 'jeans']
-  },
-  hosting: {
-    label: 'Web Hosting & Domains',
-    description: 'Cloud hosting, WordPress, and domain portals via ExonHost.',
-    targetCategories: ['Cloud Hosting & Domains'],
-    keywords: ['hosting', 'domain', 'cloud', 'wordpress', 'vps', 'exonhost']
+    description: 'Skincare, jewelry, dresses, sweaters, and apparel from Amazon, Illin BD, and AliExpress.',
+    targetCategories: ['Amazon Fashion & Jewelry', 'Illin BD Home & Tech', 'AliExpress Global Picks'],
+    keywords: ['skincare', 'serum', 'toner', 'sunscreen', 'cream', 'soap', 'toothpaste', 'oil', 'bedsheet', 'coffee', 'appliance', 'illin', 'jewelry', 'beauty', 'clothing', 'apparel', 'dress', 'sweater', 'necklace', 'ring', 'pearl', 'moissanite', 'jeans']
   },
   sourcing: {
     label: 'Global Picks & Affiliate Hubs',
-    description: 'Amazon and AliExpress fashion & jewelry showcases alongside Illin BD and ExonHost partner portals.',
-    targetCategories: ['Amazon Fashion & Jewelry', 'AliExpress Global Picks', 'Illin BD Home & Tech', 'Cloud Hosting & Domains'],
-    keywords: ['sourcing', 'wholesale', 'illin', 'affiliate', 'reseller', 'exonhost', 'aliexpress', 'amazon', 'jewelry', 'toys', 'clothing', 'beauty', 'dress', 'sweater']
+    description: 'Amazon and AliExpress fashion & jewelry showcases alongside Illin BD partner portals.',
+    targetCategories: ['Amazon Fashion & Jewelry', 'AliExpress Global Picks', 'Illin BD Home & Tech'],
+    keywords: ['sourcing', 'wholesale', 'illin', 'affiliate', 'reseller', 'aliexpress', 'amazon', 'jewelry', 'toys', 'clothing', 'beauty', 'dress', 'sweater']
   }
 };
 
@@ -192,12 +185,6 @@ export function computeRecommendations<T extends RecommendationCandidate>(option
       ) {
         score += 35;
         reasons.push(`Direct partner portal on ${item.originStore}`);
-      }
-      if (buyingGuide.need === 'beauty' && item.originStore === 'BanglaShoppers') {
-        score += 30;
-      }
-      if (buyingGuide.need === 'hosting' && item.originStore === 'ExonHost') {
-        score += 40;
       }
     }
 

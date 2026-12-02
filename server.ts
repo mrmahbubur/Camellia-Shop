@@ -39,9 +39,7 @@ import {
   mergeProductWithOverride
 } from './src/utils/categoryMapping.ts';
 import {
-  BANGLASHOPPERS_AFFILIATE_URL,
   CURATED_CATALOG_RECORDS,
-  EXONHOST_AFFILIATE_URL,
   ILLIN_AFFILIATE_URL,
   RELEVA_HOME_URL,
   SHOPZ_REF_BASE,
@@ -664,9 +662,7 @@ const VALID_STORES = new Set<PartnerStoreOrigin>([
   'Shopz BD',
   'Star Tech',
   'Releva BD',
-  'BanglaShoppers',
-  'Illin BD',
-  'ExonHost'
+  'Illin BD'
 ]);
 
 async function startServer() {
@@ -748,9 +744,7 @@ async function startServer() {
         shopzBd: { portalUrl: SHOPZ_REF_BASE },
         starTech: { portalUrl: STARTECH_AFFILIATE_URL },
         relevaBd: { portalUrl: RELEVA_HOME_URL },
-        banglaShoppers: { portalUrl: BANGLASHOPPERS_AFFILIATE_URL },
-        illinBd: { portalUrl: ILLIN_AFFILIATE_URL },
-        exonHost: { portalUrl: EXONHOST_AFFILIATE_URL }
+        illinBd: { portalUrl: ILLIN_AFFILIATE_URL }
       }
     });
   });

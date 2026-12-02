@@ -9,7 +9,6 @@ import {
   Headphones,
   Smartphone,
   GraduationCap,
-  Globe,
   Compass,
   SlidersHorizontal,
   Check,
@@ -140,43 +139,22 @@ const CUSTOMER_THEMES: CustomerThemeProfile[] = [
     icon: GraduationCap
   },
   {
-    id: 'web-builder',
-    label: 'Web Builder & Brand',
-    headline: 'Web Hosting, Domain Portals & Studio Desk Hardware',
-    summary:
-      'For independent founders and developers launching web storefronts—pairing ExonHost hosting portals with desk hardware and accessory links.',
-    idealFor: 'Founders, Web Developers & Agencies',
-    partnerStores: 'ExonHost · Amazon · Illin BD',
-    targetStore: 'ExonHost',
-    targetCategory: 'Cloud Hosting & Domains',
-    sponsorContextKey: 'Cloud Hosting & Domains',
-    productIds: [
-      'exonhost-turbo-nvme',
-      'exonhost-managed-wp',
-      'exonhost-domain-bundle',
-      'amz-caldigit-ts4-dock',
-      'amz-mx-master-3s',
-      'sohoj-affiliate-program'
-    ],
-    icon: Globe
-  },
-  {
     id: 'beauty-home',
     label: 'Skincare & Home',
-    headline: 'Korean Skincare, Espresso & Coffee Makers & BD Home Upgrades',
+    headline: 'Personal Care, Espresso & Coffee Makers & BD Home Upgrades',
     summary:
-      'Authentic skincare serums, sunscreens, and toners from BanglaShoppers alongside real kitchen appliances, mini air coolers, and reseller portals from Illin BD.',
-    idealFor: 'Daily Skincare, Coffee Lovers & Home Upgrades',
-    partnerStores: 'BanglaShoppers · Illin BD',
-    targetStore: 'BanglaShoppers',
-    targetCategory: 'BanglaShoppers Beauty',
-    sponsorContextKey: 'BanglaShoppers Beauty',
+      'Authentic personal care, beauty essentials, kitchen appliances, bedsheets, and reseller portals from Illin BD alongside global beauty & skincare finds on AliExpress.',
+    idealFor: 'Daily Personal Care, Coffee Lovers & Home Upgrades',
+    partnerStores: 'Illin BD · AliExpress',
+    targetStore: 'Illin BD',
+    targetCategory: 'Illin BD Home & Tech',
+    sponsorContextKey: 'Illin BD Home & Tech',
     productIds: [
       'illin-royal-purple-bedsheet',
       'illin-jennie-moon-soap',
       'illin-sp6-whitening-toothpaste',
       'illin-toenailplus-relief-oil',
-      'bs-some-by-mi-miracle-serum',
+      'aliexpress-beauty-health',
       'illin-miyako-coffee-maker-cm327'
     ],
     icon: Droplets
@@ -248,10 +226,8 @@ const PREFERRED_STORES: Array<{ value: PartnerStoreOrigin | 'all'; label: string
   { value: 'AliExpress', label: 'AliExpress' },
   { value: 'Shopz BD', label: 'Shopz BD' },
   { value: 'Star Tech', label: 'Star Tech' },
-  { value: 'BanglaShoppers', label: 'BanglaShoppers' },
   { value: 'Illin BD', label: 'Illin BD' },
-  { value: 'Releva BD', label: 'Releva BD' },
-  { value: 'ExonHost', label: 'ExonHost' }
+  { value: 'Releva BD', label: 'Releva BD' }
 ];
 
 export const CustomerThemesSection: React.FC = () => {
@@ -275,8 +251,6 @@ export const CustomerThemesSection: React.FC = () => {
     aliexpressStoreUrl,
     shopzStoreUrl,
     relevaStoreUrl,
-    exonhostStoreUrl,
-    banglashoppersStoreUrl,
     illinStoreUrl,
     startechStoreUrl,
     recordAffiliateClick
@@ -357,16 +331,6 @@ export const CustomerThemesSection: React.FC = () => {
     ];
     const relevaCategories = rawReleva.filter((c) => c.count > 0);
 
-    const rawExonhost: AffiliateCategoryLink[] = [
-      { label: 'Hosting, WordPress & Domains', count: countFor('ExonHost', 'Cloud Hosting & Domains'), store: 'ExonHost', category: 'Cloud Hosting & Domains' }
-    ];
-    const exonhostCategories = rawExonhost.filter((c) => c.count > 0);
-
-    const rawBanglaShoppers: AffiliateCategoryLink[] = [
-      { label: 'Serums, Toners & Sunscreens', count: countFor('BanglaShoppers', 'BanglaShoppers Beauty'), store: 'BanglaShoppers', category: 'BanglaShoppers Beauty' }
-    ];
-    const banglaShoppersCategories = rawBanglaShoppers.filter((c) => c.count > 0);
-
     const rawIllin: AffiliateCategoryLink[] = [
       { label: 'Bedsheets, Cooling Fans & Appliances', count: countFor('Illin BD', 'Illin BD Home & Tech'), store: 'Illin BD', category: 'Illin BD Home & Tech' },
       { label: 'POEDAGAR Luxury & Fashion Watches', count: countFor('Illin BD', 'Wearables & Smartwatches'), store: 'Illin BD', category: 'Wearables & Smartwatches' }
@@ -398,8 +362,6 @@ export const CustomerThemesSection: React.FC = () => {
       aliexpressTotal: products.filter((p) => p.originStore === 'AliExpress').length,
       shopzTotal: products.filter((p) => p.originStore === 'Shopz BD').length,
       relevaTotal: products.filter((p) => p.originStore === 'Releva BD').length,
-      exonhostTotal: products.filter((p) => p.originStore === 'ExonHost').length,
-      banglaShoppersTotal: products.filter((p) => p.originStore === 'BanglaShoppers').length,
       illinTotal: products.filter((p) => p.originStore === 'Illin BD').length,
       startechTotal: products.filter((p) => p.originStore === 'Star Tech').length,
       sponsorsTotal: sponsors.length,
@@ -407,8 +369,6 @@ export const CustomerThemesSection: React.FC = () => {
       aliexpressCategories,
       shopzCategories,
       relevaCategories,
-      exonhostCategories,
-      banglaShoppersCategories,
       illinCategories,
       startechCategories,
       sponsorGroups
@@ -463,22 +423,18 @@ export const CustomerThemesSection: React.FC = () => {
   };
 
   const getStoreColorText = (store: PartnerStoreOrigin) => {
-    if (store === 'ExonHost') return 'text-sky-600 dark:text-sky-400';
     if (store === 'AliExpress') return 'text-red-600 dark:text-red-400';
     if (store === 'Shopz BD') return 'text-emerald-600 dark:text-emerald-400';
     if (store === 'Releva BD') return 'text-teal-600 dark:text-teal-400';
-    if (store === 'BanglaShoppers') return 'text-rose-600 dark:text-rose-400';
     if (store === 'Illin BD') return 'text-cyan-700 dark:text-cyan-400';
     if (store === 'Star Tech') return 'text-orange-600 dark:text-orange-400';
     return 'text-amber-700 dark:text-amber-400';
   };
 
   const getStoreButtonClass = (store: PartnerStoreOrigin) => {
-    if (store === 'ExonHost') return 'bg-sky-500 hover:bg-sky-400 text-slate-950';
     if (store === 'AliExpress') return 'bg-red-600 hover:bg-red-500 text-white';
     if (store === 'Shopz BD') return 'bg-emerald-500 hover:bg-emerald-400 text-slate-950';
     if (store === 'Releva BD') return 'bg-teal-500 hover:bg-teal-400 text-slate-950';
-    if (store === 'BanglaShoppers') return 'bg-rose-500 hover:bg-rose-400 text-white';
     if (store === 'Illin BD') return 'bg-cyan-400 hover:bg-cyan-300 text-slate-950';
     if (store === 'Star Tech') return 'bg-orange-600 hover:bg-orange-500 text-white';
     return 'bg-[#FF9900] hover:bg-[#e88b00] text-slate-950';
@@ -1143,64 +1099,6 @@ export const CustomerThemesSection: React.FC = () => {
                 );
               }
 
-              if (storeName === 'BanglaShoppers') {
-                return (
-                  <div
-                    key="dir-banglashoppers"
-                    className="bg-slate-50/70 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between gap-4"
-                  >
-                    <div>
-                      <div className="flex items-baseline justify-between gap-2 pb-3 mb-3 border-b border-slate-200/80 dark:border-slate-800">
-                        <div>
-                          <h4 className="text-base font-bold text-slate-900 dark:text-white">
-                            BanglaShoppers
-                          </h4>
-                          <p className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">
-                            K-Beauty, Serums &amp; Authentic Skincare
-                          </p>
-                        </div>
-                        <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                          {affiliateDirectory.banglaShoppersTotal} items
-                        </span>
-                      </div>
-
-                      <ul className="space-y-1.5">
-                        {affiliateDirectory.banglaShoppersCategories.map((cat) => (
-                          <li key={cat.label}>
-                            <button
-                              type="button"
-                              onClick={() => jumpToFilteredStore(cat.store, cat.category)}
-                              className="w-full flex items-center justify-between gap-2 px-2.5 min-h-[44px] py-2 rounded-lg text-xs text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer text-left"
-                            >
-                              <span className="truncate">{cat.label}</span>
-                              <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
-                                {cat.count}
-                              </span>
-                            </button>
-                          </li>
-                        ))}
-                        <li className="px-2.5 py-1.5 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                          Some By Mi, COSRX, Missha, Neutrogena &amp; The Body Shop authentic skincare shipped nationwide.
-                        </li>
-                      </ul>
-                    </div>
-
-                    <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800">
-                      <a
-                        href={banglashoppersStoreUrl}
-                        target="_blank"
-                        rel="nofollow sponsored noopener noreferrer"
-                        onClick={() => recordAffiliateClick('dir-banglashoppers-store', 'BanglaShoppers')}
-                        className="w-full min-h-[44px] px-3 py-2 bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
-                      >
-                        <span>Visit BanglaShoppers</span>
-                        <ExternalLink className="w-3 h-3 shrink-0" />
-                      </a>
-                    </div>
-                  </div>
-                );
-              }
-
               if (storeName === 'Illin BD') {
                 return (
                   <div
@@ -1398,61 +1296,7 @@ export const CustomerThemesSection: React.FC = () => {
                 );
               }
 
-              return (
-                <div
-                  key="dir-exonhost"
-                  className="bg-slate-50/70 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between gap-4"
-                >
-                  <div>
-                    <div className="flex items-baseline justify-between gap-2 pb-3 mb-3 border-b border-slate-200/80 dark:border-slate-800">
-                      <div>
-                        <h4 className="text-base font-bold text-slate-900 dark:text-white">
-                          ExonHost Partner
-                        </h4>
-                        <p className="text-[11px] text-sky-700 dark:text-sky-400 font-medium">
-                          Web Hosting, WordPress &amp; Domains
-                        </p>
-                      </div>
-                      <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                        {affiliateDirectory.exonhostTotal} portals
-                      </span>
-                    </div>
-
-                    <ul className="space-y-1.5">
-                      {affiliateDirectory.exonhostCategories.map((cat) => (
-                        <li key={cat.label}>
-                          <button
-                            type="button"
-                            onClick={() => jumpToFilteredStore(cat.store, cat.category)}
-                            className="w-full flex items-center justify-between gap-2 px-2.5 min-h-[44px] py-2 rounded-lg text-xs text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer text-left"
-                          >
-                            <span className="truncate">{cat.label}</span>
-                            <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
-                              {cat.count}
-                            </span>
-                          </button>
-                        </li>
-                      ))}
-                      <li className="px-2.5 py-1.5 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                        Browse live hosting plans, SSL options, and domain availability on the ExonHost partner portal.
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800">
-                    <a
-                      href={exonhostStoreUrl}
-                      target="_blank"
-                      rel="nofollow sponsored noopener noreferrer"
-                      onClick={() => recordAffiliateClick('dir-exonhost-store', 'ExonHost')}
-                      className="w-full min-h-[44px] px-3 py-2 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
-                    >
-                      <span>Open ExonHost Portal</span>
-                      <ExternalLink className="w-3 h-3 shrink-0" />
-                    </a>
-                  </div>
-                </div>
-              );
+              return null;
             })}
 
             {/* Sponsored Partners Card */}

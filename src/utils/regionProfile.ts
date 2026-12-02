@@ -16,9 +16,7 @@ export type PartnerStoreOrigin =
   | 'Shopz BD'
   | 'Releva BD'
   | 'Star Tech'
-  | 'BanglaShoppers'
-  | 'Illin BD'
-  | 'ExonHost';
+  | 'Illin BD';
 
 export interface RegionProfile {
   code: VisitorRegionCode;
@@ -42,17 +40,15 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Shopz BD',
       'Star Tech',
       'Releva BD',
-      'BanglaShoppers',
       'Illin BD',
-      'ExonHost',
       'AliExpress',
       'Amazon'
     ],
     preferredThemeId: 'student-home',
-    prioritySummary: 'Shopz BD, Star Tech, Releva BD, BanglaShoppers & Illin BD Prioritized for Bangladesh',
+    prioritySummary: 'Shopz BD, Star Tech, Releva BD & Illin BD Prioritized for Bangladesh',
     deliverySummary: 'Local Bangladesh partners first; global delivery varies by merchant',
     availabilityNote:
-      'Shopz BD, Star Tech, Releva BD, BanglaShoppers, and Illin BD fulfill locally within Bangladesh; international shipping from Amazon depends on item eligibility and customs at partner checkout.'
+      'Shopz BD, Star Tech, Releva BD, and Illin BD fulfill locally within Bangladesh; international shipping from Amazon depends on item eligibility and customs at partner checkout.'
   },
   US: {
     code: 'US',
@@ -62,18 +58,16 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
     storePriority: [
       'Amazon',
       'AliExpress',
-      'ExonHost',
       'Shopz BD',
       'Star Tech',
       'Releva BD',
-      'BanglaShoppers',
       'Illin BD'
     ],
     preferredThemeId: 'remote-desk',
-    prioritySummary: 'Amazon US & ExonHost Prioritized',
+    prioritySummary: 'Amazon US & AliExpress Prioritized',
     deliverySummary: 'Direct partner checkout; live US shipping verified on retailer site',
     availabilityNote:
-      'Amazon US listings target US delivery addresses; Bangladesh retailers (Shopz BD, Star Tech, Releva BD, BanglaShoppers, Illin BD) primarily deliver inside Bangladesh.'
+      'Amazon US listings target US delivery addresses; Bangladesh retailers (Shopz BD, Star Tech, Releva BD, Illin BD) primarily deliver inside Bangladesh.'
   },
   GB: {
     code: 'GB',
@@ -83,15 +77,13 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
     storePriority: [
       'Amazon',
       'AliExpress',
-      'ExonHost',
       'Shopz BD',
       'Star Tech',
       'Releva BD',
-      'BanglaShoppers',
       'Illin BD'
     ],
     preferredThemeId: 'remote-desk',
-    prioritySummary: 'Amazon, ExonHost & GBP Display Prioritized',
+    prioritySummary: 'Amazon, AliExpress & GBP Display Prioritized',
     deliverySummary: 'Partner-set UK shipping, VAT & import terms at destination checkout',
     availabilityNote:
       'Displayed GBP values are approximate conversions for reference only; verify UK dispatch eligibility and final GBP price on the partner checkout.'
@@ -104,15 +96,13 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
     storePriority: [
       'Amazon',
       'AliExpress',
-      'ExonHost',
       'Shopz BD',
       'Star Tech',
       'Releva BD',
-      'BanglaShoppers',
       'Illin BD'
     ],
     preferredThemeId: 'creator-studio',
-    prioritySummary: 'Amazon, ExonHost & EUR Display Prioritized',
+    prioritySummary: 'Amazon, AliExpress & EUR Display Prioritized',
     deliverySummary: 'EU VAT, shipping rates & availability verified on partner store',
     availabilityNote:
       'Displayed EUR values are approximate conversions for reference only; verify EU regional availability and import terms on the retailer checkout.'
@@ -125,15 +115,13 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
     storePriority: [
       'Amazon',
       'AliExpress',
-      'ExonHost',
       'Shopz BD',
       'Star Tech',
       'Releva BD',
-      'BanglaShoppers',
       'Illin BD'
     ],
     preferredThemeId: 'remote-desk',
-    prioritySummary: 'INR Currency Display with Global Tech & Hosting Partners',
+    prioritySummary: 'INR Currency Display with Global Tech & Retail Partners',
     deliverySummary: 'Cross-border shipping & local availability checked on partner site',
     availabilityNote:
       'Displayed INR values are approximate conversions; verify India delivery support and applicable duties directly on the partner checkout.'
@@ -146,15 +134,13 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
     storePriority: [
       'Amazon',
       'AliExpress',
-      'ExonHost',
       'Shopz BD',
       'Star Tech',
       'Releva BD',
-      'BanglaShoppers',
       'Illin BD'
     ],
     preferredThemeId: 'mobile-commuter',
-    prioritySummary: 'Amazon & ExonHost APAC Nodes Prioritized',
+    prioritySummary: 'Amazon & AliExpress APAC Picks Prioritized',
     deliverySummary: 'Regional dispatch & currency converted at partner checkout',
     availabilityNote:
       'Partner stores set regional delivery coverage and shipping fees individually; local Bangladesh stores do not typically ship internationally.'
@@ -167,15 +153,13 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
     storePriority: [
       'Amazon',
       'AliExpress',
-      'ExonHost',
       'Shopz BD',
       'Star Tech',
       'Releva BD',
-      'BanglaShoppers',
       'Illin BD'
     ],
     preferredThemeId: 'mobile-commuter',
-    prioritySummary: 'Amazon & ExonHost Global Partners Prioritized',
+    prioritySummary: 'Amazon & AliExpress Global Partners Prioritized',
     deliverySummary: 'Destination shipping & customs terms confirmed at partner checkout',
     availabilityNote:
       'Cross-border delivery eligibility varies by country and product; verify shipping before ordering on the partner site.'
@@ -188,11 +172,9 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
     storePriority: [
       'Amazon',
       'AliExpress',
-      'ExonHost',
       'Shopz BD',
       'Star Tech',
       'Releva BD',
-      'BanglaShoppers',
       'Illin BD'
     ],
     preferredThemeId: 'mobile-commuter',

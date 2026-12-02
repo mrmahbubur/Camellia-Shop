@@ -147,7 +147,7 @@ export function getContextualSponsors(
   const lower = contextKey.toLowerCase();
 
   let targetGroup: SponsorGroup | null = null;
-  if (lower.includes('power') || lower.includes('storage') || lower.includes('computer') || lower.includes('hosting')) {
+  if (lower.includes('power') || lower.includes('storage') || lower.includes('computer')) {
     targetGroup = 'Hardware & Power';
   } else if (lower.includes('audio') || lower.includes('workspace') || lower.includes('office') || lower.includes('lighting')) {
     targetGroup = 'Workspace & Audio';

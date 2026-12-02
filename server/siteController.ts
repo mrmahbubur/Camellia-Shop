@@ -91,15 +91,15 @@ export interface StorefrontConfig {
 export const DEFAULT_STOREFRONT: StorefrontConfig = {
   siteName: 'Camellia Shop',
   announcementText:
-    'Camellia Shop · Curated Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, BanglaShoppers, Illin BD & ExonHost',
+    'Camellia Shop · Curated Amazon, AliExpress, Shopz BD, Star Tech, Releva BD & Illin BD',
   heroTitle: 'Curated Tech, Watches, Skincare, Fashion, Jewelry & Partner Stores.',
   heroSubtitle:
-    'Explore workspace electronics, COLMI smartwatches, skincare, fashion, jewelry, toys, home essentials, cloud hosting, and partner offers across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, BanglaShoppers, Illin BD, and ExonHost.',
-  storeTitle: 'Shop Workspace Gear, Smartwatches, Skincare, Fashion, Jewelry & Hosting',
+    'Explore workspace electronics, COLMI smartwatches, skincare, fashion, jewelry, toys, home essentials, and partner offers across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, and Illin BD.',
+  storeTitle: 'Shop Workspace Gear, Smartwatches, Skincare, Fashion & Jewelry',
   storeSubtitle:
-    'Browse electronics, smartwatches, skincare, fashion, jewelry, toys, home essentials, and hosting portals across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, BanglaShoppers, Illin BD, and ExonHost. Every order completes directly on the partner store.',
+    'Browse electronics, smartwatches, skincare, fashion, jewelry, toys, and home essentials across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, and Illin BD. Every order completes directly on the partner store.',
   checkoutNotice:
-    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Amazon, AliExpress, Shopz BD, Star Tech, BanglaShoppers, Illin BD, Releva BD, or ExonHost.',
+    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Amazon, AliExpress, Shopz BD, Star Tech, Illin BD, or Releva BD.',
   seoDescription: DEFAULT_SEO_DESCRIPTION,
   affiliateConfig: resolveStorefrontAffiliateConfig(),
   hiddenProductIds: [],
@@ -562,13 +562,9 @@ export async function executeBackendSiteControl(
           ? 'Star Tech'
           : rawProd.originStore === 'Releva BD'
           ? 'Releva BD'
-          : rawProd.originStore === 'BanglaShoppers'
-          ? 'BanglaShoppers'
           : rawProd.originStore === 'Illin BD' ||
             (rawProd.originStore as string) === 'Sohoj Affiliates'
           ? 'Illin BD'
-          : rawProd.originStore === 'ExonHost'
-          ? 'ExonHost'
           : 'Amazon';
       const { category, department } = enrichProductCategoryMetadata({
         rawCategory: rawProd.category,

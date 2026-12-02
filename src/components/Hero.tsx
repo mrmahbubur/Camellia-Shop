@@ -40,14 +40,12 @@ const SPOTLIGHT_PRODUCT_IDS = [
   'illin-royal-purple-bedsheet',
   'startech-acer-aspire-3',
   'startech-flyx-ae8-pro-drone',
-  'bs-some-by-mi-miracle-serum',
   'illin-folding-fan-lr2018',
   'illin-jennie-moon-soap',
   'csv-qcy-ht05-melobuds-anc-true-wireless-earbuds',
   'sohoj-affiliate-program',
   'startech-colmi-p81',
-  'releva-bd-130',
-  'exonhost-turbo-nvme'
+  'releva-bd-130'
 ];
 
 export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
@@ -58,8 +56,6 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
     aliexpressStoreUrl,
     shopzStoreUrl,
     relevaStoreUrl,
-    exonhostStoreUrl,
-    banglashoppersStoreUrl,
     illinStoreUrl,
     startechStoreUrl,
     products,
@@ -109,8 +105,6 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
       AliExpress: 0,
       'Shopz BD': 0,
       'Releva BD': 0,
-      ExonHost: 0,
-      BanglaShoppers: 0,
       'Illin BD': 0,
       'Star Tech': 0
     };
@@ -182,11 +176,9 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
   };
 
   const getStoreAccent = (store: PartnerStoreOrigin) => {
-    if (store === 'ExonHost') return 'bg-sky-500 text-slate-950';
     if (store === 'AliExpress') return 'bg-red-600 text-white';
     if (store === 'Shopz BD') return 'bg-emerald-500 text-slate-950';
     if (store === 'Releva BD') return 'bg-teal-400 text-slate-950';
-    if (store === 'BanglaShoppers') return 'bg-rose-500 text-white';
     if (store === 'Illin BD') return 'bg-cyan-400 text-slate-950';
     if (store === 'Star Tech') return 'bg-orange-600 text-white';
     return 'bg-amber-400 text-slate-950';
@@ -238,21 +230,6 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
         </a>
       );
     }
-    if (store === 'BanglaShoppers') {
-      return (
-        <a
-          key="banglashoppers"
-          href={banglashoppersStoreUrl}
-          target="_blank"
-          rel="nofollow sponsored noopener noreferrer"
-          onClick={() => recordAffiliateClick('hero-banglashoppers-store', 'BanglaShoppers')}
-          className="min-h-[44px] px-3 py-2 text-xs font-bold text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-500/40 hover:border-rose-400 bg-rose-50 dark:bg-rose-500/10 rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
-        >
-          <span>BanglaShoppers</span>
-          <ExternalLink className="w-3 h-3 text-rose-600 dark:text-rose-400" />
-        </a>
-      );
-    }
     if (store === 'Illin BD') {
       return (
         <a
@@ -280,21 +257,6 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
         >
           <span>Releva BD</span>
           <ExternalLink className="w-3 h-3 text-teal-600 dark:text-teal-400" />
-        </a>
-      );
-    }
-    if (store === 'ExonHost') {
-      return (
-        <a
-          key="exonhost"
-          href={exonhostStoreUrl}
-          target="_blank"
-          rel="nofollow sponsored noopener noreferrer"
-          onClick={() => recordAffiliateClick('hero-exonhost-store', 'ExonHost')}
-          className="min-h-[44px] px-3 py-2 text-xs font-bold text-sky-800 dark:text-sky-300 border border-sky-300 dark:border-sky-500/40 hover:border-sky-400 bg-sky-50 dark:bg-sky-500/10 rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
-        >
-          <span>ExonHost</span>
-          <ExternalLink className="w-3 h-3 text-sky-600 dark:text-sky-400" />
         </a>
       );
     }
@@ -647,17 +609,15 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
         </div>
 
         {/* Interactive Partner Coverage Strip (Clicks Jump & Filter Real Products) */}
-        <div className="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-slate-200/90 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-3 min-[1025px]:grid-cols-5 gap-2.5 sm:gap-3 lg:gap-5 items-stretch">
+        <div className="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-slate-200/90 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-4 min-[1025px]:grid-cols-7 gap-2.5 sm:gap-3 lg:gap-5 items-stretch">
           {(
             [
               { store: 'Amazon' as const, label: 'Amazon', count: storeCounts.Amazon, sub: 'Fashion, jewelry & workspace' },
               { store: 'AliExpress' as const, label: 'AliExpress', count: storeCounts.AliExpress, sub: 'Jewelry, beauty, toys & fashion' },
               { store: 'Shopz BD' as const, label: 'Shopz BD', count: storeCounts['Shopz BD'], sub: 'Tech, watches, mics' },
               { store: 'Star Tech' as const, label: 'Star Tech', count: storeCounts['Star Tech'], sub: 'PCs, audio, drones & power' },
-              { store: 'BanglaShoppers' as const, label: 'BanglaShoppers', count: storeCounts.BanglaShoppers, sub: 'Skincare & beauty' },
               { store: 'Illin BD' as const, label: 'Illin BD', count: storeCounts['Illin BD'], sub: 'Home, care & kitchen' },
-              { store: 'Releva BD' as const, label: 'Releva BD', count: storeCounts['Releva BD'], sub: 'Featured picks' },
-              { store: 'ExonHost' as const, label: 'ExonHost', count: storeCounts.ExonHost, sub: 'NVMe, WP & VPS' }
+              { store: 'Releva BD' as const, label: 'Releva BD', count: storeCounts['Releva BD'], sub: 'Featured picks' }
             ] as const
           ).map((entry) => (
             <button

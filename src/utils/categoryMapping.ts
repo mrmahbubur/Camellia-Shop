@@ -188,25 +188,11 @@ export const PRODUCT_CATEGORY_DEFINITIONS: readonly ProductCategoryDefinition[] 
     description: 'Releva BD curated storefront products.'
   },
   {
-    category: 'BanglaShoppers Beauty',
-    departmentLabel: 'BanglaShoppers Beauty',
-    stores: ['BanglaShoppers'],
-    keywords: ['serum', 'toner', 'sunscreen', 'cleanser', 'skincare', 'cream', 'cosrx', 'beauty'],
-    description: 'BanglaShoppers skincare serums, toners, cleansers, creams, and sunscreens.'
-  },
-  {
     category: 'Illin BD Home & Tech',
     departmentLabel: 'Illin BD Home & Tech',
     stores: ['Illin BD'],
     keywords: ['bedsheet', 'coffee maker', 'toaster', 'soap', 'toothpaste', 'illin', 'home'],
     description: 'Illin BD home essentials, appliances, fans, coffee makers, and watches.'
-  },
-  {
-    category: 'Cloud Hosting & Domains',
-    departmentLabel: 'Cloud Hosting & Domains',
-    stores: ['ExonHost'],
-    keywords: ['hosting', 'nvme', 'wordpress', 'domain', 'vps', 'cloud', 'exonhost'],
-    description: 'ExonHost NVMe shared hosting, managed WordPress, VPS, and domain plans.'
   },
   {
     category: 'AliExpress Global Picks',
@@ -355,9 +341,7 @@ export function mapProductCategoryForStore(
   ) {
     return rawCategory as ActiveProductCategory;
   }
-  if (originStore === 'ExonHost') return 'Cloud Hosting & Domains';
   if (originStore === 'AliExpress') return 'AliExpress Global Picks';
-  if (originStore === 'BanglaShoppers') return 'BanglaShoppers Beauty';
   if (originStore === 'Releva BD') return 'Releva BD Picks';
 
   const haystack = `${title} ${typeof department === 'string' ? department : ''} ${

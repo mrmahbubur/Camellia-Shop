@@ -1,7 +1,7 @@
 export const DEFAULT_SEO_TITLE = 'Camellia Shop | Workspace Tech, Hardware & Partner Catalog';
 
 export const DEFAULT_SEO_DESCRIPTION =
-  'Shop curated tech, smartwatches, skincare, fashion, jewelry, and hosting across Amazon, AliExpress, and trusted partner stores.';
+  'Shop curated tech, smartwatches, skincare, fashion, jewelry, and home essentials across Amazon, AliExpress, and partner stores.';
 
 export const DEFAULT_OG_IMAGE_PATH = 'images/camellia-og-showcase.jpg';
 
@@ -287,8 +287,7 @@ export function buildOnlineStoreSchema(options: OnlineStoreSchemaOptions = {}) {
       'Audio Gear',
       'Skincare',
       'Jewelry & Fashion',
-      'Toys & Home Appliances',
-      'Cloud Hosting'
+      'Toys & Home Appliances'
     ],
     potentialAction: {
       '@type': 'SearchAction',

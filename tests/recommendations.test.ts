@@ -16,8 +16,6 @@ import {
   AMAZON_LINK_SHORT,
   SHOPZ_REF_BASE,
   SHOPZ_PRODUCTS_REF_URL,
-  EXONHOST_AFFILIATE_URL,
-  BANGLASHOPPERS_AFFILIATE_URL,
   ILLIN_AFFILIATE_URL,
   STARTECH_AFFILIATE_URL,
   STARTECH_TRACKING_PARAM,
@@ -286,20 +284,17 @@ test('CURATED_CATALOG_RECORDS includes requested affiliate links and zero fabril
     'Admitad affiliate links must not exist in curated catalog'
   );
 
-  const exonHostRecords = CURATED_CATALOG_RECORDS.filter((r) => r.originStore === 'ExonHost');
-  assert.equal(exonHostRecords.length, 3);
-  assert.ok(exonHostRecords.every((r) => r.affiliateUrl === EXONHOST_AFFILIATE_URL));
-  assert.ok(
-    exonHostRecords.every((r) => r.specs.length >= 4),
-    'Expected technical stack specs on ExonHost plans'
+  assert.equal(
+    CURATED_CATALOG_RECORDS.some((r) => (r.originStore as string) === 'ExonHost'),
+    false,
+    'ExonHost records must not exist in curated catalog'
   );
 
-  const banglaShoppersRecords = CURATED_CATALOG_RECORDS.filter(
-    (r) => r.originStore === 'BanglaShoppers'
+  assert.equal(
+    CURATED_CATALOG_RECORDS.some((r) => (r.originStore as string) === 'BanglaShoppers'),
+    false,
+    'BanglaShoppers records must not exist in curated catalog'
   );
-  assert.equal(banglaShoppersRecords.length, 5);
-  assert.equal(BANGLASHOPPERS_AFFILIATE_URL, 'https://www.banglashoppers.com/r/4ehxtB1p/');
-  assert.ok(banglaShoppersRecords.every((r) => r.affiliateUrl === BANGLASHOPPERS_AFFILIATE_URL));
 
   const illinRecords = CURATED_CATALOG_RECORDS.filter((r) => r.originStore === 'Illin BD');
   assert.equal(illinRecords.length, 17);
@@ -526,14 +521,6 @@ test('computeRecommendations responds to Buying Guide need and never treats unkn
   const csvRecords = parseShopzCsvRecords(fs.readFileSync(csvPath, 'utf8'));
   const fullCatalog = [...CURATED_CATALOG_RECORDS, ...csvRecords];
 
-  const hostingRecs = computeRecommendations({
-    catalog: fullCatalog,
-    region: 'US',
-    buyingGuide: { need: 'hosting', budgetUsd: null, preferredStore: 'all' },
-    limit: 3
-  });
-  assert.equal(hostingRecs[0].item.originStore, 'ExonHost');
-
   const watchRecs = computeRecommendations({
     catalog: fullCatalog,
     region: 'BD',
@@ -552,8 +539,8 @@ test('computeRecommendations responds to Buying Guide need and never treats unkn
     limit: 5
   });
   assert.ok(
-    beautyRecs.some((r) => r.item.originStore === 'BanglaShoppers' || r.item.originStore === 'Illin BD'),
-    'Beauty & home goal should surface BanglaShoppers and Illin BD listings'
+    beautyRecs.some((r) => r.item.originStore === 'Illin BD' || r.item.originStore === 'Amazon'),
+    'Beauty & home goal should surface Illin BD and Amazon listings'
   );
 
   // Strict budget check: every item returned under a $15 budget must have a real resolved price <= $15
@@ -1444,7 +1431,12 @@ test('BD shop products always format prices in Taka (৳) regardless of selected
     );
   }
 
-  const bdStores = new Set(['Shopz BD', 'Star Tech', 'Releva BD', 'BanglaShoppers', 'Illin BD']);
+  assert.equal((PARTNER_STORE_LIST as string[]).includes('BanglaShoppers'), false);
+  assert.equal((STORE_CATEGORIES as string[]).includes('BanglaShoppers Beauty'), false);
+  assert.equal((PARTNER_STORE_LIST as string[]).includes('ExonHost'), false);
+  assert.equal((STORE_CATEGORIES as string[]).includes('Cloud Hosting & Domains'), false);
+
+  const bdStores = new Set(['Shopz BD', 'Star Tech', 'Releva BD', 'Illin BD']);
   const bdRecords = CURATED_CATALOG_RECORDS.filter((r) => bdStores.has(r.originStore));
   assert.ok(bdRecords.length > 800, 'Expected full BD catalog records');
   assert.ok(
@@ -1746,16 +1738,6 @@ test('resolveCartPartnerUrl prioritizes store-specific links in CartDrawer and A
 
   assert.equal(
     resolveCartPartnerUrl({
-      itemId: 'missing-exonhost',
-      fallbackUrl: '',
-      originStore: 'ExonHost',
-      catalogProducts: liveCatalog
-    }),
-    EXONHOST_AFFILIATE_URL
-  );
-
-  assert.equal(
-    resolveCartPartnerUrl({
       itemId: 'missing-aliexpress',
       fallbackUrl: 'https://fabrilife.com/blocked',
       originStore: 'AliExpress',
@@ -1793,8 +1775,8 @@ test('resolveCartPartnerUrl prioritizes store-specific links in CartDrawer and A
   // 4. AI storefront instructions & deterministic product category mapping cover all categories
   assert.ok(
     PRODUCT_CATEGORY_MAPPING_RULES.some((rule) => rule.startsWith('Amazon Fashion & Jewelry')) &&
-      PRODUCT_CATEGORY_MAPPING_RULES.some((rule) => rule.startsWith('BanglaShoppers Beauty')) &&
-      PRODUCT_CATEGORY_MAPPING_RULES.some((rule) => rule.startsWith('Cloud Hosting & Domains')),
+      PRODUCT_CATEGORY_MAPPING_RULES.some((rule) => rule.startsWith('Illin BD Home & Tech')) &&
+      PRODUCT_CATEGORY_MAPPING_RULES.some((rule) => rule.startsWith('Star Tech BD Gadgets')),
     'Expected PRODUCT_CATEGORY_MAPPING_RULES to document all storefront categories'
   );
 
@@ -1807,12 +1789,12 @@ test('resolveCartPartnerUrl prioritizes store-specific links in CartDrawer and A
     'Audio & Headphones'
   );
   assert.equal(
-    mapProductCategoryForStore('', 'Skincare Serum', 'Beauty', 'BanglaShoppers'),
-    'BanglaShoppers Beauty'
+    mapProductCategoryForStore('', 'Brightening Soap & Care', 'Home', 'Illin BD'),
+    'Illin BD Home & Tech'
   );
   assert.equal(
-    mapProductCategoryForStore('', 'Turbo NVMe Plan', 'Hosting', 'ExonHost'),
-    'Cloud Hosting & Domains'
+    mapProductCategoryForStore('', 'Star Tech Featured Pick', 'Tech', 'Star Tech'),
+    'Star Tech BD Gadgets'
   );
   assert.equal(
     mapProductCategoryForStore('', 'Portable Desk Gadget', 'General', 'Shopz BD'),
@@ -1821,8 +1803,8 @@ test('resolveCartPartnerUrl prioritizes store-specific links in CartDrawer and A
 });
 
 test('Product category mapping definitions enrich storefront metadata and mergeProductWithOverride prioritizes brand and image metadata', () => {
-  // 1. Category definitions cover all 14 storefront categories
-  assert.equal(PRODUCT_CATEGORY_DEFINITIONS.length, 14);
+  // 1. Category definitions cover all 12 storefront categories
+  assert.equal(PRODUCT_CATEGORY_DEFINITIONS.length, 12);
   const amazonFashionDef = PRODUCT_CATEGORY_DEFINITIONS.find(
     (d) => d.category === 'Amazon Fashion & Jewelry'
   );

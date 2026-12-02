@@ -64,8 +64,6 @@ export const StoreSection: React.FC = () => {
     aliexpressStoreUrl,
     shopzStoreUrl,
     relevaStoreUrl,
-    exonhostStoreUrl,
-    banglashoppersStoreUrl,
     illinStoreUrl,
     startechStoreUrl
   } = useProducts();
@@ -116,8 +114,6 @@ export const StoreSection: React.FC = () => {
       AliExpress: 0,
       'Shopz BD': 0,
       'Releva BD': 0,
-      ExonHost: 0,
-      BanglaShoppers: 0,
       'Illin BD': 0,
       'Star Tech': 0
     };
@@ -156,18 +152,6 @@ export const StoreSection: React.FC = () => {
         accentTextClass: 'text-teal-600 dark:text-teal-400'
       },
       {
-        store: 'ExonHost',
-        href: exonhostStoreUrl,
-        trackingKey: 'store-header-exonhost',
-        accentTextClass: 'text-sky-600 dark:text-sky-400'
-      },
-      {
-        store: 'BanglaShoppers',
-        href: banglashoppersStoreUrl,
-        trackingKey: 'store-header-banglashoppers',
-        accentTextClass: 'text-rose-600 dark:text-rose-400'
-      },
-      {
         store: 'Illin BD',
         href: illinStoreUrl,
         trackingKey: 'store-header-illin',
@@ -185,8 +169,6 @@ export const StoreSection: React.FC = () => {
       aliexpressStoreUrl,
       shopzStoreUrl,
       relevaStoreUrl,
-      exonhostStoreUrl,
-      banglashoppersStoreUrl,
       illinStoreUrl,
       startechStoreUrl
     ]
@@ -462,12 +444,8 @@ export const StoreSection: React.FC = () => {
   };
 
   const livePartnerSearchHref =
-    targetPlatform === 'ExonHost'
-      ? exonhostStoreUrl
-      : targetPlatform === 'AliExpress'
+    targetPlatform === 'AliExpress'
       ? aliexpressStoreUrl
-      : targetPlatform === 'BanglaShoppers'
-      ? banglashoppersStoreUrl
       : targetPlatform === 'Illin BD'
       ? illinStoreUrl
       : targetPlatform === 'Star Tech'
@@ -479,22 +457,18 @@ export const StoreSection: React.FC = () => {
       : getAmazonSearchAffiliateUrl(searchQuery);
 
   const getStoreBadgeClasses = (store: PartnerStoreOrigin) => {
-    if (store === 'ExonHost') return 'bg-sky-500 text-slate-950';
     if (store === 'AliExpress') return 'bg-red-600 text-white';
     if (store === 'Shopz BD') return 'bg-emerald-600 text-white';
     if (store === 'Releva BD') return 'bg-teal-500 text-slate-950';
-    if (store === 'BanglaShoppers') return 'bg-rose-500 text-white';
     if (store === 'Illin BD') return 'bg-cyan-400 text-slate-950';
     if (store === 'Star Tech') return 'bg-orange-600 text-white';
     return 'bg-amber-500 text-slate-950';
   };
 
   const getStoreCtaClasses = (store: PartnerStoreOrigin) => {
-    if (store === 'ExonHost') return 'bg-sky-500 hover:bg-sky-400 text-slate-950';
     if (store === 'AliExpress') return 'bg-red-600 hover:bg-red-500 text-white';
     if (store === 'Shopz BD') return 'bg-emerald-500 hover:bg-emerald-400 text-slate-950';
     if (store === 'Releva BD') return 'bg-teal-500 hover:bg-teal-400 text-slate-950';
-    if (store === 'BanglaShoppers') return 'bg-rose-500 hover:bg-rose-400 text-white';
     if (store === 'Illin BD') return 'bg-cyan-400 hover:bg-cyan-300 text-slate-950';
     if (store === 'Star Tech') return 'bg-orange-600 hover:bg-orange-500 text-white';
     return 'bg-[#FF9900] hover:bg-[#e88b00] text-slate-950';
@@ -1090,7 +1064,7 @@ export const StoreSection: React.FC = () => {
           <div className="flex items-start sm:items-center gap-2 min-w-0">
             <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5 sm:mt-0" />
             <span>
-              <strong>Affiliate Disclosure:</strong> As an Amazon Associate and affiliate partner with AliExpress, Shopz BD, Star Tech, BanglaShoppers, Illin BD, Releva BD, and ExonHost, {storefrontCopy.siteName} earns from qualifying purchases at no extra cost to you.
+              <strong>Affiliate Disclosure:</strong> As an Amazon Associate and affiliate partner with AliExpress, Shopz BD, Star Tech, Illin BD, and Releva BD, {storefrontCopy.siteName} earns from qualifying purchases at no extra cost to you.
             </span>
           </div>
           <p className="text-[11px] text-slate-500 dark:text-slate-400 sm:pl-6">
