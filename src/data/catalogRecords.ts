@@ -5,6 +5,7 @@ import {
 } from '../utils/categoryMapping.ts';
 import { sanitizeImageUrl } from '../utils/imageFallback.ts';
 import startechBulkCatalogRaw from './startechBulkCatalog.json' with { type: 'json' };
+import startechAppliancesCatalogRaw from './startechAppliancesCatalog.json' with { type: 'json' };
 import relevaCatalogRaw from './relevaCatalog.json' with { type: 'json' };
 import shopzScrapedCatalogRaw from './shopzScrapedCatalog.json' with { type: 'json' };
 import amazonCsvCatalogRaw from './amazonCsvCatalog.json' with { type: 'json' };
@@ -1607,6 +1608,7 @@ const RAW_CURATED_CATALOG_RECORDS: CatalogRecord[] = [
     ]
   },
   ...(startechBulkCatalogRaw as CatalogRecord[]),
+  ...(startechAppliancesCatalogRaw as CatalogRecord[]),
   ...(shopzScrapedCatalogRaw as CatalogRecord[])
 ];
 
@@ -2184,3 +2186,393 @@ export function parseShopzScraperCsvRecords(csvText: string, defaultBdtRate = 12
 
   return records;
 }
+
+export function ensureStartechTrackingUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return STARTECH_AFFILIATE_URL;
+  try {
+    const u = new URL(trimmed);
+    if (!u.hostname.toLowerCase().includes('startech.com.bd')) {
+      return STARTECH_AFFILIATE_URL;
+    }
+    u.searchParams.delete('tracking');
+    u.searchParams.set('tracking', STARTECH_TRACKING_PARAM);
+    return u.toString();
+  } catch {
+    if (!trimmed.toLowerCase().includes('startech.com.bd')) {
+      return STARTECH_AFFILIATE_URL;
+    }
+    const cleaned = trimmed.replace(/([?&])tracking=[^&]*(&?)/gi, (_m, sep, tail) =>
+      sep === '?' && tail ? '?' : tail ? '&' : ''
+    );
+    const sep = cleaned.includes('?') ? '&' : '?';
+    return `${cleaned}${sep}tracking=${STARTECH_TRACKING_PARAM}`;
+  }
+}
+
+const STARTECH_CANONICAL_BRANDS: ReadonlyArray<{ prefix: string; brand: string }> = [
+  { prefix: 'bright star', brand: 'Bright Star' },
+  { prefix: 'super general', brand: 'Super General' },
+  { prefix: 'delonghi', brand: 'DeLonghi' },
+  { prefix: 'panasonic', brand: 'Panasonic' },
+  { prefix: 'whirlpool', brand: 'Whirlpool' },
+  { prefix: 'kelvinator', brand: 'Kelvinator' },
+  { prefix: 'atomberg', brand: 'Atomberg' },
+  { prefix: 'shameem', brand: 'Shameem' },
+  { prefix: 'samsung', brand: 'Samsung' },
+  { prefix: 'hitachi', brand: 'Hitachi' },
+  { prefix: 'hisense', brand: 'Hisense' },
+  { prefix: 'kenwood', brand: 'Kenwood' },
+  { prefix: 'philips', brand: 'Philips' },
+  { prefix: 'vyvylabs', brand: 'Vyvylabs' },
+  { prefix: 'jisulife', brand: 'Jisulife' },
+  { prefix: 'luminous', brand: 'Luminous' },
+  { prefix: 'realview', brand: 'Realview' },
+  { prefix: 'xiaomi', brand: 'Xiaomi' },
+  { prefix: 'singer', brand: 'Singer' },
+  { prefix: 'oraimo', brand: 'Oraimo' },
+  { prefix: 'pigeon', brand: 'Pigeon' },
+  { prefix: 'orvibo', brand: 'Orvibo' },
+  { prefix: 'pureit', brand: 'Pureit' },
+  { prefix: 'miyako', brand: 'Miyako' },
+  { prefix: 'ariston', brand: 'Ariston' },
+  { prefix: 'pakhtun', brand: 'Pakhtun' },
+  { prefix: 'saffron', brand: 'Saffron' },
+  { prefix: 'baseus', brand: 'Baseus' },
+  { prefix: 'geepas', brand: 'Geepas' },
+  { prefix: 'saachi', brand: 'Saachi' },
+  { prefix: 'warmac', brand: 'WARMAC' },
+  { prefix: 'havells', brand: 'Havells' },
+  { prefix: 'arctic', brand: 'Arctic' },
+  { prefix: 'bosch', brand: 'Bosch' },
+  { prefix: 'haier', brand: 'Haier' },
+  { prefix: 'smart', brand: 'Smart' },
+  { prefix: 'qulik', brand: 'Qulik' },
+  { prefix: 'sharp', brand: 'Sharp' },
+  { prefix: 'midea', brand: 'Midea' },
+  { prefix: 'tefal', brand: 'Tefal' },
+  { prefix: 'candy', brand: 'Candy' },
+  { prefix: 'rangs', brand: 'Rangs' },
+  { prefix: 'simex', brand: 'SIMEX' },
+  { prefix: 'honor', brand: 'Honor' },
+  { prefix: 'dyson', brand: 'Dyson' },
+  { prefix: 'jusal', brand: 'Jusal' },
+  { prefix: 'gree', brand: 'Gree' },
+  { prefix: 'beko', brand: 'Beko' },
+  { prefix: 'tesy', brand: 'Tesy' },
+  { prefix: 'elba', brand: 'Elba' },
+  { prefix: 'jack', brand: 'Jack' },
+  { prefix: 'rowa', brand: 'ROWA' },
+  { prefix: 'sony', brand: 'Sony' },
+  { prefix: 'hoco', brand: 'Hoco' },
+  { prefix: 'wiwu', brand: 'WiWU' },
+  { prefix: 'yage', brand: 'YAGE' },
+  { prefix: 'tcl', brand: 'TCL' },
+  { prefix: 'lg', brand: 'LG' }
+];
+
+function extractStartechApplianceBrand(title: string): string {
+  const lower = title.trim().toLowerCase();
+  if (lower.startsWith('rechargeable ')) return 'Star Tech';
+  const matched = STARTECH_CANONICAL_BRANDS.find(
+    (entry) => lower === entry.prefix || lower.startsWith(`${entry.prefix} `)
+  );
+  if (matched) return matched.brand;
+  const firstWord = title.split(/\s+/)[0] || 'Star Tech';
+  return firstWord.replace(/[^a-zA-Z0-9&-]/g, '') || 'Star Tech';
+}
+
+function classifyStartechApplianceRecord(title: string): {
+  category: Exclude<ProductCategory, 'All Departments (Mega Store)'>;
+  subCategory: string;
+  imageKey: ImageKey;
+  secondaryImageKey: ImageKey;
+} {
+  const lower = title.toLowerCase();
+
+  if (/\b(table lamp|clip lamp|reading.*lamp)\b/.test(lower)) {
+    return {
+      category: 'Office & Workspace',
+      subCategory: 'Table & Desk Lamps',
+      imageKey: 'screenbar',
+      secondaryImageKey: 'heroWorkspace'
+    };
+  }
+  if (/\b(fan|air cooler|purifier|humidifier|charger light|bulb|air fryer|airfryer|deep fryer)\b/.test(lower)) {
+    return {
+      category: 'Smart Home & Power',
+      subCategory: /\bfan\b/.test(lower)
+        ? 'Fans & Cooling'
+        : /\b(air fryer|airfryer|deep fryer)\b/.test(lower)
+        ? 'Air Fryers & Kitchen'
+        : /\b(purifier|humidifier)\b/.test(lower)
+        ? 'Air Purifiers & Comfort'
+        : 'Emergency Lights & Power',
+      imageKey: 'magsafe',
+      secondaryImageKey: 'growthBundle'
+    };
+  }
+  if (/\b(tv|television|google tv|android.*tv|qled|oled)\b/.test(lower)) {
+    return {
+      category: 'Electronics & Gadgets',
+      subCategory: 'Smart TVs & Displays',
+      imageKey: 'growthBundle',
+      secondaryImageKey: 'heroWorkspace'
+    };
+  }
+  if (/\b(ac|air conditioner|inverter ac)\b/.test(lower)) {
+    return {
+      category: 'Star Tech BD Gadgets',
+      subCategory: 'Air Conditioners',
+      imageKey: 'growthBundle',
+      secondaryImageKey: 'deskMat'
+    };
+  }
+  if (/\b(washing machine|washer|dryer)\b/.test(lower)) {
+    return {
+      category: 'Star Tech BD Gadgets',
+      subCategory: 'Washing Machines',
+      imageKey: 'growthBundle',
+      secondaryImageKey: 'deskMat'
+    };
+  }
+  if (/\b(refrigerator|fridge|freezer)\b/.test(lower)) {
+    return {
+      category: 'Star Tech BD Gadgets',
+      subCategory: 'Refrigerators & Freezers',
+      imageKey: 'growthBundle',
+      secondaryImageKey: 'deskMat'
+    };
+  }
+  if (/\b(geyser|water heater)\b/.test(lower)) {
+    return {
+      category: 'Star Tech BD Gadgets',
+      subCategory: 'Water Heaters & Geysers',
+      imageKey: 'growthBundle',
+      secondaryImageKey: 'deskMat'
+    };
+  }
+  if (/\b(microwave|oven|toaster|kettle|rice cooker|pressure cooker|blender|mixer|coffee|espresso|juicer|induction|cooker)\b/.test(lower)) {
+    return {
+      category: 'Star Tech BD Gadgets',
+      subCategory: 'Kitchen Appliances',
+      imageKey: 'growthBundle',
+      secondaryImageKey: 'deskMat'
+    };
+  }
+  if (/\b(iron|steamer)\b/.test(lower)) {
+    return {
+      category: 'Star Tech BD Gadgets',
+      subCategory: 'Irons & Garment Care',
+      imageKey: 'growthBundle',
+      secondaryImageKey: 'deskMat'
+    };
+  }
+  if (/\b(vacuum|sewing machine)\b/.test(lower)) {
+    return {
+      category: 'Star Tech BD Gadgets',
+      subCategory: /\bsewing\b/.test(lower) ? 'Sewing Machines' : 'Vacuum Cleaners',
+      imageKey: 'growthBundle',
+      secondaryImageKey: 'deskMat'
+    };
+  }
+  return {
+    category: 'Star Tech BD Gadgets',
+    subCategory: 'Home Appliances',
+    imageKey: 'growthBundle',
+    secondaryImageKey: 'deskMat'
+  };
+}
+
+function buildStartechProductId(productUrl: string, title: string, idx: number): string {
+  try {
+    const parsed = new URL(productUrl);
+    const seg = parsed.pathname.split('/').filter(Boolean).pop();
+    if (seg) {
+      const cleanSlug = seg
+        .toLowerCase()
+        .replace(/[^a-z0-9-]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 96)
+        .replace(/-+$/, '');
+      if (cleanSlug) return `startech-${cleanSlug}`;
+    }
+  } catch {
+    // Fallback to title slug
+  }
+  const slug =
+    title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 52) || `item-${idx}`;
+  return `startech-${slug}`;
+}
+
+export function parseStartechAppliancesCsvRecords(csvText: string, defaultBdtRate = 121.5): CatalogRecord[] {
+  const matrix = parseCsvMatrix(csvText);
+  if (matrix.length < 2) return [];
+
+  const header = matrix[0].map((h) => h.toLowerCase());
+  const iImg = header.indexOf('image');
+  const iUrl = header.indexOf('url');
+  const iSavings = header.indexOf('savings');
+  const iTitle = header.indexOf('title');
+  const iOrigPrice = header.indexOf('review count');
+  const specIndices = ['text', 'text 2', 'text 3', 'text 4']
+    .map((col) => header.indexOf(col))
+    .filter((idx) => idx >= 0);
+  const iPrice = header.indexOf('text 5');
+
+  if (iUrl < 0 || iTitle < 0) return [];
+
+  const safeRate = defaultBdtRate > 1 ? defaultBdtRate : 121.5;
+  const seenIds = new Set<string>();
+  const seenUrls = new Set<string>();
+  const records: CatalogRecord[] = [];
+
+  for (let idx = 0; idx < matrix.length - 1; idx++) {
+    const cols = matrix[idx + 1];
+    const title = (cols[iTitle] || '').trim();
+    const rawUrl = (cols[iUrl] || '').trim();
+    if (!title || !rawUrl.startsWith('https://')) continue;
+    if (!rawUrl.toLowerCase().includes('startech.com.bd')) continue;
+
+    const canonicalBase = rawUrl.split('?')[0].replace(/\/+$/, '').toLowerCase();
+    if (seenUrls.has(canonicalBase)) continue;
+    seenUrls.add(canonicalBase);
+
+    const affiliateUrl = ensureStartechTrackingUrl(rawUrl);
+
+    const rawPriceStr = iPrice >= 0 ? (cols[iPrice] || '').trim() : '';
+    const parsedPriceNum = Number.parseFloat(rawPriceStr.replace(/[^0-9.]/g, '')) || 0;
+    const rawOrigStr = iOrigPrice >= 0 ? (cols[iOrigPrice] || '').trim() : '';
+    const parsedOrigNum = Number.parseFloat(rawOrigStr.replace(/[^0-9.]/g, '')) || 0;
+    const rawSavingsStr = iSavings >= 0 ? (cols[iSavings] || '').trim() : '';
+    const parsedSavingsNum = Number.parseFloat(rawSavingsStr.replace(/[^0-9.]/g, '')) || 0;
+
+    // Handle CSV shorthand thousands decimals (e.g. "1.15" -> 1150, "1.4" -> 1400, "1.65" -> 1650 BDT)
+    let rawBdt = 0;
+    if (parsedPriceNum > 0) {
+      if (parsedSavingsNum === 0 && parsedOrigNum === 0 && parsedPriceNum < 50 && rawPriceStr.includes('.')) {
+        rawBdt = Math.round(parsedPriceNum * 1000);
+      } else {
+        rawBdt = Math.round(parsedPriceNum);
+      }
+    }
+
+    const rawOrigBdt =
+      parsedOrigNum > rawBdt
+        ? Math.round(parsedOrigNum)
+        : parsedSavingsNum > 0 && rawBdt > 0
+        ? rawBdt + Math.round(parsedSavingsNum)
+        : 0;
+
+    const usdPrice = rawBdt > 0 ? Number((rawBdt / safeRate).toFixed(2)) : 0;
+    const origUsd = rawOrigBdt > rawBdt ? Number((rawOrigBdt / safeRate).toFixed(2)) : undefined;
+
+    const rawImg = iImg >= 0 ? (cols[iImg] || '').trim() : '';
+    const externalImageUrl = rawImg.startsWith('https://')
+      ? rawImg.replace('-228x228.', '-500x500.')
+      : '';
+
+    const brand = extractStartechApplianceBrand(title);
+    const { category, subCategory, imageKey, secondaryImageKey } = classifyStartechApplianceRecord(title);
+
+    const baseId = buildStartechProductId(affiliateUrl, title, idx);
+    let id = baseId;
+    while (seenIds.has(id)) {
+      id = `${baseId}-${idx}`;
+    }
+    seenIds.add(id);
+
+    const specLines = specIndices
+      .map((colIdx) => (cols[colIdx] || '').trim())
+      .filter((line) => line.length > 0);
+
+    const specs: { label: string; value: string }[] = [];
+    for (let sIdx = 0; sIdx < specLines.length; sIdx++) {
+      const line = specLines[sIdx];
+      const colonIdx = line.indexOf(':');
+      if (colonIdx > 0 && colonIdx < 36) {
+        specs.push({
+          label: line.slice(0, colonIdx).trim(),
+          value: line.slice(colonIdx + 1).trim()
+        });
+      } else {
+        specs.push({
+          label: `Feature ${sIdx + 1}`,
+          value: line
+        });
+      }
+    }
+
+    const priceLine =
+      rawBdt > 0
+        ? rawOrigBdt > rawBdt
+          ? `Ref. ${rawBdt.toLocaleString('en-US')} BDT (reg. ${rawOrigBdt.toLocaleString('en-US')} BDT) at Star Tech BD`
+          : `Ref. ${rawBdt.toLocaleString('en-US')} BDT at Star Tech BD`
+        : 'Check live price & availability at Star Tech BD';
+
+    specs.push({
+      label: 'Price',
+      value: rawBdt > 0 ? `${rawBdt.toLocaleString('en-US')} BDT (Ref.)` : 'Check live price on Star Tech BD'
+    });
+    specs.push({ label: 'Retailer', value: 'Star Tech BD' });
+
+    const highlights = [...specLines.slice(0, 3), priceLine];
+    const description =
+      specLines.length > 0
+        ? `${title}. ${specLines.join(' · ')}. Available via Star Tech Bangladesh.`
+        : `${title}. Available via Star Tech Bangladesh.`;
+
+    const titleTags = title
+      .toLowerCase()
+      .split(/\s+/)
+      .map((w) => w.replace(/[^a-z0-9-]+/g, ''))
+      .filter((w) => w.length >= 2)
+      .slice(0, 6);
+
+    records.push(
+      withRecordFallbackImage({
+        id,
+        title,
+        brand,
+        category,
+        department: 'Star Tech BD Gadgets',
+        csvCategory: subCategory,
+        sourceType: 'uploaded-csv',
+        ...(rawBdt > 0 ? { nativePrice: rawBdt } : {}),
+        nativeCurrency: 'BDT',
+        price: usdPrice,
+        ...(origUsd ? { originalPrice: origUsd, nativeOriginalPrice: rawOrigBdt } : {}),
+        priceStatus: rawBdt > 0 ? 'reference' : 'live-at-partner',
+        badge: 'Star Tech',
+        primeEligible: false,
+        deliveryEstimate: 'Official Star Tech Bangladesh delivery & branch pickup',
+        affiliateUrl,
+        urlKind: 'product',
+        imageKey,
+        secondaryImageKey,
+        ...(externalImageUrl ? { externalImageUrl } : {}),
+        imageIsIllustrative: false,
+        description,
+        highlights,
+        specs,
+        originStore: 'Star Tech',
+        tags: Array.from(
+          new Set([
+            brand.toLowerCase(),
+            'startech',
+            'bangladesh',
+            subCategory.toLowerCase(),
+            ...titleTags
+          ])
+        )
+      })
+    );
+  }
+
+  return records;
+}
+

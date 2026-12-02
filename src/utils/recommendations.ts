@@ -78,7 +78,7 @@ export const BUYING_NEED_META: Record<
   watches: {
     label: 'Watches & Smartwatches',
     description: 'Digital, quartz, and Bluetooth calling smartwatch models from Star Tech & Shopz BD.',
-    targetCategories: ['Wearables & Smartwatches', 'Star Tech BD Gadgets'],
+    targetCategories: ['Wearables & Smartwatches'],
     keywords: ['watch', 'smartwatch', 'casio', 'skmei', 'curren', 'zeblaze', 'colmi', 'olevs', 'startech']
   },
   everyday: {

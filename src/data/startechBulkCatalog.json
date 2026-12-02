@@ -241,9 +241,9 @@
     "category": "Electronics & Gadgets",
     "department": "Star Tech BD Gadgets",
     "sourceType": "linked-shop",
-    "nativePrice": 61900,
+    "nativePrice": 47000,
     "nativeCurrency": "BDT",
-    "price": 509.47,
+    "price": 386.83,
     "priceStatus": "reference",
     "badge": "Star Tech",
     "primeEligible": false,
@@ -255,15 +255,12 @@
     "imageIsIllustrative": false,
     "description": "Haier 43P7 PRO 43\" 4K HQLED Smart Google TV. Model: 43P7 PRO · Display: 43\" 4K UHD (3840 x 2160), 60Hz, HDR 10 · CPU: ARM CA55 Quad-Core with TEE 1.5GHz · RAM: 2GB DDR3, ROM: 32GB Flash; Speaker: 15W*2 · Features: Dolby Audio, Dolby Vision, Google TV with Gemini. Available via Star Tech Bangladesh.",
     "highlights": [
-      "Model: 43P7 PRO",
       "Display: 43\" 4K UHD (3840 x 2160), 60Hz, HDR 10",
-      "Ref. 61,900 BDT at Star Tech BD"
+      "CPU: ARM CA55 Quad-Core with TEE 1.5GHz",
+      "RAM: 2GB DDR3, ROM: 32GB Flash; Speaker: 15W*2",
+      "Ref. 47,000 BDT (reg. 61,900 BDT) at Star Tech BD"
     ],
     "specs": [
-      {
-        "label": "Model",
-        "value": "43P7 PRO"
-      },
       {
         "label": "Display",
         "value": "43\" 4K UHD (3840 x 2160), 60Hz, HDR 10"
@@ -273,8 +270,16 @@
         "value": "ARM CA55 Quad-Core with TEE 1.5GHz"
       },
       {
+        "label": "RAM",
+        "value": "2GB DDR3, ROM: 32GB Flash; Speaker: 15W*2"
+      },
+      {
+        "label": "Features",
+        "value": "Dolby Audio, Dolby Vision, Google TV with Gemini"
+      },
+      {
         "label": "Price",
-        "value": "61,900 BDT (Ref.)"
+        "value": "47,000 BDT (Ref.)"
       },
       {
         "label": "Retailer",
@@ -290,7 +295,11 @@
       "pro",
       "inch",
       "google"
-    ]
+    ],
+    "externalImageUrl": "https://www.startech.com.bd/image/cache/catalog/television/haier/43p7-pro/43p7-pro-500x500.webp",
+    "originalPrice": 509.47,
+    "nativeOriginalPrice": 61900,
+    "csvCategory": "Smart TVs & Displays"
   },
   {
     "id": "startech-anker-solix-c1000-gen-2-portable-power-station",
@@ -417,9 +426,9 @@
     "category": "Smart Home & Power",
     "department": "Star Tech BD Gadgets",
     "sourceType": "linked-shop",
-    "nativePrice": 12500,
+    "nativePrice": 9000,
     "nativeCurrency": "BDT",
-    "price": 102.88,
+    "price": 74.07,
     "priceStatus": "reference",
     "badge": "Star Tech",
     "primeEligible": false,
@@ -431,15 +440,12 @@
     "imageIsIllustrative": false,
     "description": "Pigeon PG352/00 8L Air Fryer. Model: PG352/00 · Capacity: 8 liters, Transparent Window · Rated Power: 2000W, Uses little to no oil · One-Touch Digital Touch Panel · Removable non-stick cooking basket. Available via Star Tech Bangladesh.",
     "highlights": [
-      "Model: PG352/00",
       "Capacity: 8 liters, Transparent Window",
-      "Ref. 12,500 BDT at Star Tech BD"
+      "Rated Power: 2000W, Uses little to no oil",
+      "One-Touch Digital Touch Panel",
+      "Ref. 9,000 BDT (reg. 12,500 BDT) at Star Tech BD"
     ],
     "specs": [
-      {
-        "label": "Model",
-        "value": "PG352/00"
-      },
       {
         "label": "Capacity",
         "value": "8 liters, Transparent Window"
@@ -449,8 +455,16 @@
         "value": "2000W, Uses little to no oil"
       },
       {
+        "label": "Feature 3",
+        "value": "One-Touch Digital Touch Panel"
+      },
+      {
+        "label": "Feature 4",
+        "value": "Removable non-stick cooking basket"
+      },
+      {
         "label": "Price",
-        "value": "12,500 BDT (Ref.)"
+        "value": "9,000 BDT (Ref.)"
       },
       {
         "label": "Retailer",
@@ -465,7 +479,11 @@
       "pg352",
       "air",
       "fryer"
-    ]
+    ],
+    "externalImageUrl": "https://www.startech.com.bd/image/cache/catalog/appliance/air-fryer/pigeon/pg352-00/pg352-00-03-500x500.webp",
+    "originalPrice": 102.88,
+    "nativeOriginalPrice": 12500,
+    "csvCategory": "Air Fryers & Kitchen"
   },
   {
     "id": "startech-msi-bz09-core-i5-14400-mini-tower-pc",
@@ -647,9 +665,9 @@
     "category": "Smart Home & Power",
     "department": "Star Tech BD Gadgets",
     "sourceType": "linked-shop",
-    "nativePrice": 59500,
+    "nativePrice": 46529,
     "nativeCurrency": "BDT",
-    "price": 489.71,
+    "price": 382.95,
     "priceStatus": "reference",
     "badge": "Star Tech",
     "primeEligible": false,
@@ -661,26 +679,31 @@
     "imageIsIllustrative": false,
     "description": "Xiaomi H40 Robot Vacuum Cleaner. Model: H40 · Maximum 10000Pa Suction, 5200mAh Battery · Anti-tangle side brush, 4L dust bag · App & Voice Control, LDS high-precision mapping · 4-in-1 sweeping, vacuuming, mopping and cleaning assistant. Available via Star Tech Bangladesh.",
     "highlights": [
-      "Model: H40",
       "Maximum 10000Pa Suction, 5200mAh Battery",
-      "Ref. 59,500 BDT at Star Tech BD"
+      "Anti-tangle side brush, 4L dust bag",
+      "App & Voice Control, LDS high-precision mapping",
+      "Ref. 46,529 BDT (reg. 59,500 BDT) at Star Tech BD"
     ],
     "specs": [
       {
-        "label": "Model",
-        "value": "H40"
-      },
-      {
-        "label": "Spec 2",
+        "label": "Feature 1",
         "value": "Maximum 10000Pa Suction, 5200mAh Battery"
       },
       {
-        "label": "Spec 3",
+        "label": "Feature 2",
         "value": "Anti-tangle side brush, 4L dust bag"
       },
       {
+        "label": "Feature 3",
+        "value": "App & Voice Control, LDS high-precision mapping"
+      },
+      {
+        "label": "Feature 4",
+        "value": "4-in-1 sweeping, vacuuming, mopping and cleaning assistant"
+      },
+      {
         "label": "Price",
-        "value": "59,500 BDT (Ref.)"
+        "value": "46,529 BDT (Ref.)"
       },
       {
         "label": "Retailer",
@@ -696,7 +719,11 @@
       "robot",
       "vacuum",
       "cleaner"
-    ]
+    ],
+    "externalImageUrl": "https://www.startech.com.bd/image/cache/catalog/appliance/vacuum-cleaner/xiaomi/h40/h40-01-500x500.webp",
+    "originalPrice": 489.71,
+    "nativeOriginalPrice": 59500,
+    "csvCategory": "Vacuum Cleaners"
   },
   {
     "id": "startech-msi-cyborg-15-black-edition-a13uc-core-i5-laptop",
@@ -12955,9 +12982,9 @@
     "category": "Smart Home & Power",
     "department": "Star Tech BD Gadgets",
     "sourceType": "linked-shop",
-    "nativePrice": 9181,
+    "nativePrice": 7942,
     "nativeCurrency": "BDT",
-    "price": 75.56,
+    "price": 65.37,
     "priceStatus": "reference",
     "badge": "Star Tech",
     "primeEligible": false,
@@ -12969,26 +12996,31 @@
     "imageIsIllustrative": false,
     "description": "Oraimo NutriFry S1 1500W 6L Air Fryer (OAF-261A). MPN: OAF-261A · Model: NutriFry S1 · Capacity: 6 Liter, Rated Power: 1500W · Max. 230°C Temperature Range, All Metal Body · 7 inch Transparent Window, Ridget Base Plate Design · Smart Touch Control Panel, Certified PTFE Nonstick Coating. Available via Star Tech Bangladesh.",
     "highlights": [
-      "MPN: OAF-261A",
-      "Model: NutriFry S1",
-      "Ref. 9,181 BDT at Star Tech BD"
+      "Capacity: 6 Liter, Rated Power: 1500W",
+      "Max. 230°C Temperature Range, All Metal Body",
+      "7 inch Transparent Window, Ridget Base Plate Design",
+      "Ref. 7,942 BDT (reg. 9,181 BDT) at Star Tech BD"
     ],
     "specs": [
-      {
-        "label": "MPN",
-        "value": "OAF-261A"
-      },
-      {
-        "label": "Model",
-        "value": "NutriFry S1"
-      },
       {
         "label": "Capacity",
         "value": "6 Liter, Rated Power: 1500W"
       },
       {
+        "label": "Feature 2",
+        "value": "Max. 230°C Temperature Range, All Metal Body"
+      },
+      {
+        "label": "Feature 3",
+        "value": "7 inch Transparent Window, Ridget Base Plate Design"
+      },
+      {
+        "label": "Feature 4",
+        "value": "Smart Touch Control Panel, Certified PTFE Nonstick Coating"
+      },
+      {
         "label": "Price",
-        "value": "9,181 BDT (Ref.)"
+        "value": "7,942 BDT (Ref.)"
       },
       {
         "label": "Retailer",
@@ -13004,7 +13036,11 @@
       "1500w",
       "air",
       "fryer"
-    ]
+    ],
+    "externalImageUrl": "https://www.startech.com.bd/image/cache/catalog/appliance/air-fryer/oraimo/nutrifry-s1/nutrifry-s1-01-500x500.webp",
+    "originalPrice": 75.56,
+    "nativeOriginalPrice": 9181,
+    "csvCategory": "Air Fryers & Kitchen"
   },
   {
     "id": "startech-philips-1000-4l-air-fryer",
@@ -13013,9 +13049,9 @@
     "category": "Smart Home & Power",
     "department": "Star Tech BD Gadgets",
     "sourceType": "linked-shop",
-    "nativePrice": 9500,
+    "nativePrice": 6900,
     "nativeCurrency": "BDT",
-    "price": 78.19,
+    "price": 56.79,
     "priceStatus": "reference",
     "badge": "Star Tech",
     "primeEligible": false,
@@ -13027,26 +13063,31 @@
     "imageIsIllustrative": false,
     "description": "Philips 1000 Series 4.2 Liter Air Fryer (NA120/00). MPN: NA120/00 · Model: 1000 · Capacity: 4.2 liters · Power: 1500 W · Maximum temperature: 200 · 12 cooking methods, Less oil. Available via Star Tech Bangladesh.",
     "highlights": [
-      "MPN: NA120/00",
-      "Model: 1000",
-      "Ref. 9,500 BDT at Star Tech BD"
+      "Capacity: 4.2 liters",
+      "Power: 1500 W",
+      "Maximum temperature: 200",
+      "Ref. 6,900 BDT (reg. 9,500 BDT) at Star Tech BD"
     ],
     "specs": [
-      {
-        "label": "MPN",
-        "value": "NA120/00"
-      },
-      {
-        "label": "Model",
-        "value": "1000"
-      },
       {
         "label": "Capacity",
         "value": "4.2 liters"
       },
       {
+        "label": "Power",
+        "value": "1500 W"
+      },
+      {
+        "label": "Maximum temperature",
+        "value": "200"
+      },
+      {
+        "label": "Feature 4",
+        "value": "12 cooking methods, Less oil"
+      },
+      {
         "label": "Price",
-        "value": "9,500 BDT (Ref.)"
+        "value": "6,900 BDT (Ref.)"
       },
       {
         "label": "Retailer",
@@ -13061,7 +13102,11 @@
       "1000",
       "air",
       "fryer"
-    ]
+    ],
+    "externalImageUrl": "https://www.startech.com.bd/image/cache/catalog/appliance/air-fryer/philips/na120-00/na120-00-official-01-500x500.webp",
+    "originalPrice": 78.19,
+    "nativeOriginalPrice": 9500,
+    "csvCategory": "Air Fryers & Kitchen"
   },
   {
     "id": "startech-honor-choice-kurrypop-7-liter-air-fryer",
@@ -13070,9 +13115,9 @@
     "category": "Smart Home & Power",
     "department": "Star Tech BD Gadgets",
     "sourceType": "linked-shop",
-    "nativePrice": 9500,
+    "nativePrice": 8028,
     "nativeCurrency": "BDT",
-    "price": 78.19,
+    "price": 66.07,
     "priceStatus": "reference",
     "badge": "Star Tech",
     "primeEligible": false,
@@ -13084,26 +13129,31 @@
     "imageIsIllustrative": false,
     "description": "Honor Choice Kurrypop 7 Liter Air Fryer. Model: YJ-NL65037AD · Capacity: 7 Liter, Rated Power: 1600W · 40°C – 200°C Temperature Range, 1 – 60 Minute Timer · Transparent Viewing Window, 12 Built-in Smart Recipe · One-Touch Digital Panel, 360° Rapid Air Heating Circulation. Available via Star Tech Bangladesh.",
     "highlights": [
-      "Model: YJ-NL65037AD",
       "Capacity: 7 Liter, Rated Power: 1600W",
-      "Ref. 9,500 BDT at Star Tech BD"
+      "40°C – 200°C Temperature Range, 1 – 60 Minute Timer",
+      "Transparent Viewing Window, 12 Built-in Smart Recipe",
+      "Ref. 8,028 BDT (reg. 9,500 BDT) at Star Tech BD"
     ],
     "specs": [
-      {
-        "label": "Model",
-        "value": "YJ-NL65037AD"
-      },
       {
         "label": "Capacity",
         "value": "7 Liter, Rated Power: 1600W"
       },
       {
-        "label": "Spec 3",
+        "label": "Feature 2",
         "value": "40°C – 200°C Temperature Range, 1 – 60 Minute Timer"
       },
       {
+        "label": "Feature 3",
+        "value": "Transparent Viewing Window, 12 Built-in Smart Recipe"
+      },
+      {
+        "label": "Feature 4",
+        "value": "One-Touch Digital Panel, 360° Rapid Air Heating Circulation"
+      },
+      {
         "label": "Price",
-        "value": "9,500 BDT (Ref.)"
+        "value": "8,028 BDT (Ref.)"
       },
       {
         "label": "Retailer",
@@ -13119,7 +13169,11 @@
       "kurrypop",
       "liter",
       "air"
-    ]
+    ],
+    "externalImageUrl": "https://www.startech.com.bd/image/cache/catalog/appliance/air-fryer/honor/choice-kurrypop-7-liter/choice-kurrypop-7-liter-01-500x500.webp",
+    "originalPrice": 78.19,
+    "nativeOriginalPrice": 9500,
+    "csvCategory": "Air Fryers & Kitchen"
   },
   {
     "id": "startech-oraimo-nutrifry-s1-ultra-air-fryer",
@@ -13128,9 +13182,9 @@
     "category": "Smart Home & Power",
     "department": "Star Tech BD Gadgets",
     "sourceType": "linked-shop",
-    "nativePrice": 9972,
+    "nativePrice": 8610,
     "nativeCurrency": "BDT",
-    "price": 82.07,
+    "price": 70.86,
     "priceStatus": "reference",
     "badge": "Star Tech",
     "primeEligible": false,
@@ -13142,26 +13196,31 @@
     "imageIsIllustrative": false,
     "description": "Oraimo NutriFry S1 Ultra 1500W 6L Air Fryer (OAF-521A). MPN: OAF-521A · Model: NutriFry S1 Ultra · Capacity: 6 liter · Rated Power: 1500W · Transparent Window with Adjustable Lighting, Full Touchscreen Control · Smart Recipes Controlled by App, 2-Hour Cooking Memory Backup. Available via Star Tech Bangladesh.",
     "highlights": [
-      "MPN: OAF-521A",
-      "Model: NutriFry S1 Ultra",
-      "Ref. 9,972 BDT at Star Tech BD"
+      "Capacity: 6 liter",
+      "Rated Power: 1500W",
+      "Transparent Window with Adjustable Lighting, Full Touchscreen Control",
+      "Ref. 8,610 BDT (reg. 9,972 BDT) at Star Tech BD"
     ],
     "specs": [
-      {
-        "label": "MPN",
-        "value": "OAF-521A"
-      },
-      {
-        "label": "Model",
-        "value": "NutriFry S1 Ultra"
-      },
       {
         "label": "Capacity",
         "value": "6 liter"
       },
       {
+        "label": "Rated Power",
+        "value": "1500W"
+      },
+      {
+        "label": "Feature 3",
+        "value": "Transparent Window with Adjustable Lighting, Full Touchscreen Control"
+      },
+      {
+        "label": "Feature 4",
+        "value": "Smart Recipes Controlled by App, 2-Hour Cooking Memory Backup"
+      },
+      {
         "label": "Price",
-        "value": "9,972 BDT (Ref.)"
+        "value": "8,610 BDT (Ref.)"
       },
       {
         "label": "Retailer",
@@ -13177,7 +13236,11 @@
       "ultra",
       "air",
       "fryer"
-    ]
+    ],
+    "externalImageUrl": "https://www.startech.com.bd/image/cache/catalog/appliance/air-fryer/oraimo/nutrifry-s1-ultra/nutrifry-s1-ultra-official-01-500x500.webp",
+    "originalPrice": 82.07,
+    "nativeOriginalPrice": 9972,
+    "csvCategory": "Air Fryers & Kitchen"
   },
   {
     "id": "startech-pigeon-pg251-00-air-fryer",
@@ -13186,9 +13249,9 @@
     "category": "Smart Home & Power",
     "department": "Star Tech BD Gadgets",
     "sourceType": "linked-shop",
-    "nativePrice": 11500,
+    "nativePrice": 7901,
     "nativeCurrency": "BDT",
-    "price": 94.65,
+    "price": 65.03,
     "priceStatus": "reference",
     "badge": "Star Tech",
     "primeEligible": false,
@@ -13200,15 +13263,12 @@
     "imageIsIllustrative": false,
     "description": "Pigeon PG251/00 6L Air Fryer. Model: PG251/00 · Capacity: 6 liters, Transparent Window · Rated Power: 1700W, Uses little to no oil · One-Touch Digital Touch Panel · Removable non-stick cooking basket. Available via Star Tech Bangladesh.",
     "highlights": [
-      "Model: PG251/00",
       "Capacity: 6 liters, Transparent Window",
-      "Ref. 11,500 BDT at Star Tech BD"
+      "Rated Power: 1700W, Uses little to no oil",
+      "One-Touch Digital Touch Panel",
+      "Ref. 7,901 BDT (reg. 11,500 BDT) at Star Tech BD"
     ],
     "specs": [
-      {
-        "label": "Model",
-        "value": "PG251/00"
-      },
       {
         "label": "Capacity",
         "value": "6 liters, Transparent Window"
@@ -13218,8 +13278,16 @@
         "value": "1700W, Uses little to no oil"
       },
       {
+        "label": "Feature 3",
+        "value": "One-Touch Digital Touch Panel"
+      },
+      {
+        "label": "Feature 4",
+        "value": "Removable non-stick cooking basket"
+      },
+      {
         "label": "Price",
-        "value": "11,500 BDT (Ref.)"
+        "value": "7,901 BDT (Ref.)"
       },
       {
         "label": "Retailer",
@@ -13234,7 +13302,11 @@
       "pg251",
       "air",
       "fryer"
-    ]
+    ],
+    "externalImageUrl": "https://www.startech.com.bd/image/cache/catalog/appliance/air-fryer/pigeon/pg251-00/pg251-00-03-500x500.webp",
+    "originalPrice": 94.65,
+    "nativeOriginalPrice": 11500,
+    "csvCategory": "Air Fryers & Kitchen"
   },
   {
     "id": "startech-philips-na-221-air-fryer",
@@ -13300,9 +13372,9 @@
     "category": "Smart Home & Power",
     "department": "Star Tech BD Gadgets",
     "sourceType": "linked-shop",
-    "nativePrice": 12500,
+    "nativePrice": 9188,
     "nativeCurrency": "BDT",
-    "price": 102.88,
+    "price": 75.62,
     "priceStatus": "reference",
     "badge": "Star Tech",
     "primeEligible": false,
@@ -13314,26 +13386,31 @@
     "imageIsIllustrative": false,
     "description": "Xiaomi Air Fryer Essential 6L. MPN: MAF13 · Model: Air Fryer Essential 6L · Capacity: 6 liters, Flip-Free Cooking · Rated Power: 1550W, 12 Preset Modes · Simple Knob Control, Metal Interior · Automatic Power-off on Basket Removal. Available via Star Tech Bangladesh.",
     "highlights": [
-      "MPN: MAF13",
-      "Model: Air Fryer Essential 6L",
-      "Ref. 12,500 BDT at Star Tech BD"
+      "Capacity: 6 liters, Flip-Free Cooking",
+      "Rated Power: 1550W, 12 Preset Modes",
+      "Simple Knob Control, Metal Interior",
+      "Ref. 9,188 BDT (reg. 12,500 BDT) at Star Tech BD"
     ],
     "specs": [
-      {
-        "label": "MPN",
-        "value": "MAF13"
-      },
-      {
-        "label": "Model",
-        "value": "Air Fryer Essential 6L"
-      },
       {
         "label": "Capacity",
         "value": "6 liters, Flip-Free Cooking"
       },
       {
+        "label": "Rated Power",
+        "value": "1550W, 12 Preset Modes"
+      },
+      {
+        "label": "Feature 3",
+        "value": "Simple Knob Control, Metal Interior"
+      },
+      {
+        "label": "Feature 4",
+        "value": "Automatic Power-off on Basket Removal"
+      },
+      {
         "label": "Price",
-        "value": "12,500 BDT (Ref.)"
+        "value": "9,188 BDT (Ref.)"
       },
       {
         "label": "Retailer",
@@ -13348,7 +13425,11 @@
       "air",
       "fryer",
       "essential"
-    ]
+    ],
+    "externalImageUrl": "https://www.startech.com.bd/image/cache/catalog/appliance/air-fryer/xioami/air-fryer-essential-6l/air-fryer-essential-6l-01-500x500.webp",
+    "originalPrice": 102.88,
+    "nativeOriginalPrice": 12500,
+    "csvCategory": "Air Fryers & Kitchen"
   },
   {
     "id": "startech-oraimo-intellifry-9l-air-fryer",
@@ -13357,9 +13438,9 @@
     "category": "Smart Home & Power",
     "department": "Star Tech BD Gadgets",
     "sourceType": "linked-shop",
-    "nativePrice": 14000,
+    "nativePrice": 11050,
     "nativeCurrency": "BDT",
-    "price": 115.23,
+    "price": 90.95,
     "priceStatus": "reference",
     "badge": "Star Tech",
     "primeEligible": false,
@@ -13371,26 +13452,31 @@
     "imageIsIllustrative": false,
     "description": "Oraimo Intellifry 1600W 9L Air Fryer (OAF-502A). MPN: OAF-502A · Model: Intellifry · Capacity: 9 Liter, Rated Power: Top 1600W, Bottom 600W · Max. 230°C Temperature Range, All Metal Body · 7 inch Viewing Window, Dual Heating, No-Flipping Required · Smart Touch Control Panel, Certified PTFE Nonstick Coating. Available via Star Tech Bangladesh.",
     "highlights": [
-      "MPN: OAF-502A",
-      "Model: Intellifry",
-      "Ref. 14,000 BDT at Star Tech BD"
+      "Capacity: 9 Liter, Rated Power: Top 1600W, Bottom 600W",
+      "Max. 230°C Temperature Range, All Metal Body",
+      "7 inch Viewing Window, Dual Heating, No-Flipping Required",
+      "Ref. 11,050 BDT (reg. 14,000 BDT) at Star Tech BD"
     ],
     "specs": [
-      {
-        "label": "MPN",
-        "value": "OAF-502A"
-      },
-      {
-        "label": "Model",
-        "value": "Intellifry"
-      },
       {
         "label": "Capacity",
         "value": "9 Liter, Rated Power: Top 1600W, Bottom 600W"
       },
       {
+        "label": "Feature 2",
+        "value": "Max. 230°C Temperature Range, All Metal Body"
+      },
+      {
+        "label": "Feature 3",
+        "value": "7 inch Viewing Window, Dual Heating, No-Flipping Required"
+      },
+      {
+        "label": "Feature 4",
+        "value": "Smart Touch Control Panel, Certified PTFE Nonstick Coating"
+      },
+      {
         "label": "Price",
-        "value": "14,000 BDT (Ref.)"
+        "value": "11,050 BDT (Ref.)"
       },
       {
         "label": "Retailer",
@@ -13405,7 +13491,11 @@
       "intellifry",
       "air",
       "fryer"
-    ]
+    ],
+    "externalImageUrl": "https://www.startech.com.bd/image/cache/catalog/appliance/air-fryer/oraimo/intellifry/intellifry-01-500x500.webp",
+    "originalPrice": 115.23,
+    "nativeOriginalPrice": 14000,
+    "csvCategory": "Air Fryers & Kitchen"
   },
   {
     "id": "startech-philips-essential-hd9252-air-fryer",
@@ -13414,9 +13504,9 @@
     "category": "Smart Home & Power",
     "department": "Star Tech BD Gadgets",
     "sourceType": "linked-shop",
-    "nativePrice": 14500,
+    "nativePrice": 10107,
     "nativeCurrency": "BDT",
-    "price": 119.34,
+    "price": 83.19,
     "priceStatus": "reference",
     "badge": "Star Tech",
     "primeEligible": false,
@@ -13428,15 +13518,12 @@
     "imageIsIllustrative": false,
     "description": "Philips Essential HD9252 4.1Liter Air Fryer. Model: Essential HD9252 · Capacity: 4.1liters · Power: 1400 W · Cooking programs- 13-in-1; 7 Presets · Touch control panel; HomeID App. Available via Star Tech Bangladesh.",
     "highlights": [
-      "Model: Essential HD9252",
       "Capacity: 4.1liters",
-      "Ref. 14,500 BDT at Star Tech BD"
+      "Power: 1400 W",
+      "Cooking programs- 13-in-1; 7 Presets",
+      "Ref. 10,107 BDT (reg. 14,500 BDT) at Star Tech BD"
     ],
     "specs": [
-      {
-        "label": "Model",
-        "value": "Essential HD9252"
-      },
       {
         "label": "Capacity",
         "value": "4.1liters"
@@ -13446,8 +13533,16 @@
         "value": "1400 W"
       },
       {
+        "label": "Feature 3",
+        "value": "Cooking programs- 13-in-1; 7 Presets"
+      },
+      {
+        "label": "Feature 4",
+        "value": "Touch control panel; HomeID App"
+      },
+      {
         "label": "Price",
-        "value": "14,500 BDT (Ref.)"
+        "value": "10,107 BDT (Ref.)"
       },
       {
         "label": "Retailer",
@@ -13463,7 +13558,11 @@
       "hd9252",
       "air",
       "fryer"
-    ]
+    ],
+    "externalImageUrl": "https://www.startech.com.bd/image/cache/catalog/appliance/air-fryer/philips/essential-hd9252/essential-hd9252-official-01-500x500.webp",
+    "originalPrice": 119.34,
+    "nativeOriginalPrice": 14500,
+    "csvCategory": "Air Fryers & Kitchen"
   },
   {
     "id": "startech-philips-2000-6l-air-fryer",
@@ -13472,9 +13571,9 @@
     "category": "Smart Home & Power",
     "department": "Star Tech BD Gadgets",
     "sourceType": "linked-shop",
-    "nativePrice": 15000,
+    "nativePrice": 11400,
     "nativeCurrency": "BDT",
-    "price": 123.46,
+    "price": 93.83,
     "priceStatus": "reference",
     "badge": "Star Tech",
     "primeEligible": false,
@@ -13486,15 +13585,12 @@
     "imageIsIllustrative": false,
     "description": "Philips NA231/00 2000 Series 6.2 Liter Air Fryer. Model: NA231/00 2000 Series · Capacity: 6.2 liters · Rated Power: 1700 W · 13 cooking methods, Less oil · Maximum temperature: 200°C. Available via Star Tech Bangladesh.",
     "highlights": [
-      "Model: NA231/00 2000 Series",
       "Capacity: 6.2 liters",
-      "Ref. 15,000 BDT at Star Tech BD"
+      "Rated Power: 1700 W",
+      "13 cooking methods, Less oil",
+      "Ref. 11,400 BDT (reg. 15,000 BDT) at Star Tech BD"
     ],
     "specs": [
-      {
-        "label": "Model",
-        "value": "NA231/00 2000 Series"
-      },
       {
         "label": "Capacity",
         "value": "6.2 liters"
@@ -13504,8 +13600,16 @@
         "value": "1700 W"
       },
       {
+        "label": "Feature 3",
+        "value": "13 cooking methods, Less oil"
+      },
+      {
+        "label": "Maximum temperature",
+        "value": "200°C"
+      },
+      {
         "label": "Price",
-        "value": "15,000 BDT (Ref.)"
+        "value": "11,400 BDT (Ref.)"
       },
       {
         "label": "Retailer",
@@ -13520,7 +13624,11 @@
       "2000",
       "air",
       "fryer"
-    ]
+    ],
+    "externalImageUrl": "https://www.startech.com.bd/image/cache/catalog/appliance/air-fryer/philips/na231-09/philips-na231-09-official-01-500x500.webp",
+    "originalPrice": 123.46,
+    "nativeOriginalPrice": 15000,
+    "csvCategory": "Air Fryers & Kitchen"
   },
   {
     "id": "startech-sharp-kf-af70rt-s2-air-fryer",
@@ -13529,9 +13637,9 @@
     "category": "Smart Home & Power",
     "department": "Star Tech BD Gadgets",
     "sourceType": "linked-shop",
-    "nativePrice": 16900,
+    "nativePrice": 12569,
     "nativeCurrency": "BDT",
-    "price": 139.09,
+    "price": 103.45,
     "priceStatus": "reference",
     "badge": "Star Tech",
     "primeEligible": false,
@@ -13543,15 +13651,12 @@
     "imageIsIllustrative": false,
     "description": "Sharp KF-AF70RT-S2 7L 1650W Air Fryer. Model: KF-AF70RT-S2 · Capacity: 7 Litre · Output Power: 1650W · 8 Pre-set Cooking Programs · Temp Range: Adjustable from 80°C to 200°C. Available via Star Tech Bangladesh.",
     "highlights": [
-      "Model: KF-AF70RT-S2",
       "Capacity: 7 Litre",
-      "Ref. 16,900 BDT at Star Tech BD"
+      "Output Power: 1650W",
+      "8 Pre-set Cooking Programs",
+      "Ref. 12,569 BDT (reg. 16,900 BDT) at Star Tech BD"
     ],
     "specs": [
-      {
-        "label": "Model",
-        "value": "KF-AF70RT-S2"
-      },
       {
         "label": "Capacity",
         "value": "7 Litre"
@@ -13561,8 +13666,16 @@
         "value": "1650W"
       },
       {
+        "label": "Feature 3",
+        "value": "8 Pre-set Cooking Programs"
+      },
+      {
+        "label": "Temp Range",
+        "value": "Adjustable from 80°C to 200°C"
+      },
+      {
         "label": "Price",
-        "value": "16,900 BDT (Ref.)"
+        "value": "12,569 BDT (Ref.)"
       },
       {
         "label": "Retailer",
@@ -13577,7 +13690,11 @@
       "af70rt",
       "air",
       "fryer"
-    ]
+    ],
+    "externalImageUrl": "https://www.startech.com.bd/image/cache/catalog/appliance/air-fryer/sharp/kf-af70rt-s2/kf-af70rt-s2-01-500x500.webp",
+    "originalPrice": 139.09,
+    "nativeOriginalPrice": 16900,
+    "csvCategory": "Air Fryers & Kitchen"
   },
   {
     "id": "startech-sharp-kf-af70m-bk-7l-air-fryer",
@@ -13586,9 +13703,9 @@
     "category": "Smart Home & Power",
     "department": "Star Tech BD Gadgets",
     "sourceType": "linked-shop",
-    "nativePrice": 18900,
+    "nativePrice": 12569,
     "nativeCurrency": "BDT",
-    "price": 155.56,
+    "price": 103.45,
     "priceStatus": "reference",
     "badge": "Star Tech",
     "primeEligible": false,
@@ -13600,15 +13717,12 @@
     "imageIsIllustrative": false,
     "description": "Sharp KF-AF70M-BK 7L 1600W Air Fryer. Model: KF-AF70M-BK · Capacity: 7 Litre · Temperature: 80-200 Degree Celsius · Maximum present time 60 mins · AC Power Required: 1600W. Available via Star Tech Bangladesh.",
     "highlights": [
-      "Model: KF-AF70M-BK",
       "Capacity: 7 Litre",
-      "Ref. 18,900 BDT at Star Tech BD"
+      "Temperature: 80-200 Degree Celsius",
+      "Maximum present time 60 mins",
+      "Ref. 12,569 BDT (reg. 18,900 BDT) at Star Tech BD"
     ],
     "specs": [
-      {
-        "label": "Model",
-        "value": "KF-AF70M-BK"
-      },
       {
         "label": "Capacity",
         "value": "7 Litre"
@@ -13618,8 +13732,16 @@
         "value": "80-200 Degree Celsius"
       },
       {
+        "label": "Feature 3",
+        "value": "Maximum present time 60 mins"
+      },
+      {
+        "label": "AC Power Required",
+        "value": "1600W"
+      },
+      {
         "label": "Price",
-        "value": "18,900 BDT (Ref.)"
+        "value": "12,569 BDT (Ref.)"
       },
       {
         "label": "Retailer",
@@ -13634,7 +13756,11 @@
       "af70m",
       "air",
       "fryer"
-    ]
+    ],
+    "externalImageUrl": "https://www.startech.com.bd/image/cache/catalog/appliance/air-fryer/sharp/kf-af70m-bk/kf-af70m-bk-01-500x500.webp",
+    "originalPrice": 155.56,
+    "nativeOriginalPrice": 18900,
+    "csvCategory": "Air Fryers & Kitchen"
   },
   {
     "id": "startech-philips-na150-09-air-fryer",
@@ -13643,9 +13769,9 @@
     "category": "Smart Home & Power",
     "department": "Star Tech BD Gadgets",
     "sourceType": "linked-shop",
-    "nativePrice": 20000,
+    "nativePrice": 16200,
     "nativeCurrency": "BDT",
-    "price": 164.61,
+    "price": 133.33,
     "priceStatus": "reference",
     "badge": "Star Tech",
     "primeEligible": false,
@@ -13657,15 +13783,12 @@
     "imageIsIllustrative": false,
     "description": "Philips NA150/09 7.1 Liter Dual Basket Air Fryer. Model: NA150/09 · Capacity: 7.1 liters, · Power: 2450 W · Programs: 6 presets · Maximum temperature: 200°C, Rapid Air Technology, Less oil. Available via Star Tech Bangladesh.",
     "highlights": [
-      "Model: NA150/09",
       "Capacity: 7.1 liters,",
-      "Ref. 20,000 BDT at Star Tech BD"
+      "Power: 2450 W",
+      "Programs: 6 presets",
+      "Ref. 16,200 BDT (reg. 20,000 BDT) at Star Tech BD"
     ],
     "specs": [
-      {
-        "label": "Model",
-        "value": "NA150/09"
-      },
       {
         "label": "Capacity",
         "value": "7.1 liters,"
@@ -13675,8 +13798,16 @@
         "value": "2450 W"
       },
       {
+        "label": "Programs",
+        "value": "6 presets"
+      },
+      {
+        "label": "Maximum temperature",
+        "value": "200°C, Rapid Air Technology, Less oil"
+      },
+      {
         "label": "Price",
-        "value": "20,000 BDT (Ref.)"
+        "value": "16,200 BDT (Ref.)"
       },
       {
         "label": "Retailer",
@@ -13691,7 +13822,11 @@
       "na150",
       "air",
       "fryer"
-    ]
+    ],
+    "externalImageUrl": "https://www.startech.com.bd/image/cache/catalog/appliance/air-fryer/philips/na150-09/na150-09-official-01-500x500.webp",
+    "originalPrice": 164.61,
+    "nativeOriginalPrice": 20000,
+    "csvCategory": "Air Fryers & Kitchen"
   },
   {
     "id": "startech-delonghi-fs6067-traditional-deep-fryer",
@@ -13700,9 +13835,9 @@
     "category": "Smart Home & Power",
     "department": "Star Tech BD Gadgets",
     "sourceType": "linked-shop",
-    "nativePrice": 23000,
+    "nativePrice": 19780,
     "nativeCurrency": "BDT",
-    "price": 189.3,
+    "price": 162.8,
     "priceStatus": "reference",
     "badge": "Star Tech",
     "primeEligible": false,
@@ -13714,15 +13849,12 @@
     "imageIsIllustrative": false,
     "description": "DeLonghi FS6067 1.5 Liter Deep Air Fryer. Model: FS6067 · Capacity: 1.5kg food and 2.4 litres oil · Rated Power: 1800 W, Adjustable thermostat · Integrated LED Timer, Mechanical Controls · Adjustable Thermostat (150 °C to 190 °C), Replaceable odor filter. Available via Star Tech Bangladesh.",
     "highlights": [
-      "Model: FS6067",
       "Capacity: 1.5kg food and 2.4 litres oil",
-      "Ref. 23,000 BDT at Star Tech BD"
+      "Rated Power: 1800 W, Adjustable thermostat",
+      "Integrated LED Timer, Mechanical Controls",
+      "Ref. 19,780 BDT (reg. 23,000 BDT) at Star Tech BD"
     ],
     "specs": [
-      {
-        "label": "Model",
-        "value": "FS6067"
-      },
       {
         "label": "Capacity",
         "value": "1.5kg food and 2.4 litres oil"
@@ -13732,8 +13864,16 @@
         "value": "1800 W, Adjustable thermostat"
       },
       {
+        "label": "Feature 3",
+        "value": "Integrated LED Timer, Mechanical Controls"
+      },
+      {
+        "label": "Feature 4",
+        "value": "Adjustable Thermostat (150 °C to 190 °C), Replaceable odor filter"
+      },
+      {
         "label": "Price",
-        "value": "23,000 BDT (Ref.)"
+        "value": "19,780 BDT (Ref.)"
       },
       {
         "label": "Retailer",
@@ -13749,7 +13889,11 @@
       "traditional",
       "deep",
       "fryer"
-    ]
+    ],
+    "externalImageUrl": "https://www.startech.com.bd/image/cache/catalog/appliance/air-fryer/delonghi/fs6067/fs6067-11-01-500x500.webp",
+    "originalPrice": 189.3,
+    "nativeOriginalPrice": 23000,
+    "csvCategory": "Air Fryers & Kitchen"
   },
   {
     "id": "startech-philips-5000-series-xxl-airfryer",
@@ -13758,9 +13902,9 @@
     "category": "Smart Home & Power",
     "department": "Star Tech BD Gadgets",
     "sourceType": "linked-shop",
-    "nativePrice": 23500,
+    "nativePrice": 19500,
     "nativeCurrency": "BDT",
-    "price": 193.42,
+    "price": 160.49,
     "priceStatus": "reference",
     "badge": "Star Tech",
     "primeEligible": false,
@@ -13772,26 +13916,31 @@
     "imageIsIllustrative": false,
     "description": "Philips 5000 Series 7.2L Air Fryer (HD9285/91/ HD9285/93). MPN: HD9285/91/ HD9285/93 · Model: 5000 Series · Capacity: 7.2L · Power: 2000 W, Timer: 180 min · 16-in-1 Airfryer, Rapid Air Technology · 90% less fat. Available via Star Tech Bangladesh.",
     "highlights": [
-      "MPN: HD9285/91/ HD9285/93",
-      "Model: 5000 Series",
-      "Ref. 23,500 BDT at Star Tech BD"
+      "Capacity: 7.2L",
+      "Power: 2000 W, Timer: 180 min",
+      "16-in-1 Airfryer, Rapid Air Technology",
+      "Ref. 19,500 BDT (reg. 23,500 BDT) at Star Tech BD"
     ],
     "specs": [
-      {
-        "label": "MPN",
-        "value": "HD9285/91/ HD9285/93"
-      },
-      {
-        "label": "Model",
-        "value": "5000 Series"
-      },
       {
         "label": "Capacity",
         "value": "7.2L"
       },
       {
+        "label": "Power",
+        "value": "2000 W, Timer: 180 min"
+      },
+      {
+        "label": "Feature 3",
+        "value": "16-in-1 Airfryer, Rapid Air Technology"
+      },
+      {
+        "label": "Feature 4",
+        "value": "90% less fat"
+      },
+      {
         "label": "Price",
-        "value": "23,500 BDT (Ref.)"
+        "value": "19,500 BDT (Ref.)"
       },
       {
         "label": "Retailer",
@@ -13807,7 +13956,11 @@
       "series",
       "xxl",
       "airfryer"
-    ]
+    ],
+    "externalImageUrl": "https://www.startech.com.bd/image/cache/catalog/appliance/air-fryer/philips/hd9285-93/philips-hd9285-93-official-01-500x500.webp",
+    "originalPrice": 193.42,
+    "nativeOriginalPrice": 23500,
+    "csvCategory": "Air Fryers & Kitchen"
   },
   {
     "id": "startech-philips-3000-7l-air-fryer",
@@ -13816,9 +13969,9 @@
     "category": "Smart Home & Power",
     "department": "Star Tech BD Gadgets",
     "sourceType": "linked-shop",
-    "nativePrice": 24000,
+    "nativePrice": 17800,
     "nativeCurrency": "BDT",
-    "price": 197.53,
+    "price": 146.5,
     "priceStatus": "reference",
     "badge": "Star Tech",
     "primeEligible": false,
@@ -13830,26 +13983,31 @@
     "imageIsIllustrative": false,
     "description": "Philips 3000 Series 7.2 Liter Air Fryer (NA342/09). MPN: NA342/09 · Model: 3000 · Capacity: 7.2 liters · Power: 2000 W · 12 cooking methods, Less oil · Maximum temperature: 200°C. Available via Star Tech Bangladesh.",
     "highlights": [
-      "MPN: NA342/09",
-      "Model: 3000",
-      "Ref. 24,000 BDT at Star Tech BD"
+      "Capacity: 7.2 liters",
+      "Power: 2000 W",
+      "12 cooking methods, Less oil",
+      "Ref. 17,800 BDT (reg. 24,000 BDT) at Star Tech BD"
     ],
     "specs": [
-      {
-        "label": "MPN",
-        "value": "NA342/09"
-      },
-      {
-        "label": "Model",
-        "value": "3000"
-      },
       {
         "label": "Capacity",
         "value": "7.2 liters"
       },
       {
+        "label": "Power",
+        "value": "2000 W"
+      },
+      {
+        "label": "Feature 3",
+        "value": "12 cooking methods, Less oil"
+      },
+      {
+        "label": "Maximum temperature",
+        "value": "200°C"
+      },
+      {
         "label": "Price",
-        "value": "24,000 BDT (Ref.)"
+        "value": "17,800 BDT (Ref.)"
       },
       {
         "label": "Retailer",
@@ -13864,7 +14022,11 @@
       "3000",
       "air",
       "fryer"
-    ]
+    ],
+    "externalImageUrl": "https://www.startech.com.bd/image/cache/catalog/appliance/air-fryer/philips/na342-09/philips-na342-09-official-01-500x500.webp",
+    "originalPrice": 197.53,
+    "nativeOriginalPrice": 24000,
+    "csvCategory": "Air Fryers & Kitchen"
   },
   {
     "id": "startech-philips-na352-00-air-fryer",
@@ -13873,9 +14035,9 @@
     "category": "Smart Home & Power",
     "department": "Star Tech BD Gadgets",
     "sourceType": "linked-shop",
-    "nativePrice": 28500,
+    "nativePrice": 21945,
     "nativeCurrency": "BDT",
-    "price": 234.57,
+    "price": 180.62,
     "priceStatus": "reference",
     "badge": "Star Tech",
     "primeEligible": false,
@@ -13887,15 +14049,12 @@
     "imageIsIllustrative": false,
     "description": "Philips NA352/00 9 Liter Dual Basket Air Fryer. Model: NA352/00 · Capacity: 9 liters · Power: 2750 W · Function: Fry, Bake, Grill, Roast, Reheat · Maximum temperature: 200°C, Rapid Air Technology, Less oil. Available via Star Tech Bangladesh.",
     "highlights": [
-      "Model: NA352/00",
       "Capacity: 9 liters",
-      "Ref. 28,500 BDT at Star Tech BD"
+      "Power: 2750 W",
+      "Function: Fry, Bake, Grill, Roast, Reheat",
+      "Ref. 21,945 BDT (reg. 28,500 BDT) at Star Tech BD"
     ],
     "specs": [
-      {
-        "label": "Model",
-        "value": "NA352/00"
-      },
       {
         "label": "Capacity",
         "value": "9 liters"
@@ -13905,8 +14064,16 @@
         "value": "2750 W"
       },
       {
+        "label": "Function",
+        "value": "Fry, Bake, Grill, Roast, Reheat"
+      },
+      {
+        "label": "Maximum temperature",
+        "value": "200°C, Rapid Air Technology, Less oil"
+      },
+      {
         "label": "Price",
-        "value": "28,500 BDT (Ref.)"
+        "value": "21,945 BDT (Ref.)"
       },
       {
         "label": "Retailer",
@@ -13921,7 +14088,11 @@
       "na352",
       "air",
       "fryer"
-    ]
+    ],
+    "externalImageUrl": "https://www.startech.com.bd/image/cache/catalog/appliance/air-fryer/philips/na35200/na35200-01-500x500.webp",
+    "originalPrice": 234.57,
+    "nativeOriginalPrice": 28500,
+    "csvCategory": "Air Fryers & Kitchen"
   },
   {
     "id": "startech-delonghi-fh2394-bk-multi-cooker-idealfry-digital-air-fryer",
@@ -13930,9 +14101,9 @@
     "category": "Smart Home & Power",
     "department": "Star Tech BD Gadgets",
     "sourceType": "linked-shop",
-    "nativePrice": 38500,
+    "nativePrice": 31763,
     "nativeCurrency": "BDT",
-    "price": 316.87,
+    "price": 261.42,
     "priceStatus": "reference",
     "badge": "Star Tech",
     "primeEligible": false,
@@ -13944,15 +14115,12 @@
     "imageIsIllustrative": false,
     "description": "DeLonghi FH2394.BK 1.5L Multi Cooker Air Fryer. Model: FH2394.BK · Capacity: 1.5 liters, 5 pre-set Cooking Programs · Rated Power: 1700 W, Automatic Heating Element Control · Anti-Scratch Ceramic Coating Bowl · Digital Control Panel, Transparent Viewing window. Available via Star Tech Bangladesh.",
     "highlights": [
-      "Model: FH2394.BK",
       "Capacity: 1.5 liters, 5 pre-set Cooking Programs",
-      "Ref. 38,500 BDT at Star Tech BD"
+      "Rated Power: 1700 W, Automatic Heating Element Control",
+      "Anti-Scratch Ceramic Coating Bowl",
+      "Ref. 31,763 BDT (reg. 38,500 BDT) at Star Tech BD"
     ],
     "specs": [
-      {
-        "label": "Model",
-        "value": "FH2394.BK"
-      },
       {
         "label": "Capacity",
         "value": "1.5 liters, 5 pre-set Cooking Programs"
@@ -13962,8 +14130,16 @@
         "value": "1700 W, Automatic Heating Element Control"
       },
       {
+        "label": "Feature 3",
+        "value": "Anti-Scratch Ceramic Coating Bowl"
+      },
+      {
+        "label": "Feature 4",
+        "value": "Digital Control Panel, Transparent Viewing window"
+      },
+      {
         "label": "Price",
-        "value": "38,500 BDT (Ref.)"
+        "value": "31,763 BDT (Ref.)"
       },
       {
         "label": "Retailer",
@@ -13979,7 +14155,11 @@
       "multi",
       "cooker",
       "idealfry"
-    ]
+    ],
+    "externalImageUrl": "https://www.startech.com.bd/image/cache/catalog/appliance/air-fryer/delonghi/fh2394-bk/fh2394-bk-11-01-500x500.webp",
+    "originalPrice": 316.87,
+    "nativeOriginalPrice": 38500,
+    "csvCategory": "Air Fryers & Kitchen"
   },
   {
     "id": "startech-oraimo-smartairfryer",
@@ -14787,9 +14967,9 @@
     "category": "Smart Home & Power",
     "department": "Star Tech BD Gadgets",
     "sourceType": "linked-shop",
-    "nativePrice": 7500,
+    "nativePrice": 5850,
     "nativeCurrency": "BDT",
-    "price": 61.73,
+    "price": 48.15,
     "priceStatus": "reference",
     "badge": "Star Tech",
     "primeEligible": false,
@@ -14801,15 +14981,12 @@
     "imageIsIllustrative": false,
     "description": "Philips NA110/00 1000 Series 3.2 Liter Air Fryer. Model: NA110/00 · Capacity: 3.2 liters · Rated Power: 1300 W · Cooking Modes: 12, Max temperature (°C): 200 · Rapid Air Technology, Automatic shut-off, Less oil. Available via Star Tech Bangladesh.",
     "highlights": [
-      "Model: NA110/00",
       "Capacity: 3.2 liters",
-      "Ref. 7,500 BDT at Star Tech BD"
+      "Rated Power: 1300 W",
+      "Cooking Modes: 12, Max temperature (°C): 200",
+      "Ref. 5,850 BDT (reg. 7,500 BDT) at Star Tech BD"
     ],
     "specs": [
-      {
-        "label": "Model",
-        "value": "NA110/00"
-      },
       {
         "label": "Capacity",
         "value": "3.2 liters"
@@ -14819,8 +14996,16 @@
         "value": "1300 W"
       },
       {
+        "label": "Cooking Modes",
+        "value": "12, Max temperature (°C): 200"
+      },
+      {
+        "label": "Feature 4",
+        "value": "Rapid Air Technology, Automatic shut-off, Less oil"
+      },
+      {
         "label": "Price",
-        "value": "7,500 BDT (Ref.)"
+        "value": "5,850 BDT (Ref.)"
       },
       {
         "label": "Retailer",
@@ -14835,7 +15020,11 @@
       "na110",
       "air",
       "fryer"
-    ]
+    ],
+    "externalImageUrl": "https://www.startech.com.bd/image/cache/catalog/appliance/air-fryer/philips/na110-00/philips-na110-00-official-01-500x500.webp",
+    "originalPrice": 61.73,
+    "nativeOriginalPrice": 7500,
+    "csvCategory": "Air Fryers & Kitchen"
   },
   {
     "id": "startech-deepcool-ck-11509-cpu-cooler",

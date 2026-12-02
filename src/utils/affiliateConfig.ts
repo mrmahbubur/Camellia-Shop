@@ -429,9 +429,21 @@ export function resolvePartnerProductUrl({
   }
   if (originStore === 'Star Tech' || trimmed.includes('startech.com.bd')) {
     if (!trimmed.toLowerCase().includes('startech.com.bd')) return STARTECH_AFFILIATE_URL;
-    if (trimmed.includes('tracking=')) return trimmed;
-    const sep = trimmed.includes('?') ? '&' : '?';
-    return `${trimmed}${sep}tracking=${STARTECH_TRACKING_PARAM}`;
+    if (trimmed.endsWith(`?tracking=${STARTECH_TRACKING_PARAM}`) || trimmed.endsWith(`&tracking=${STARTECH_TRACKING_PARAM}`)) {
+      return trimmed;
+    }
+    try {
+      const parsed = new URL(trimmed);
+      parsed.searchParams.delete('tracking');
+      parsed.searchParams.set('tracking', STARTECH_TRACKING_PARAM);
+      return parsed.toString();
+    } catch {
+      const cleaned = trimmed.replace(/([?&])tracking=[^&]*(&?)/gi, (_m, sep, tail) =>
+        sep === '?' && tail ? '?' : tail ? '&' : ''
+      );
+      const sep = cleaned.includes('?') ? '&' : '?';
+      return `${cleaned}${sep}tracking=${STARTECH_TRACKING_PARAM}`;
+    }
   }
   if (
     originStore === 'Illin BD' ||

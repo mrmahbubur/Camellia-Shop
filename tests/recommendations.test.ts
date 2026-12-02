@@ -24,7 +24,9 @@ import {
   ALIEXPRESS_TOYS_URL,
   ALIEXPRESS_WOMENS_CLOTHING_URL,
   parseShopzCsvRecords,
-  parseShopzScraperCsvRecords
+  parseShopzScraperCsvRecords,
+  parseStartechAppliancesCsvRecords,
+  ensureStartechTrackingUrl
 } from '../src/data/catalogRecords.ts';
 import {
   buildAmazonSearchUrl,
@@ -337,7 +339,7 @@ test('CURATED_CATALOG_RECORDS includes requested affiliate links and zero fabril
   assert.equal(uniqueBulkUrls.length, 284, 'Expected 284 unique URLs in uploaded Star Tech link file');
 
   const startechRecords = CURATED_CATALOG_RECORDS.filter((r) => r.originStore === 'Star Tech');
-  assert.equal(startechRecords.length, 7 + 284);
+  assert.equal(startechRecords.length, 7 + 284 + 479);
   assert.equal(STARTECH_AFFILIATE_URL, `https://www.startech.com.bd/?tracking=${STARTECH_TRACKING_PARAM}`);
   const expectedStartechUrls = [
     'https://www.startech.com.bd/colmi-p71-bluetooth-calling-smart-watch?tracking=6ad935b5df200',
@@ -350,6 +352,7 @@ test('CURATED_CATALOG_RECORDS includes requested affiliate links and zero fabril
     ...uniqueBulkUrls
   ];
   const startechUrlSet = new Set(startechRecords.map((r) => r.affiliateUrl));
+  assert.equal(startechUrlSet.size, startechRecords.length, 'Expected unique Star Tech affiliate URLs');
   for (const stUrl of expectedStartechUrls) {
     assert.ok(
       startechUrlSet.has(stUrl),
@@ -361,11 +364,13 @@ test('CURATED_CATALOG_RECORDS includes requested affiliate links and zero fabril
       (r) =>
         r.department === 'Star Tech BD Gadgets' &&
         r.nativeCurrency === 'BDT' &&
+        r.urlKind === 'product' &&
+        r.affiliateUrl.endsWith(`?tracking=${STARTECH_TRACKING_PARAM}`) &&
         (r.priceStatus === 'live-at-partner'
           ? r.price === 0 && r.nativePrice === undefined
           : typeof r.nativePrice === 'number' && r.nativePrice > 0 && r.price > 0)
     ),
-    'Expected authentic BDT pricing or honest live-at-partner status across all Star Tech items'
+    'Expected authentic BDT pricing, ?tracking=6ad935b5df200 URLs, or honest live-at-partner status across all Star Tech items'
   );
 
   assert.equal(
@@ -501,6 +506,83 @@ test('All_Products___Shopz paginated CSVs import all 1,219 Shopz BD products wit
           p.image.startsWith('https://')
       ),
       'Expected all 1,279 Shopz BD products in blogger/catalog.json to use specific ?ref=mahbubur-rahman-shahin product URLs and https images'
+    );
+  }
+});
+
+test('Home_Appliances_Price_in_Bangladesh_2026 CSV imports all 500 Star Tech products with ?tracking=6ad935b5df200 links', () => {
+  const startechCsvPath = path.join(
+    ROOT,
+    'public/assets/aistudio/Home_Appliances_Price_in_Bangladesh_2026___paginated_2026-12-02T16-03-01_799bfa06.csv'
+  );
+  const parsed = parseStartechAppliancesCsvRecords(fs.readFileSync(startechCsvPath, 'utf8'));
+  assert.equal(parsed.length, 500, 'Expected 500 products parsed from Star Tech Home Appliances CSV');
+
+  const curatedStartech = CURATED_CATALOG_RECORDS.filter((r) => r.originStore === 'Star Tech');
+  assert.equal(curatedStartech.length, 770, 'Expected 770 total unique Star Tech products in CURATED_CATALOG_RECORDS');
+  const curatedUrlSet = new Set(curatedStartech.map((r) => r.affiliateUrl));
+
+  for (const item of parsed) {
+    assert.equal(item.originStore, 'Star Tech');
+    assert.equal(item.urlKind, 'product');
+    assert.ok(
+      item.affiliateUrl.startsWith('https://www.startech.com.bd/') &&
+        item.affiliateUrl.endsWith('?tracking=6ad935b5df200'),
+      `Expected Star Tech product URL ending with ?tracking=6ad935b5df200, got ${item.affiliateUrl}`
+    );
+    assert.ok(
+      curatedUrlSet.has(item.affiliateUrl),
+      `Missing Star Tech CSV URL in CURATED_CATALOG_RECORDS: ${item.affiliateUrl}`
+    );
+    assert.equal(item.nativeCurrency, 'BDT');
+    assert.ok(typeof item.nativePrice === 'number' && item.nativePrice >= 500, `Expected full BDT price for ${item.id}, got ${item.nativePrice}`);
+    assert.ok(item.price > 0);
+    assert.ok(
+      typeof item.externalImageUrl === 'string' && item.externalImageUrl.startsWith('https://www.startech.com.bd/image/'),
+      `Expected Star Tech CDN image URL for ${item.id}`
+    );
+    assert.equal(
+      resolvePartnerProductUrl({
+        rawUrl: item.affiliateUrl.replace('?tracking=6ad935b5df200', ''),
+        originStore: 'Star Tech',
+        urlKind: item.urlKind
+      }),
+      item.affiliateUrl
+    );
+  }
+
+  assert.equal(
+    ensureStartechTrackingUrl('https://www.startech.com.bd/yage-yg-t119c-table-lamp?tracking=old'),
+    'https://www.startech.com.bd/yage-yg-t119c-table-lamp?tracking=6ad935b5df200'
+  );
+
+  const yage = parsed.find((r) => r.id === 'startech-yage-yg-t119c-table-lamp');
+  assert.equal(yage?.nativePrice, 820);
+  assert.equal(yage?.nativeOriginalPrice, 1000);
+
+  const bs7627 = parsed.find((r) => r.id === 'startech-bright-star-bs-7627-charger-light');
+  assert.equal(bs7627?.nativePrice, 1150);
+
+  const sp7746 = parsed.find((r) => r.id === 'startech-simex-sp-7746-table-lamp');
+  assert.equal(sp7746?.nativePrice, 1400);
+
+  const bloggerCatalogPath = path.join(ROOT, 'blogger/catalog.json');
+  if (fs.existsSync(bloggerCatalogPath)) {
+    const blogger = JSON.parse(fs.readFileSync(bloggerCatalogPath, 'utf8')) as {
+      count: number;
+      products: Array<{ id: string; store: string; affiliateUrl: string; urlKind: string; image: string }>;
+    };
+    const bloggerStartech = blogger.products.filter((p) => p.store === 'Star Tech');
+    assert.equal(bloggerStartech.length, 763);
+    assert.ok(
+      bloggerStartech.every(
+        (p) =>
+          p.urlKind === 'product' &&
+          p.affiliateUrl.endsWith('?tracking=6ad935b5df200') &&
+          typeof p.image === 'string' &&
+          p.image.startsWith('https://')
+      ),
+      'Expected all Star Tech products in blogger/catalog.json to end with ?tracking=6ad935b5df200 and use https images'
     );
   }
 });
