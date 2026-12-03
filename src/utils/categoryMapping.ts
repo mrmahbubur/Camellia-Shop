@@ -195,6 +195,24 @@ export const PRODUCT_CATEGORY_DEFINITIONS: readonly ProductCategoryDefinition[] 
     description: 'Illin BD home essentials, appliances, fans, coffee makers, and watches.'
   },
   {
+    category: 'Shop in Shop Picks',
+    departmentLabel: 'Shop in Shop Picks',
+    stores: ['Shop in Shop'],
+    keywords: [
+      'shop in shop',
+      'shopinshop',
+      'grooming',
+      'perfume',
+      'deo',
+      'fragrance',
+      'makeup',
+      'diabetic',
+      'travel gadget'
+    ],
+    description:
+      "Shop in Shop Bangladesh men's grooming, perfumes, home fragrances, women's makeup, diabetic-friendly foods, and travel gadgets."
+  },
+  {
     category: 'AliExpress Global Picks',
     departmentLabel: 'AliExpress Global Picks',
     stores: ['AliExpress'],
@@ -324,9 +342,9 @@ export function mapCsvCategoryToStoreCategory(
     return 'Electronics & Gadgets';
   }
 
-  return originStore === 'Shopz BD'
-    ? 'Shopz BD Tech Deals'
-    : mapProductCategoryForStore(csvCategory, title, csvCategory, originStore);
+  if (originStore === 'Shopz BD') return 'Shopz BD Tech Deals';
+  if (originStore === 'Shop in Shop') return 'Shop in Shop Picks';
+  return mapProductCategoryForStore(csvCategory, title, csvCategory, originStore);
 }
 
 export function mapProductCategoryForStore(
@@ -373,6 +391,7 @@ export function mapProductCategoryForStore(
   if (originStore === 'Shopz BD') return 'Shopz BD Tech Deals';
   if (originStore === 'Star Tech') return 'Star Tech BD Gadgets';
   if (originStore === 'Illin BD') return 'Illin BD Home & Tech';
+  if (originStore === 'Shop in Shop') return 'Shop in Shop Picks';
   return 'Electronics & Gadgets';
 }
 

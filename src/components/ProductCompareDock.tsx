@@ -25,6 +25,7 @@ export const ProductCompareDock: React.FC<ProductCompareDockProps> = ({
     if (originStore === 'Shopz BD') return 'bg-emerald-500 hover:bg-emerald-400 text-slate-950';
     if (originStore === 'Illin BD') return 'bg-cyan-400 hover:bg-cyan-300 text-slate-950';
     if (originStore === 'Star Tech') return 'bg-orange-600 hover:bg-orange-500 text-white';
+    if (originStore === 'Shop in Shop') return 'bg-violet-600 hover:bg-violet-500 text-white';
     if (originStore === 'Releva BD') return 'bg-teal-500 hover:bg-teal-400 text-slate-950';
     return 'bg-[#FF9900] hover:bg-[#e88b00] text-slate-950';
   };
@@ -300,6 +301,8 @@ export const ProductCompareDock: React.FC<ProductCompareDockProps> = ({
                           className={`inline-flex items-center justify-center gap-1.5 px-3 min-h-[44px] py-2 font-bold rounded-lg text-xs shadow-xs whitespace-nowrap ${
                             p.originStore === 'AliExpress'
                               ? 'bg-red-600 hover:bg-red-500 text-white'
+                              : p.originStore === 'Shop in Shop'
+                              ? 'bg-violet-600 hover:bg-violet-500 text-white'
                               : p.originStore === 'Shopz BD'
                               ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
                               : p.originStore === 'Illin BD'

@@ -7,11 +7,13 @@ import {
   SHOPZ_REF_BASE,
   ILLIN_AFFILIATE_URL,
   STARTECH_AFFILIATE_URL,
-  RELEVA_HOME_URL
+  RELEVA_HOME_URL,
+  SHOPINSHOP_AFFILIATE_URL
 } from '../data/unifiedProductsData';
 import {
   buildAmazonSearchUrl,
   buildRelevaSearchUrl,
+  buildShopInShopSearchUrl,
   buildShopzSearchUrl,
   resolveCartPartnerUrl,
   resolveStorefrontAffiliateConfig,
@@ -121,12 +123,12 @@ const DEFAULT_STOREFRONT_COPY: StorefrontCopyConfig = {
     'Camellia Shop · Curated Tech, Watches, Skincare, Jewelry, Fashion & Partner Stores incl. Amazon & AliExpress',
   heroTitle: 'Curated Tech, Watches, Skincare, Fashion, Jewelry & Partner Stores.',
   heroSubtitle:
-    'Shop workspace electronics, COLMI smartwatches, skincare, home essentials, fashion, jewelry, and toys across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, and Illin BD.',
+    'Shop workspace electronics, COLMI smartwatches, skincare, home essentials, fashion, jewelry, and grooming across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, Illin BD, and Shop in Shop.',
   storeTitle: 'Shop Workspace Gear, Smartwatches, Skincare, Fashion & Jewelry',
   storeSubtitle:
-    'Explore electronics, Bluetooth calling smartwatches, authentic skincare, fashion, jewelry, toys, and home appliances across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, and Illin BD.',
+    'Explore electronics, Bluetooth calling smartwatches, authentic skincare, grooming, perfumes, makeup, fashion, jewelry, toys, and home appliances across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, Illin BD, and Shop in Shop.',
   checkoutNotice:
-    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Amazon, AliExpress, Shopz BD, Star Tech, Illin BD, or Releva BD.',
+    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Amazon, AliExpress, Shopz BD, Star Tech, Illin BD, Releva BD, or Shop in Shop.',
   seoDescription: DEFAULT_SEO_DESCRIPTION
 };
 
@@ -194,6 +196,7 @@ interface ProductsContextType {
   getAmazonSearchAffiliateUrl: (query: string) => string;
   getShopzSearchAffiliateUrl: (query: string) => string;
   getRelevaSearchUrl: (query: string) => string;
+  getShopInShopSearchUrl: (query: string) => string;
   amazonShortUrl: string;
   amazonStoreUrl: string;
   affiliateConfig: StorefrontAffiliateConfig;
@@ -206,6 +209,7 @@ interface ProductsContextType {
   relevaStoreUrl: string;
   illinStoreUrl: string;
   startechStoreUrl: string;
+  shopInShopStoreUrl: string;
   affiliateTag: string;
   recordAffiliateClick: (productId?: string, store?: PartnerStoreOrigin, category?: string) => void;
 }
@@ -803,6 +807,10 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return buildRelevaSearchUrl(query);
   };
 
+  const getShopInShopSearchUrl = (query: string): string => {
+    return buildShopInShopSearchUrl(query);
+  };
+
   return (
     <ProductsContext.Provider
       value={{
@@ -840,6 +848,7 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         getAmazonSearchAffiliateUrl,
         getShopzSearchAffiliateUrl,
         getRelevaSearchUrl,
+        getShopInShopSearchUrl,
         amazonShortUrl: activeAmazonShortUrl,
         amazonStoreUrl: activeAmazonStoreUrl,
         affiliateConfig: resolvedAffiliateConfig,
@@ -852,6 +861,7 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         relevaStoreUrl: RELEVA_HOME_URL,
         illinStoreUrl: ILLIN_AFFILIATE_URL,
         startechStoreUrl: STARTECH_AFFILIATE_URL,
+        shopInShopStoreUrl: SHOPINSHOP_AFFILIATE_URL,
         affiliateTag: activeAmazonTag,
         recordAffiliateClick
       }}

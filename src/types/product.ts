@@ -4,7 +4,8 @@ export type PartnerStoreName =
   | 'Shopz BD'
   | 'Releva BD'
   | 'Star Tech'
-  | 'Illin BD';
+  | 'Illin BD'
+  | 'Shop in Shop';
 
 export interface Product {
   id: string;

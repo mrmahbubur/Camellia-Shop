@@ -42,6 +42,7 @@ import {
   CURATED_CATALOG_RECORDS,
   ILLIN_AFFILIATE_URL,
   RELEVA_HOME_URL,
+  SHOPINSHOP_AFFILIATE_URL,
   SHOPZ_REF_BASE,
   STARTECH_AFFILIATE_URL,
   parseShopzCsvRecords,
@@ -662,7 +663,8 @@ const VALID_STORES = new Set<PartnerStoreOrigin>([
   'Shopz BD',
   'Star Tech',
   'Releva BD',
-  'Illin BD'
+  'Illin BD',
+  'Shop in Shop'
 ]);
 
 async function startServer() {
@@ -744,7 +746,8 @@ async function startServer() {
         shopzBd: { portalUrl: SHOPZ_REF_BASE },
         starTech: { portalUrl: STARTECH_AFFILIATE_URL },
         relevaBd: { portalUrl: RELEVA_HOME_URL },
-        illinBd: { portalUrl: ILLIN_AFFILIATE_URL }
+        illinBd: { portalUrl: ILLIN_AFFILIATE_URL },
+        shopInShop: { portalUrl: SHOPINSHOP_AFFILIATE_URL }
       }
     });
   });

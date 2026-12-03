@@ -9,6 +9,7 @@ const STORE_FILTER_TABS = [
   { key: 'Shopz BD', label: 'Shopz BD', activeClass: 'bg-emerald-500 text-slate-950' },
   { key: 'Star Tech', label: 'Star Tech', activeClass: 'bg-orange-600 text-white' },
   { key: 'Illin BD', label: 'Illin BD', activeClass: 'bg-cyan-400 text-slate-950' },
+  { key: 'Shop in Shop', label: 'Shop in Shop', activeClass: 'bg-violet-600 text-white' },
   { key: 'Releva BD', label: 'Releva BD', activeClass: 'bg-teal-400 text-slate-950' }
 ] as const;
 
@@ -23,7 +24,8 @@ export const StoreFilterBar: React.FC = () => {
       'Shopz BD': 0,
       'Releva BD': 0,
       'Illin BD': 0,
-      'Star Tech': 0
+      'Star Tech': 0,
+      'Shop in Shop': 0
     };
     for (const item of products) {
       if (item.originStore in counts) {

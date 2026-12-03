@@ -9,6 +9,7 @@ import startechAppliancesCatalogRaw from './startechAppliancesCatalog.json' with
 import relevaCatalogRaw from './relevaCatalog.json' with { type: 'json' };
 import shopzScrapedCatalogRaw from './shopzScrapedCatalog.json' with { type: 'json' };
 import amazonCsvCatalogRaw from './amazonCsvCatalog.json' with { type: 'json' };
+import shopInShopCatalogRaw from './shopInShopCatalog.json' with { type: 'json' };
 import productImageManifestRaw from './productImageManifest.json' with { type: 'json' };
 
 const RECORD_IMAGE_MANIFEST = productImageManifestRaw as Record<string, string>;
@@ -39,6 +40,7 @@ export type ProductCategory =
   | 'Releva BD Picks'
   | 'Illin BD Home & Tech'
   | 'Star Tech BD Gadgets'
+  | 'Shop in Shop Picks'
   | 'AliExpress Global Picks';
 
 export type ImageKey =
@@ -94,6 +96,8 @@ export const SHOPZ_PRODUCTS_REF_URL = 'https://www.shopz.com.bd/products?ref=mah
 export const ILLIN_AFFILIATE_URL = 'https://www.illin.com.bd/40989';
 export const STARTECH_TRACKING_PARAM = '6ad935b5df200';
 export const STARTECH_AFFILIATE_URL = `https://www.startech.com.bd/?tracking=${STARTECH_TRACKING_PARAM}`;
+export const SHOPINSHOP_SCA_REF = '12884666.EPNTHAopxisE';
+export const SHOPINSHOP_AFFILIATE_URL = `https://shopinshop.com.bd/?sca_ref=${SHOPINSHOP_SCA_REF}`;
 export const ALIEXPRESS_JEWELRY_URL = 'https://s.click.aliexpress.com/e/_c4oqIjxj';
 export const ALIEXPRESS_BEAUTY_URL = 'https://s.click.aliexpress.com/e/_c4W9fhKh';
 export const ALIEXPRESS_TOYS_URL = 'https://s.click.aliexpress.com/e/_c3Nx9xUl';
@@ -1609,7 +1613,8 @@ const RAW_CURATED_CATALOG_RECORDS: CatalogRecord[] = [
   },
   ...(startechBulkCatalogRaw as CatalogRecord[]),
   ...(startechAppliancesCatalogRaw as CatalogRecord[]),
-  ...(shopzScrapedCatalogRaw as CatalogRecord[])
+  ...(shopzScrapedCatalogRaw as CatalogRecord[]),
+  ...(shopInShopCatalogRaw as CatalogRecord[])
 ];
 
 export const CURATED_CATALOG_RECORDS: CatalogRecord[] = RAW_CURATED_CATALOG_RECORDS.map(
@@ -2567,6 +2572,160 @@ export function parseStartechAppliancesCsvRecords(csvText: string, defaultBdtRat
             'bangladesh',
             subCategory.toLowerCase(),
             ...titleTags
+          ])
+        )
+      })
+    );
+  }
+
+  return records;
+}
+
+export function ensureShopInShopTrackingUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return SHOPINSHOP_AFFILIATE_URL;
+  try {
+    const u = new URL(trimmed);
+    const host = u.hostname.toLowerCase();
+    if (!host.includes('shopinshop.com.bd')) {
+      return SHOPINSHOP_AFFILIATE_URL;
+    }
+    u.searchParams.delete('sca_ref');
+    u.searchParams.set('sca_ref', SHOPINSHOP_SCA_REF);
+    return u.toString();
+  } catch {
+    if (!trimmed.toLowerCase().includes('shopinshop.com.bd')) {
+      return SHOPINSHOP_AFFILIATE_URL;
+    }
+    const cleaned = trimmed.replace(/([?&])sca_ref=[^&]*(&?)/gi, (_m, sep, tail) =>
+      sep === '?' && tail ? '?' : tail ? '&' : ''
+    );
+    const sep = cleaned.includes('?') ? '&' : '?';
+    return `${cleaned}${sep}sca_ref=${SHOPINSHOP_SCA_REF}`;
+  }
+}
+
+export function parseShopInShopCsvRecords(
+  csvText: string,
+  csvCollectionLabel = 'Shop in Shop Picks',
+  defaultBdtRate = 121.5
+): CatalogRecord[] {
+  const matrix = parseCsvMatrix(csvText);
+  if (matrix.length < 2) return [];
+
+  const header = matrix[0].map((h) => h.toLowerCase());
+  const iUrl = header.indexOf('url');
+  const iTitle = header.indexOf('title');
+  const iPrice = header.indexOf('product price');
+  const iOrig = header.indexOf('product price 2');
+  const iNew = header.indexOf('new');
+
+  if (iUrl < 0 || iTitle < 0 || iPrice < 0) return [];
+
+  const safeRate = defaultBdtRate > 1 ? defaultBdtRate : 121.5;
+  const seenUrls = new Set<string>();
+  const seenIds = new Set<string>();
+  const records: CatalogRecord[] = [];
+
+  for (let idx = 0; idx < matrix.length - 1; idx++) {
+    const cols = matrix[idx + 1];
+    const title = (cols[iTitle] || '').trim();
+    const rawUrl = (cols[iUrl] || '').trim();
+    if (!title || !rawUrl.startsWith('https://')) continue;
+    if (!rawUrl.toLowerCase().includes('shopinshop.com.bd')) continue;
+
+    const canonicalBase = rawUrl.split('?')[0].replace(/\/+$/, '').toLowerCase();
+    if (seenUrls.has(canonicalBase)) continue;
+    seenUrls.add(canonicalBase);
+
+    const affiliateUrl = ensureShopInShopTrackingUrl(rawUrl);
+    const parseTk = (val: string) => {
+      const m = val.replace(/,/g, '').match(/[\d]+(?:\.\d+)?/);
+      return m ? Math.round(Number.parseFloat(m[0])) : 0;
+    };
+    const rawBdt = parseTk(cols[iPrice] || '');
+    const rawOrigCandidate = iOrig >= 0 ? parseTk(cols[iOrig] || '') : 0;
+    const rawOrigBdt = rawOrigCandidate > rawBdt ? rawOrigCandidate : 0;
+    const usdPrice = rawBdt > 0 ? Number((rawBdt / safeRate).toFixed(2)) : 0;
+    const origUsd = rawOrigBdt > rawBdt ? Number((rawOrigBdt / safeRate).toFixed(2)) : undefined;
+
+    let slug = `item-${idx}`;
+    try {
+      const parsed = new URL(affiliateUrl);
+      const seg = parsed.pathname.split('/').filter(Boolean).pop();
+      if (seg) {
+        slug = seg
+          .toLowerCase()
+          .replace(/[^a-z0-9-]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 80)
+          .replace(/-+$/, '');
+      }
+    } catch {
+      // Keep fallback slug
+    }
+    let id = `shopinshop-${slug || `item-${idx}`}`;
+    let counter = 2;
+    while (seenIds.has(id)) {
+      id = `shopinshop-${slug.slice(0, 74)}-${counter++}`;
+    }
+    seenIds.add(id);
+
+    const category = mapCsvCategoryToStoreCategory(csvCollectionLabel, title, 'Shop in Shop');
+    const brand = title.split(/\s+/)[0] || 'Shop in Shop';
+    const newFlag = iNew >= 0 ? (cols[iNew] || '').trim() : '';
+
+    records.push(
+      withRecordFallbackImage({
+        id,
+        title,
+        brand,
+        category,
+        department: 'Shop in Shop Picks',
+        csvCategory: csvCollectionLabel,
+        sourceType: 'uploaded-csv',
+        ...(rawBdt > 0 ? { nativePrice: rawBdt } : {}),
+        nativeCurrency: 'BDT',
+        price: usdPrice,
+        ...(origUsd ? { originalPrice: origUsd, nativeOriginalPrice: rawOrigBdt } : {}),
+        priceStatus: rawBdt > 0 ? 'reference' : 'live-at-partner',
+        badge: 'Shop in Shop',
+        primeEligible: false,
+        deliveryEstimate: 'Official Shop in Shop Bangladesh nationwide delivery',
+        affiliateUrl,
+        urlKind: 'product',
+        imageKey: 'growthBundle',
+        secondaryImageKey: 'deskMat',
+        imageIsIllustrative: false,
+        description:
+          rawBdt > 0
+            ? `${title} (${brand} · ${csvCollectionLabel}) listed at ৳${rawBdt.toLocaleString('en-US')} on Shop in Shop Bangladesh.`
+            : `${title} (${brand} · ${csvCollectionLabel}) available on Shop in Shop Bangladesh.`,
+        highlights: [
+          `Brand: ${brand} · ${csvCollectionLabel}`,
+          rawBdt > 0
+            ? `Listed Price: ${rawBdt.toLocaleString('en-US')} BDT on Shop in Shop`
+            : 'Check live pricing on Shop in Shop',
+          ...(newFlag ? [`Status: ${newFlag} Arrival`] : []),
+          'Official Shop in Shop Bangladesh nationwide delivery'
+        ],
+        specs: [
+          { label: 'Brand', value: brand },
+          { label: 'Collection', value: csvCollectionLabel },
+          {
+            label: 'Price',
+            value: rawBdt > 0 ? `${rawBdt.toLocaleString('en-US')} BDT` : 'Live at Shop in Shop'
+          },
+          { label: 'Retailer', value: 'Shop in Shop' }
+        ],
+        originStore: 'Shop in Shop',
+        tags: Array.from(
+          new Set([
+            'shop in shop',
+            'shopinshop',
+            'bangladesh',
+            brand.toLowerCase(),
+            csvCollectionLabel.toLowerCase()
           ])
         )
       })

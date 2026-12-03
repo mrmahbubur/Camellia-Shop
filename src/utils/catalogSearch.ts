@@ -41,6 +41,7 @@ export const STORE_CATEGORIES: ProductCategory[] = [
   'Star Tech BD Gadgets',
   'Illin BD Home & Tech',
   'Releva BD Picks',
+  'Shop in Shop Picks',
   'AliExpress Global Picks'
 ];
 
@@ -50,7 +51,8 @@ export const PARTNER_STORE_LIST: PartnerStoreOrigin[] = [
   'Shopz BD',
   'Star Tech',
   'Illin BD',
-  'Releva BD'
+  'Releva BD',
+  'Shop in Shop'
 ];
 
 export const POPULAR_SEARCH_TERMS: string[] = [
@@ -58,6 +60,9 @@ export const POPULAR_SEARCH_TERMS: string[] = [
   'POEDAGAR Watch',
   'Wireless Earbuds',
   'Necklace',
+  'Perfume',
+  'Makeup',
+  'Beard Trimmer',
   'Gaming Laptop',
   'Portable Fan',
   'Coffee Maker',

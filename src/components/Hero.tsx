@@ -58,6 +58,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
     relevaStoreUrl,
     illinStoreUrl,
     startechStoreUrl,
+    shopInShopStoreUrl,
     products,
     sponsors,
     storefrontCopy,
@@ -106,7 +107,8 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
       'Shopz BD': 0,
       'Releva BD': 0,
       'Illin BD': 0,
-      'Star Tech': 0
+      'Star Tech': 0,
+      'Shop in Shop': 0
     };
     for (const item of products) {
       if (item.originStore in counts) {
@@ -181,6 +183,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
     if (store === 'Releva BD') return 'bg-teal-400 text-slate-950';
     if (store === 'Illin BD') return 'bg-cyan-400 text-slate-950';
     if (store === 'Star Tech') return 'bg-orange-600 text-white';
+    if (store === 'Shop in Shop') return 'bg-violet-600 text-white';
     return 'bg-amber-400 text-slate-950';
   };
 
@@ -257,6 +260,21 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
         >
           <span>Releva BD</span>
           <ExternalLink className="w-3 h-3 text-teal-600 dark:text-teal-400" />
+        </a>
+      );
+    }
+    if (store === 'Shop in Shop') {
+      return (
+        <a
+          key="shopinshop"
+          href={shopInShopStoreUrl}
+          target="_blank"
+          rel="nofollow sponsored noopener noreferrer"
+          onClick={() => recordAffiliateClick('hero-shopinshop-store', 'Shop in Shop')}
+          className="min-h-[44px] px-3 py-2 text-xs font-bold text-violet-800 dark:text-violet-300 border border-violet-300 dark:border-violet-500/40 hover:border-violet-400 bg-violet-50 dark:bg-violet-500/10 rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+        >
+          <span>Shop in Shop</span>
+          <ExternalLink className="w-3 h-3 text-violet-600 dark:text-violet-400" />
         </a>
       );
     }
@@ -609,7 +627,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
         </div>
 
         {/* Interactive Partner Coverage Strip (Clicks Jump & Filter Real Products) */}
-        <div className="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-slate-200/90 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-4 min-[1025px]:grid-cols-7 gap-2.5 sm:gap-3 lg:gap-5 items-stretch">
+        <div className="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-slate-200/90 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-4 min-[1025px]:grid-cols-4 xl:grid-cols-8 gap-2.5 sm:gap-3 lg:gap-4 items-stretch">
           {(
             [
               { store: 'Amazon' as const, label: 'Amazon', count: storeCounts.Amazon, sub: 'Fashion, jewelry & workspace' },
@@ -617,6 +635,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
               { store: 'Shopz BD' as const, label: 'Shopz BD', count: storeCounts['Shopz BD'], sub: 'Tech, watches, mics' },
               { store: 'Star Tech' as const, label: 'Star Tech', count: storeCounts['Star Tech'], sub: 'PCs, audio, drones & power' },
               { store: 'Illin BD' as const, label: 'Illin BD', count: storeCounts['Illin BD'], sub: 'Home, care & kitchen' },
+              { store: 'Shop in Shop' as const, label: 'Shop in Shop', count: storeCounts['Shop in Shop'], sub: 'Grooming, makeup & foods' },
               { store: 'Releva BD' as const, label: 'Releva BD', count: storeCounts['Releva BD'], sub: 'Featured picks' }
             ] as const
           ).map((entry) => (

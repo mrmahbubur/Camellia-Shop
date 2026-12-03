@@ -20,7 +20,8 @@ const BD_NATIVE_STORES = new Set<PartnerStoreName>([
   'Shopz BD',
   'Star Tech',
   'Releva BD',
-  'Illin BD'
+  'Illin BD',
+  'Shop in Shop'
 ]);
 
 const GENERIC_CART_BRANDS = new Set(['unknown', 'partner store', '']);

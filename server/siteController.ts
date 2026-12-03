@@ -91,15 +91,15 @@ export interface StorefrontConfig {
 export const DEFAULT_STOREFRONT: StorefrontConfig = {
   siteName: 'Camellia Shop',
   announcementText:
-    'Camellia Shop · Curated Amazon, AliExpress, Shopz BD, Star Tech, Releva BD & Illin BD',
+    'Camellia Shop · Curated Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, Illin BD & Shop in Shop',
   heroTitle: 'Curated Tech, Watches, Skincare, Fashion, Jewelry & Partner Stores.',
   heroSubtitle:
-    'Explore workspace electronics, COLMI smartwatches, skincare, fashion, jewelry, toys, home essentials, and partner offers across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, and Illin BD.',
+    'Explore workspace electronics, COLMI smartwatches, skincare, grooming, fragrances, fashion, jewelry, toys, home essentials, and partner offers across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, Illin BD, and Shop in Shop.',
   storeTitle: 'Shop Workspace Gear, Smartwatches, Skincare, Fashion & Jewelry',
   storeSubtitle:
-    'Browse electronics, smartwatches, skincare, fashion, jewelry, toys, and home essentials across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, and Illin BD. Every order completes directly on the partner store.',
+    'Browse electronics, smartwatches, skincare, grooming, makeup, fashion, jewelry, toys, and home essentials across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, Illin BD, and Shop in Shop. Every order completes directly on the partner store.',
   checkoutNotice:
-    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Amazon, AliExpress, Shopz BD, Star Tech, Illin BD, or Releva BD.',
+    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Amazon, AliExpress, Shopz BD, Star Tech, Illin BD, Releva BD, or Shop in Shop.',
   seoDescription: DEFAULT_SEO_DESCRIPTION,
   affiliateConfig: resolveStorefrontAffiliateConfig(),
   hiddenProductIds: [],
@@ -562,6 +562,8 @@ export async function executeBackendSiteControl(
           ? 'Star Tech'
           : rawProd.originStore === 'Releva BD'
           ? 'Releva BD'
+          : rawProd.originStore === 'Shop in Shop'
+          ? 'Shop in Shop'
           : rawProd.originStore === 'Illin BD' ||
             (rawProd.originStore as string) === 'Sohoj Affiliates'
           ? 'Illin BD'

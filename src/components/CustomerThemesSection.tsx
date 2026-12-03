@@ -227,6 +227,7 @@ const PREFERRED_STORES: Array<{ value: PartnerStoreOrigin | 'all'; label: string
   { value: 'Shopz BD', label: 'Shopz BD' },
   { value: 'Star Tech', label: 'Star Tech' },
   { value: 'Illin BD', label: 'Illin BD' },
+  { value: 'Shop in Shop', label: 'Shop in Shop' },
   { value: 'Releva BD', label: 'Releva BD' }
 ];
 
@@ -253,6 +254,7 @@ export const CustomerThemesSection: React.FC = () => {
     relevaStoreUrl,
     illinStoreUrl,
     startechStoreUrl,
+    shopInShopStoreUrl,
     recordAffiliateClick
   } = useProducts();
   const { formatPrice, addToCart, cart } = useCart();
@@ -351,6 +353,13 @@ export const CustomerThemesSection: React.FC = () => {
     ];
     const aliexpressCategories = rawAliExpress.filter((c) => c.count > 0);
 
+    const rawShopInShop: AffiliateCategoryLink[] = [
+      { label: 'Grooming, Makeup, Scents & Foods', count: countFor('Shop in Shop', 'Shop in Shop Picks'), store: 'Shop in Shop', category: 'Shop in Shop Picks' },
+      { label: 'Travel Gadgets & Mini Appliances', count: countFor('Shop in Shop', 'Electronics & Gadgets'), store: 'Shop in Shop', category: 'Electronics & Gadgets' },
+      { label: 'Air Fresheners & Home Fragrances', count: countFor('Shop in Shop', 'Smart Home & Power'), store: 'Shop in Shop', category: 'Smart Home & Power' }
+    ];
+    const shopInShopCategories = rawShopInShop.filter((c) => c.count > 0);
+
     const sponsorGroups = [
       { label: 'Hardware & Power Partners', count: sponsors.filter((s) => s.group === 'Hardware & Power').length },
       { label: 'Workspace & Audio Partners', count: sponsors.filter((s) => s.group === 'Workspace & Audio').length },
@@ -364,6 +373,7 @@ export const CustomerThemesSection: React.FC = () => {
       relevaTotal: products.filter((p) => p.originStore === 'Releva BD').length,
       illinTotal: products.filter((p) => p.originStore === 'Illin BD').length,
       startechTotal: products.filter((p) => p.originStore === 'Star Tech').length,
+      shopInShopTotal: products.filter((p) => p.originStore === 'Shop in Shop').length,
       sponsorsTotal: sponsors.length,
       amazonCategories,
       aliexpressCategories,
@@ -371,6 +381,7 @@ export const CustomerThemesSection: React.FC = () => {
       relevaCategories,
       illinCategories,
       startechCategories,
+      shopInShopCategories,
       sponsorGroups
     };
   }, [products, sponsors]);
@@ -428,6 +439,7 @@ export const CustomerThemesSection: React.FC = () => {
     if (store === 'Releva BD') return 'text-teal-600 dark:text-teal-400';
     if (store === 'Illin BD') return 'text-cyan-700 dark:text-cyan-400';
     if (store === 'Star Tech') return 'text-orange-600 dark:text-orange-400';
+    if (store === 'Shop in Shop') return 'text-violet-600 dark:text-violet-400';
     return 'text-amber-700 dark:text-amber-400';
   };
 
@@ -437,6 +449,7 @@ export const CustomerThemesSection: React.FC = () => {
     if (store === 'Releva BD') return 'bg-teal-500 hover:bg-teal-400 text-slate-950';
     if (store === 'Illin BD') return 'bg-cyan-400 hover:bg-cyan-300 text-slate-950';
     if (store === 'Star Tech') return 'bg-orange-600 hover:bg-orange-500 text-white';
+    if (store === 'Shop in Shop') return 'bg-violet-600 hover:bg-violet-500 text-white';
     return 'bg-[#FF9900] hover:bg-[#e88b00] text-slate-950';
   };
 
@@ -1289,6 +1302,64 @@ export const CustomerThemesSection: React.FC = () => {
                         className="w-full min-h-[44px] px-3 py-2 bg-red-600 hover:bg-red-500 text-white font-bold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                       >
                         <span>Visit AliExpress Deals</span>
+                        <ExternalLink className="w-3 h-3 shrink-0" />
+                      </a>
+                    </div>
+                  </div>
+                );
+              }
+
+              if (storeName === 'Shop in Shop') {
+                return (
+                  <div
+                    key="dir-shopinshop"
+                    className="bg-slate-50/70 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between gap-4"
+                  >
+                    <div>
+                      <div className="flex items-baseline justify-between gap-2 pb-3 mb-3 border-b border-slate-200/80 dark:border-slate-800">
+                        <div>
+                          <h4 className="text-base font-bold text-slate-900 dark:text-white">
+                            Shop in Shop
+                          </h4>
+                          <p className="text-[11px] text-violet-600 dark:text-violet-400 font-medium">
+                            Grooming, Scents, Makeup &amp; Sugar-Free Foods
+                          </p>
+                        </div>
+                        <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                          {affiliateDirectory.shopInShopTotal} items
+                        </span>
+                      </div>
+
+                      <ul className="space-y-1.5">
+                        {affiliateDirectory.shopInShopCategories.map((cat) => (
+                          <li key={cat.label}>
+                            <button
+                              type="button"
+                              onClick={() => jumpToFilteredStore(cat.store, cat.category)}
+                              className="w-full flex items-center justify-between gap-2 px-2.5 min-h-[44px] py-2 rounded-lg text-xs text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer text-left"
+                            >
+                              <span className="truncate">{cat.label}</span>
+                              <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
+                                {cat.count}
+                              </span>
+                            </button>
+                          </li>
+                        ))}
+                        <li className="px-2.5 py-1.5 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                          Men&apos;s grooming &amp; trimmers, travel adapters, home fragrances, women&apos;s makeup &amp; diabetic-friendly pantry staples.
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800">
+                      <a
+                        href={shopInShopStoreUrl}
+                        target="_blank"
+                        rel="nofollow sponsored noopener noreferrer"
+                        onClick={() => recordAffiliateClick('dir-shopinshop-store', 'Shop in Shop')}
+                        className="w-full min-h-[44px] px-3 py-2 bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                      >
+                        <span>Visit Shop in Shop</span>
                         <ExternalLink className="w-3 h-3 shrink-0" />
                       </a>
                     </div>

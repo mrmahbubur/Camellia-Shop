@@ -167,6 +167,12 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
     handleNavClick('store');
   };
 
+  const handleShopInShopClick = () => {
+    setSelectedStoreFilter('Shop in Shop');
+    setSelectedCategory('Shop in Shop Picks');
+    handleNavClick('store');
+  };
+
   const themeLabel =
     themeMode === 'system'
       ? `Theme: Auto (${systemTheme})`
@@ -646,6 +652,13 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
                 className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-teal-700 dark:text-teal-400 font-semibold cursor-pointer"
               >
                 Releva BD Featured Picks
+              </button>
+              <button
+                type="button"
+                onClick={handleShopInShopClick}
+                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-violet-700 dark:text-violet-400 font-semibold cursor-pointer"
+              >
+                Shop in Shop Picks
               </button>
               <button
                 type="button"

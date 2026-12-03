@@ -188,6 +188,7 @@ export const CartDrawer: React.FC = () => {
               const isReleva = effectiveStore === 'Releva BD';
               const isIllin = effectiveStore === 'Illin BD';
               const isStarTech = effectiveStore === 'Star Tech';
+              const isShopInShop = effectiveStore === 'Shop in Shop';
 
               const hasKnownPrice =
                 item.product.nativeCurrency === 'BDT'
@@ -289,6 +290,8 @@ export const CartDrawer: React.FC = () => {
                       className={`w-full min-h-[44px] px-3 py-2 rounded-lg text-[11px] font-extrabold inline-flex items-center justify-center gap-1.5 transition-colors ${
                         isAliExpress
                           ? 'bg-red-600 hover:bg-red-500 text-white'
+                          : isShopInShop
+                          ? 'bg-violet-600 hover:bg-violet-500 text-white'
                           : isShopz
                           ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
                           : isIllin

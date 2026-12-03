@@ -10,6 +10,8 @@ import {
   AMAZON_STORE_URL,
   ILLIN_AFFILIATE_URL,
   RELEVA_HOME_URL,
+  SHOPINSHOP_AFFILIATE_URL,
+  SHOPINSHOP_SCA_REF,
   SHOPZ_REF_BASE,
   STARTECH_AFFILIATE_URL,
   STARTECH_TRACKING_PARAM,
@@ -383,6 +385,12 @@ export function buildRelevaSearchUrl(query: string): string {
   return `https://releva.com.bd/index.php?route=product/search&search=${encodeURIComponent(clean)}`;
 }
 
+export function buildShopInShopSearchUrl(query: string): string {
+  const clean = query.trim();
+  if (!clean) return SHOPINSHOP_AFFILIATE_URL;
+  return `https://shopinshop.com.bd/search?q=${encodeURIComponent(clean)}&sca_ref=${SHOPINSHOP_SCA_REF}`;
+}
+
 export interface ResolvePartnerProductUrlParams {
   rawUrl: string;
   originStore: PartnerStoreOrigin;
@@ -413,6 +421,7 @@ export function resolvePartnerProductUrl({
     }
     if (originStore === 'Illin BD') return ILLIN_AFFILIATE_URL;
     if (originStore === 'Star Tech') return STARTECH_AFFILIATE_URL;
+    if (originStore === 'Shop in Shop') return SHOPINSHOP_AFFILIATE_URL;
     if (originStore === 'Releva BD') {
       return normalizeRelevaAffiliateUrl('', urlKind);
     }
@@ -473,6 +482,27 @@ export function resolvePartnerProductUrl({
       return `${cleaned}${sep}ref=mahbubur-rahman-shahin`;
     }
   }
+  if (originStore === 'Shop in Shop' || trimmed.includes('shopinshop.com.bd')) {
+    if (!trimmed.toLowerCase().includes('shopinshop.com.bd')) return SHOPINSHOP_AFFILIATE_URL;
+    if (
+      trimmed.endsWith(`?sca_ref=${SHOPINSHOP_SCA_REF}`) ||
+      trimmed.endsWith(`&sca_ref=${SHOPINSHOP_SCA_REF}`)
+    ) {
+      return trimmed;
+    }
+    try {
+      const parsed = new URL(trimmed);
+      parsed.searchParams.delete('sca_ref');
+      parsed.searchParams.set('sca_ref', SHOPINSHOP_SCA_REF);
+      return parsed.toString();
+    } catch {
+      const cleaned = trimmed.replace(/([?&])sca_ref=[^&]*(&?)/gi, (_m, sep, tail) =>
+        sep === '?' && tail ? '?' : tail ? '&' : ''
+      );
+      const sep = cleaned.includes('?') ? '&' : '?';
+      return `${cleaned}${sep}sca_ref=${SHOPINSHOP_SCA_REF}`;
+    }
+  }
   if (
     originStore === 'Amazon' ||
     trimmed.includes('amazon.') ||
@@ -499,6 +529,7 @@ export function inferPartnerStoreFromUrl(rawUrl?: string): PartnerStoreOrigin | 
   if (lower.includes('startech.com.bd')) return 'Star Tech';
   if (lower.includes('releva.com.bd')) return 'Releva BD';
   if (lower.includes('illin.com.bd') || lower.includes('sohojaffiliates.com')) return 'Illin BD';
+  if (lower.includes('shopinshop.com.bd')) return 'Shop in Shop';
   return undefined;
 }
 
@@ -513,6 +544,7 @@ export function normalizePartnerStoreName(
   if (clean === 'Star Tech') return 'Star Tech';
   if (clean === 'Releva BD') return 'Releva BD';
   if (clean === 'Illin BD' || clean === 'Sohoj Affiliates') return 'Illin BD';
+  if (clean === 'Shop in Shop') return 'Shop in Shop';
   return inferPartnerStoreFromUrl(fallbackUrl);
 }
 
@@ -534,6 +566,8 @@ export function resolveStorePortalUrl(
       return RELEVA_HOME_URL;
     case 'Illin BD':
       return ILLIN_AFFILIATE_URL;
+    case 'Shop in Shop':
+      return SHOPINSHOP_AFFILIATE_URL;
   }
 }
 

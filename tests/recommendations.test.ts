@@ -26,7 +26,11 @@ import {
   parseShopzCsvRecords,
   parseShopzScraperCsvRecords,
   parseStartechAppliancesCsvRecords,
-  ensureStartechTrackingUrl
+  ensureStartechTrackingUrl,
+  SHOPINSHOP_SCA_REF,
+  SHOPINSHOP_AFFILIATE_URL,
+  ensureShopInShopTrackingUrl,
+  parseShopInShopCsvRecords
 } from '../src/data/catalogRecords.ts';
 import {
   buildAmazonSearchUrl,
@@ -1885,8 +1889,8 @@ test('resolveCartPartnerUrl prioritizes store-specific links in CartDrawer and A
 });
 
 test('Product category mapping definitions enrich storefront metadata and mergeProductWithOverride prioritizes brand and image metadata', () => {
-  // 1. Category definitions cover all 12 storefront categories
-  assert.equal(PRODUCT_CATEGORY_DEFINITIONS.length, 12);
+  // 1. Category definitions cover all 13 storefront categories
+  assert.equal(PRODUCT_CATEGORY_DEFINITIONS.length, 13);
   const amazonFashionDef = PRODUCT_CATEGORY_DEFINITIONS.find(
     (d) => d.category === 'Amazon Fashion & Jewelry'
   );
@@ -2167,7 +2171,135 @@ test('Consolidated category mapping, image fallback resolution, and saved cart i
   assert.equal(manifestRecovered.image, './images/products/amz-mx-master-3s.jpg');
 });
 
+test('Shop in Shop CSV catalog, tracking links (?sca_ref=12884666.EPNTHAopxisE), local images, and storefront routing verify cleanly', () => {
+  assert.equal(SHOPINSHOP_SCA_REF, '12884666.EPNTHAopxisE');
+  assert.equal(
+    SHOPINSHOP_AFFILIATE_URL,
+    'https://shopinshop.com.bd/?sca_ref=12884666.EPNTHAopxisE'
+  );
+  assert.equal(
+    ensureShopInShopTrackingUrl('https://shopinshop.com.bd/products/sample-item'),
+    'https://shopinshop.com.bd/products/sample-item?sca_ref=12884666.EPNTHAopxisE'
+  );
+  assert.equal(
+    ensureShopInShopTrackingUrl('https://shopinshop.com.bd/products/sample-item?sca_ref=old'),
+    'https://shopinshop.com.bd/products/sample-item?sca_ref=12884666.EPNTHAopxisE'
+  );
+  assert.equal(
+    ensureShopInShopTrackingUrl('https://unrelated.example.com/item'),
+    SHOPINSHOP_AFFILIATE_URL
+  );
+  assert.equal(resolveStorePortalUrl('Shop in Shop'), SHOPINSHOP_AFFILIATE_URL);
 
+  const csvSpecs = [
+    {
+      file: 'Men_s_Grooming_in_Bangladesh___Shop_in_S___list_2026-12-03T07-03-54_aa667a6c.csv',
+      label: "Men's Grooming"
+    },
+    {
+      file: 'Travel_Gadgets_in_Bangladesh___Shop_in_S___list_2026-12-03T06-57-38_dc298d78.csv',
+      label: 'Travel Gadgets'
+    },
+    {
+      file: 'Men_s_Deos___Perfumes_Online___Shop_in_S___list_2026-12-03T06-56-20_77cacf40.csv',
+      label: "Men's Deos & Perfumes"
+    },
+    {
+      file: 'Home_Fragrances_in_Bangladesh___Shop_in____list_2026-12-03T06-51-19_4865377f.csv',
+      label: 'Home Fragrances'
+    },
+    {
+      file: 'Women_s_Makeup_in_Bangladesh___Shop_in_S___load-more_2026-12-03T06-44-31_7c7bccd0.csv',
+      label: "Women's Makeup"
+    },
+    {
+      file: 'Shop_Diabetic-Friendly_Foods___Shop_in_S___load-more_2026-12-02T16-41-59_312ab58c.csv',
+      label: 'Diabetic-Friendly Foods'
+    }
+  ];
 
+  const expectedCanonicalUrls = new Set<string>();
+  for (const spec of csvSpecs) {
+    const raw = fs.readFileSync(path.join(ROOT, 'public/assets/aistudio', spec.file), 'utf8');
+    const parsed = parseShopInShopCsvRecords(raw, spec.label);
+    assert.ok(parsed.length > 0, `Expected parsed records from ${spec.file}`);
+    for (const rec of parsed) {
+      assert.ok(
+        rec.affiliateUrl.endsWith('?sca_ref=12884666.EPNTHAopxisE'),
+        `Expected ?sca_ref tracking code on parsed URL: ${rec.affiliateUrl}`
+      );
+      expectedCanonicalUrls.add(rec.affiliateUrl.split('?')[0].toLowerCase());
+    }
+  }
+  assert.equal(expectedCanonicalUrls.size, 159, 'Expected 159 unique Shop in Shop product URLs across all 6 CSVs');
 
+  const shopInShopRecords = CURATED_CATALOG_RECORDS.filter(
+    (r) => r.originStore === 'Shop in Shop'
+  );
+  assert.equal(shopInShopRecords.length, 159);
 
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'src/data/productImageManifest.json'), 'utf8')
+  ) as Record<string, string>;
+
+  const catalogUrls = new Set<string>();
+  for (const record of shopInShopRecords) {
+    assert.equal(record.department, 'Shop in Shop Picks');
+    assert.equal(record.nativeCurrency, 'BDT');
+    assert.equal(record.urlKind, 'product');
+    assert.ok(
+      record.affiliateUrl.startsWith('https://shopinshop.com.bd/') &&
+        record.affiliateUrl.endsWith('?sca_ref=12884666.EPNTHAopxisE'),
+      `Invalid Shop in Shop tracking URL for ${record.id}: ${record.affiliateUrl}`
+    );
+    catalogUrls.add(record.affiliateUrl.split('?')[0].toLowerCase());
+
+    assert.ok(
+      record.externalImageUrl?.startsWith('https://'),
+      `Expected HTTPS externalImageUrl for ${record.id}`
+    );
+    const localRel = manifest[record.id];
+    assert.ok(localRel && record.fallbackImage === localRel, `Missing manifest entry for ${record.id}`);
+    const localDiskPath = path.join(ROOT, 'public', localRel.replace(/^\.\//, ''));
+    assert.ok(fs.existsSync(localDiskPath), `Missing image file ${localDiskPath}`);
+    assert.ok(fs.statSync(localDiskPath).size > 1200, `Unexpectedly small image file ${localDiskPath}`);
+
+    const resolvedUrl = resolvePartnerProductUrl({
+      rawUrl: record.affiliateUrl,
+      originStore: 'Shop in Shop',
+      productId: record.id,
+      urlKind: 'product'
+    });
+    assert.equal(resolvedUrl, record.affiliateUrl);
+  }
+
+  for (const canonical of expectedCanonicalUrls) {
+    assert.ok(catalogUrls.has(canonical), `Missing CSV product in curated catalog: ${canonical}`);
+  }
+
+  const bloggerCatalog = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'blogger/catalog.json'), 'utf8')
+  ) as { count: number; products: Array<{ id: string; store: string; affiliateUrl: string }> };
+  assert.equal(bloggerCatalog.count, 2462);
+  assert.equal(bloggerCatalog.products.length, 2462);
+  const bloggerShopInShop = bloggerCatalog.products.filter(
+    (item) => item.store === 'Shop in Shop'
+  );
+  assert.equal(bloggerShopInShop.length, 159);
+  assert.ok(
+    bloggerShopInShop.every((item) =>
+      item.affiliateUrl.endsWith('?sca_ref=12884666.EPNTHAopxisE')
+    ),
+    'Expected every Shop in Shop item in blogger/catalog.json to end with ?sca_ref=12884666.EPNTHAopxisE'
+  );
+
+  assert.equal(
+    resolveCartPartnerUrl({
+      itemId: 'missing-shopinshop',
+      fallbackUrl: 'https://shopinshop.com.bd/products/sample-product',
+      originStore: 'Shop in Shop',
+      catalogProducts: []
+    }),
+    'https://shopinshop.com.bd/products/sample-product?sca_ref=12884666.EPNTHAopxisE'
+  );
+});

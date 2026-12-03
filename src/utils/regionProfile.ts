@@ -16,7 +16,8 @@ export type PartnerStoreOrigin =
   | 'Shopz BD'
   | 'Releva BD'
   | 'Star Tech'
-  | 'Illin BD';
+  | 'Illin BD'
+  | 'Shop in Shop';
 
 export interface RegionProfile {
   code: VisitorRegionCode;
@@ -41,14 +42,15 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Star Tech',
       'Releva BD',
       'Illin BD',
+      'Shop in Shop',
       'AliExpress',
       'Amazon'
     ],
     preferredThemeId: 'student-home',
-    prioritySummary: 'Shopz BD, Star Tech, Releva BD & Illin BD Prioritized for Bangladesh',
+    prioritySummary: 'Shopz BD, Star Tech, Releva BD, Illin BD & Shop in Shop Prioritized for Bangladesh',
     deliverySummary: 'Local Bangladesh partners first; global delivery varies by merchant',
     availabilityNote:
-      'Shopz BD, Star Tech, Releva BD, and Illin BD fulfill locally within Bangladesh; international shipping from Amazon depends on item eligibility and customs at partner checkout.'
+      'Shopz BD, Star Tech, Releva BD, Illin BD, and Shop in Shop fulfill locally within Bangladesh; international shipping from Amazon depends on item eligibility and customs at partner checkout.'
   },
   US: {
     code: 'US',
@@ -61,13 +63,14 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Shopz BD',
       'Star Tech',
       'Releva BD',
-      'Illin BD'
+      'Illin BD',
+      'Shop in Shop'
     ],
     preferredThemeId: 'remote-desk',
     prioritySummary: 'Amazon US & AliExpress Prioritized',
     deliverySummary: 'Direct partner checkout; live US shipping verified on retailer site',
     availabilityNote:
-      'Amazon US listings target US delivery addresses; Bangladesh retailers (Shopz BD, Star Tech, Releva BD, Illin BD) primarily deliver inside Bangladesh.'
+      'Amazon US listings target US delivery addresses; Bangladesh retailers (Shopz BD, Star Tech, Releva BD, Illin BD, Shop in Shop) primarily deliver inside Bangladesh.'
   },
   GB: {
     code: 'GB',
@@ -80,7 +83,8 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Shopz BD',
       'Star Tech',
       'Releva BD',
-      'Illin BD'
+      'Illin BD',
+      'Shop in Shop'
     ],
     preferredThemeId: 'remote-desk',
     prioritySummary: 'Amazon, AliExpress & GBP Display Prioritized',
@@ -99,7 +103,8 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Shopz BD',
       'Star Tech',
       'Releva BD',
-      'Illin BD'
+      'Illin BD',
+      'Shop in Shop'
     ],
     preferredThemeId: 'creator-studio',
     prioritySummary: 'Amazon, AliExpress & EUR Display Prioritized',
@@ -118,7 +123,8 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Shopz BD',
       'Star Tech',
       'Releva BD',
-      'Illin BD'
+      'Illin BD',
+      'Shop in Shop'
     ],
     preferredThemeId: 'remote-desk',
     prioritySummary: 'INR Currency Display with Global Tech & Retail Partners',
@@ -137,7 +143,8 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Shopz BD',
       'Star Tech',
       'Releva BD',
-      'Illin BD'
+      'Illin BD',
+      'Shop in Shop'
     ],
     preferredThemeId: 'mobile-commuter',
     prioritySummary: 'Amazon & AliExpress APAC Picks Prioritized',
@@ -156,7 +163,8 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Shopz BD',
       'Star Tech',
       'Releva BD',
-      'Illin BD'
+      'Illin BD',
+      'Shop in Shop'
     ],
     preferredThemeId: 'mobile-commuter',
     prioritySummary: 'Amazon & AliExpress Global Partners Prioritized',
@@ -175,7 +183,8 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Shopz BD',
       'Star Tech',
       'Releva BD',
-      'Illin BD'
+      'Illin BD',
+      'Shop in Shop'
     ],
     preferredThemeId: 'mobile-commuter',
     prioritySummary: 'Balanced Partner Directory Across All Curated Stores',
