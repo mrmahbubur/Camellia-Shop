@@ -8,6 +8,8 @@ import {
   AMAZON_LINK_ID,
   AMAZON_LINK_SHORT,
   AMAZON_STORE_URL,
+  CLOTHXTRA_AFFILIATE_URL,
+  CLOTHXTRA_TRACKING_PARAM,
   ILLIN_AFFILIATE_URL,
   RELEVA_HOME_URL,
   SHOPINSHOP_AFFILIATE_URL,
@@ -15,6 +17,7 @@ import {
   SHOPZ_REF_BASE,
   STARTECH_AFFILIATE_URL,
   STARTECH_TRACKING_PARAM,
+  ensureClothxtraTrackingUrl,
   normalizeRelevaAffiliateUrl
 } from '../data/catalogRecords.ts';
 import {
@@ -391,6 +394,12 @@ export function buildShopInShopSearchUrl(query: string): string {
   return `https://shopinshop.com.bd/search?q=${encodeURIComponent(clean)}&sca_ref=${SHOPINSHOP_SCA_REF}`;
 }
 
+export function buildClothxtraSearchUrl(query: string): string {
+  const clean = query.trim();
+  if (!clean) return CLOTHXTRA_AFFILIATE_URL;
+  return `https://clothxtra.com/search?q=${encodeURIComponent(clean)}&bg_ref=${CLOTHXTRA_TRACKING_PARAM}`;
+}
+
 export interface ResolvePartnerProductUrlParams {
   rawUrl: string;
   originStore: PartnerStoreOrigin;
@@ -422,6 +431,7 @@ export function resolvePartnerProductUrl({
     if (originStore === 'Illin BD') return ILLIN_AFFILIATE_URL;
     if (originStore === 'Star Tech') return STARTECH_AFFILIATE_URL;
     if (originStore === 'Shop in Shop') return SHOPINSHOP_AFFILIATE_URL;
+    if (originStore === 'Clothxtra') return CLOTHXTRA_AFFILIATE_URL;
     if (originStore === 'Releva BD') {
       return normalizeRelevaAffiliateUrl('', urlKind);
     }
@@ -503,6 +513,9 @@ export function resolvePartnerProductUrl({
       return `${cleaned}${sep}sca_ref=${SHOPINSHOP_SCA_REF}`;
     }
   }
+  if (originStore === 'Clothxtra' || trimmed.includes('clothxtra.com')) {
+    return ensureClothxtraTrackingUrl(trimmed);
+  }
   if (
     originStore === 'Amazon' ||
     trimmed.includes('amazon.') ||
@@ -530,6 +543,7 @@ export function inferPartnerStoreFromUrl(rawUrl?: string): PartnerStoreOrigin | 
   if (lower.includes('releva.com.bd')) return 'Releva BD';
   if (lower.includes('illin.com.bd') || lower.includes('sohojaffiliates.com')) return 'Illin BD';
   if (lower.includes('shopinshop.com.bd')) return 'Shop in Shop';
+  if (lower.includes('clothxtra.com')) return 'Clothxtra';
   return undefined;
 }
 
@@ -545,6 +559,7 @@ export function normalizePartnerStoreName(
   if (clean === 'Releva BD') return 'Releva BD';
   if (clean === 'Illin BD' || clean === 'Sohoj Affiliates') return 'Illin BD';
   if (clean === 'Shop in Shop') return 'Shop in Shop';
+  if (clean === 'Clothxtra') return 'Clothxtra';
   return inferPartnerStoreFromUrl(fallbackUrl);
 }
 
@@ -568,6 +583,8 @@ export function resolveStorePortalUrl(
       return ILLIN_AFFILIATE_URL;
     case 'Shop in Shop':
       return SHOPINSHOP_AFFILIATE_URL;
+    case 'Clothxtra':
+      return CLOTHXTRA_AFFILIATE_URL;
   }
 }
 

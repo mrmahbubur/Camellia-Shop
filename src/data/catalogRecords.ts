@@ -10,6 +10,7 @@ import relevaCatalogRaw from './relevaCatalog.json' with { type: 'json' };
 import shopzScrapedCatalogRaw from './shopzScrapedCatalog.json' with { type: 'json' };
 import amazonCsvCatalogRaw from './amazonCsvCatalog.json' with { type: 'json' };
 import shopInShopCatalogRaw from './shopInShopCatalog.json' with { type: 'json' };
+import clothxtraCatalogRaw from './clothxtraCatalog.json' with { type: 'json' };
 import productImageManifestRaw from './productImageManifest.json' with { type: 'json' };
 
 const RECORD_IMAGE_MANIFEST = productImageManifestRaw as Record<string, string>;
@@ -41,6 +42,7 @@ export type ProductCategory =
   | 'Illin BD Home & Tech'
   | 'Star Tech BD Gadgets'
   | 'Shop in Shop Picks'
+  | 'Clothxtra Kids & Baby'
   | 'AliExpress Global Picks';
 
 export type ImageKey =
@@ -98,6 +100,8 @@ export const STARTECH_TRACKING_PARAM = '6ad935b5df200';
 export const STARTECH_AFFILIATE_URL = `https://www.startech.com.bd/?tracking=${STARTECH_TRACKING_PARAM}`;
 export const SHOPINSHOP_SCA_REF = '12884666.EPNTHAopxisE';
 export const SHOPINSHOP_AFFILIATE_URL = `https://shopinshop.com.bd/?sca_ref=${SHOPINSHOP_SCA_REF}`;
+export const CLOTHXTRA_TRACKING_PARAM = '2uWlVcQBQO';
+export const CLOTHXTRA_AFFILIATE_URL = 'https://clothxtra.com/mrs';
 export const ALIEXPRESS_JEWELRY_URL = 'https://s.click.aliexpress.com/e/_c4oqIjxj';
 export const ALIEXPRESS_BEAUTY_URL = 'https://s.click.aliexpress.com/e/_c4W9fhKh';
 export const ALIEXPRESS_TOYS_URL = 'https://s.click.aliexpress.com/e/_c3Nx9xUl';
@@ -1614,7 +1618,8 @@ const RAW_CURATED_CATALOG_RECORDS: CatalogRecord[] = [
   ...(startechBulkCatalogRaw as CatalogRecord[]),
   ...(startechAppliancesCatalogRaw as CatalogRecord[]),
   ...(shopzScrapedCatalogRaw as CatalogRecord[]),
-  ...(shopInShopCatalogRaw as CatalogRecord[])
+  ...(shopInShopCatalogRaw as CatalogRecord[]),
+  ...(clothxtraCatalogRaw as CatalogRecord[])
 ];
 
 export const CURATED_CATALOG_RECORDS: CatalogRecord[] = RAW_CURATED_CATALOG_RECORDS.map(
@@ -2728,6 +2733,171 @@ export function parseShopInShopCsvRecords(
             csvCollectionLabel.toLowerCase()
           ])
         )
+      })
+    );
+  }
+
+  return records;
+}
+
+export function ensureClothxtraTrackingUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return CLOTHXTRA_AFFILIATE_URL;
+  try {
+    const u = new URL(trimmed);
+    const host = u.hostname.toLowerCase();
+    if (!host.includes('clothxtra.com')) {
+      return CLOTHXTRA_AFFILIATE_URL;
+    }
+    const prodMatch = u.pathname.match(/\/products\/([^/?#]+)/i);
+    if (prodMatch) {
+      return `https://clothxtra.com/products/${prodMatch[1].toLowerCase()}?bg_ref=${CLOTHXTRA_TRACKING_PARAM}`;
+    }
+    if (u.pathname.replace(/\/+$/, '') === '/mrs') {
+      return CLOTHXTRA_AFFILIATE_URL;
+    }
+    u.search = '';
+    u.hash = '';
+    u.searchParams.set('bg_ref', CLOTHXTRA_TRACKING_PARAM);
+    return u.toString();
+  } catch {
+    if (!trimmed.toLowerCase().includes('clothxtra.com')) {
+      return CLOTHXTRA_AFFILIATE_URL;
+    }
+    const prodMatch = trimmed.match(/\/products\/([^/?#]+)/i);
+    if (prodMatch) {
+      return `https://clothxtra.com/products/${prodMatch[1].toLowerCase()}?bg_ref=${CLOTHXTRA_TRACKING_PARAM}`;
+    }
+    const cleaned = trimmed.replace(/([?&])bg_ref=[^&]*(&?)/gi, (_m, sep, tail) =>
+      sep === '?' && tail ? '?' : tail ? '&' : ''
+    );
+    const sep = cleaned.includes('?') ? '&' : '?';
+    return `${cleaned}${sep}bg_ref=${CLOTHXTRA_TRACKING_PARAM}`;
+  }
+}
+
+export function parseClothxtraCsvRecords(
+  csvText: string,
+  csvCollectionLabel = 'Clothxtra Kids & Baby',
+  defaultBdtRate = 121.5
+): CatalogRecord[] {
+  const matrix = parseCsvMatrix(csvText);
+  if (matrix.length < 2) return [];
+
+  const header = matrix[0].map((h) => h.trim().toLowerCase());
+  const iImages = header.indexOf('images');
+  const iUrlMedia = header.indexOf('url (media)');
+  const iUrl = header.indexOf('url');
+  const iTitle = header.indexOf('title');
+  const iPrice = header.indexOf('price');
+  const iBadge = header.indexOf('badge') >= 0 ? header.indexOf('badge') : header.indexOf('badges');
+  const iDelivery = header.indexOf('delivery');
+
+  if (iUrl < 0 || iTitle < 0) return [];
+
+  const safeRate = defaultBdtRate > 1 ? defaultBdtRate : 121.5;
+  const seenSlugs = new Set<string>();
+  const seenIds = new Set<string>();
+  const records: CatalogRecord[] = [];
+
+  for (let idx = 0; idx < matrix.length - 1; idx++) {
+    const cols = matrix[idx + 1];
+    const title = (cols[iTitle] || '').trim();
+    const rawUrl = ((iUrlMedia >= 0 ? cols[iUrlMedia] : '') || cols[iUrl] || '').trim();
+    const fallbackUrl = (cols[iUrl] || '').trim();
+    const effectiveUrl = rawUrl || fallbackUrl;
+    const slugMatch = effectiveUrl.match(/\/products\/([^/?#]+)/i);
+    if (!title || !slugMatch) continue;
+    const slug = slugMatch[1].toLowerCase();
+    if (seenSlugs.has(slug)) continue;
+    seenSlugs.add(slug);
+
+    const affiliateUrl = ensureClothxtraTrackingUrl(effectiveUrl);
+    const priceRaw = iPrice >= 0 ? (cols[iPrice] || '').trim() : '';
+    const priceMatch = priceRaw.replace(/,/g, '').match(/[\d]+(?:\.\d+)?/);
+    const rawBdt = priceMatch ? Math.round(Number.parseFloat(priceMatch[0])) : 0;
+    const usdPrice = rawBdt > 0 ? Number((rawBdt / safeRate).toFixed(2)) : 0;
+
+    let externalImageUrl = '';
+    if (iImages >= 0 && cols[iImages]) {
+      try {
+        const parsedImgs = JSON.parse(cols[iImages]);
+        if (Array.isArray(parsedImgs)) {
+          const validImgs = parsedImgs.filter(
+            (u): u is string => typeof u === 'string' && u.startsWith('https://') && !u.endsWith('.svg')
+          );
+          const nonChart = validImgs.filter((u) => !/size-chart/i.test(u));
+          externalImageUrl = nonChart[0] || validImgs[0] || '';
+        }
+      } catch {
+        // Ignore malformed image JSON
+      }
+    }
+
+    const cleanSlug = slug
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 76)
+      .replace(/-+$/, '');
+    let id = `clothxtra-${cleanSlug || `item-${idx}`}`;
+    let counter = 2;
+    while (seenIds.has(id)) {
+      id = `clothxtra-${cleanSlug.slice(0, 70)}-${counter++}`;
+    }
+    seenIds.add(id);
+
+    const badgeRaw = iBadge >= 0 ? (cols[iBadge] || '').trim() : '';
+    const deliveryRaw = iDelivery >= 0 ? (cols[iDelivery] || '').trim() : '';
+    const hasFreeDelivery = /free\s*delivery/i.test(deliveryRaw) || /free\s*delivery/i.test(badgeRaw);
+    const deliveryEstimate = hasFreeDelivery
+      ? 'FREE nationwide delivery in Bangladesh via Clothxtra'
+      : 'Nationwide Bangladesh delivery via Clothxtra';
+    const brand = title.split(/\s+/)[0] || 'Clothxtra';
+
+    records.push(
+      withRecordFallbackImage({
+        id,
+        title,
+        brand,
+        category: 'Clothxtra Kids & Baby',
+        department: 'Clothxtra Kids & Baby',
+        csvCategory: csvCollectionLabel,
+        sourceType: 'uploaded-csv',
+        ...(rawBdt > 0 ? { nativePrice: rawBdt } : {}),
+        nativeCurrency: 'BDT',
+        price: usdPrice,
+        priceStatus: rawBdt > 0 ? 'reference' : 'live-at-partner',
+        badge: 'Clothxtra',
+        primeEligible: false,
+        deliveryEstimate,
+        affiliateUrl,
+        urlKind: 'product',
+        imageKey: 'growthBundle',
+        secondaryImageKey: 'deskMat',
+        ...(externalImageUrl ? { externalImageUrl } : {}),
+        imageIsIllustrative: false,
+        description:
+          rawBdt > 0
+            ? `${title} (${csvCollectionLabel}) listed at ৳${rawBdt.toLocaleString('en-US')} on Clothxtra Bangladesh.`
+            : `${title} (${csvCollectionLabel}) available on Clothxtra Bangladesh.`,
+        highlights: [
+          `Collection: ${csvCollectionLabel}`,
+          rawBdt > 0
+            ? `Listed Price: ${rawBdt.toLocaleString('en-US')} BDT on Clothxtra`
+            : 'Check live sizing & price on Clothxtra',
+          deliveryEstimate
+        ],
+        specs: [
+          { label: 'Brand', value: brand },
+          { label: 'Collection', value: csvCollectionLabel },
+          {
+            label: 'Price',
+            value: rawBdt > 0 ? `${rawBdt.toLocaleString('en-US')} BDT` : 'Live at Clothxtra'
+          },
+          { label: 'Retailer', value: 'Clothxtra BD' }
+        ],
+        originStore: 'Clothxtra',
+        tags: ['clothxtra', 'kids', 'toddler', 'baby', 'bangladesh', csvCollectionLabel.toLowerCase()]
       })
     );
   }

@@ -8,10 +8,12 @@ import {
   ILLIN_AFFILIATE_URL,
   STARTECH_AFFILIATE_URL,
   RELEVA_HOME_URL,
-  SHOPINSHOP_AFFILIATE_URL
+  SHOPINSHOP_AFFILIATE_URL,
+  CLOTHXTRA_AFFILIATE_URL
 } from '../data/unifiedProductsData';
 import {
   buildAmazonSearchUrl,
+  buildClothxtraSearchUrl,
   buildRelevaSearchUrl,
   buildShopInShopSearchUrl,
   buildShopzSearchUrl,
@@ -120,15 +122,15 @@ interface StorefrontResponse extends Partial<StorefrontCopyConfig> {
 const DEFAULT_STOREFRONT_COPY: StorefrontCopyConfig = {
   siteName: 'Camellia Shop',
   announcementText:
-    'Camellia Shop · Curated Tech, Watches, Skincare, Jewelry, Fashion & Partner Stores incl. Amazon & AliExpress',
-  heroTitle: 'Curated Tech, Watches, Skincare, Fashion, Jewelry & Partner Stores.',
+    'Camellia Shop · Curated Tech, Watches, Skincare, Jewelry, Fashion, Kids Apparel & Partner Stores incl. Amazon & AliExpress',
+  heroTitle: 'Curated Tech, Watches, Skincare, Fashion, Kids & Partner Stores.',
   heroSubtitle:
-    'Shop workspace electronics, COLMI smartwatches, skincare, home essentials, fashion, jewelry, and grooming across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, Illin BD, and Shop in Shop.',
+    'Shop workspace electronics, COLMI smartwatches, skincare, home essentials, fashion, jewelry, kids apparel, and grooming across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
   storeTitle: 'Shop Workspace Gear, Smartwatches, Skincare, Fashion & Jewelry',
   storeSubtitle:
-    'Explore electronics, Bluetooth calling smartwatches, authentic skincare, grooming, perfumes, makeup, fashion, jewelry, toys, and home appliances across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, Illin BD, and Shop in Shop.',
+    'Explore electronics, Bluetooth calling smartwatches, authentic skincare, grooming, perfumes, makeup, fashion, jewelry, kids & baby clothing, toys, and home appliances across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
   checkoutNotice:
-    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Amazon, AliExpress, Shopz BD, Star Tech, Illin BD, Releva BD, or Shop in Shop.',
+    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Amazon, AliExpress, Shopz BD, Star Tech, Illin BD, Releva BD, Shop in Shop, or Clothxtra.',
   seoDescription: DEFAULT_SEO_DESCRIPTION
 };
 
@@ -197,6 +199,7 @@ interface ProductsContextType {
   getShopzSearchAffiliateUrl: (query: string) => string;
   getRelevaSearchUrl: (query: string) => string;
   getShopInShopSearchUrl: (query: string) => string;
+  getClothxtraSearchUrl: (query: string) => string;
   amazonShortUrl: string;
   amazonStoreUrl: string;
   affiliateConfig: StorefrontAffiliateConfig;
@@ -210,6 +213,7 @@ interface ProductsContextType {
   illinStoreUrl: string;
   startechStoreUrl: string;
   shopInShopStoreUrl: string;
+  clothxtraStoreUrl: string;
   affiliateTag: string;
   recordAffiliateClick: (productId?: string, store?: PartnerStoreOrigin, category?: string) => void;
 }
@@ -811,6 +815,10 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return buildShopInShopSearchUrl(query);
   };
 
+  const getClothxtraSearchUrl = (query: string): string => {
+    return buildClothxtraSearchUrl(query);
+  };
+
   return (
     <ProductsContext.Provider
       value={{
@@ -849,6 +857,7 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         getShopzSearchAffiliateUrl,
         getRelevaSearchUrl,
         getShopInShopSearchUrl,
+        getClothxtraSearchUrl,
         amazonShortUrl: activeAmazonShortUrl,
         amazonStoreUrl: activeAmazonStoreUrl,
         affiliateConfig: resolvedAffiliateConfig,
@@ -862,6 +871,7 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         illinStoreUrl: ILLIN_AFFILIATE_URL,
         startechStoreUrl: STARTECH_AFFILIATE_URL,
         shopInShopStoreUrl: SHOPINSHOP_AFFILIATE_URL,
+        clothxtraStoreUrl: CLOTHXTRA_AFFILIATE_URL,
         affiliateTag: activeAmazonTag,
         recordAffiliateClick
       }}

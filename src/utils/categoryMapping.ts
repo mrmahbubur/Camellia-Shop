@@ -213,6 +213,26 @@ export const PRODUCT_CATEGORY_DEFINITIONS: readonly ProductCategoryDefinition[] 
       "Shop in Shop Bangladesh men's grooming, perfumes, home fragrances, women's makeup, diabetic-friendly foods, and travel gadgets."
   },
   {
+    category: 'Clothxtra Kids & Baby',
+    departmentLabel: 'Clothxtra Kids & Baby',
+    stores: ['Clothxtra'],
+    keywords: [
+      'clothxtra',
+      'toddler',
+      'baby',
+      'kids winter',
+      'hoodie',
+      'sweatshirt',
+      'flare pants',
+      'kuromi',
+      'bluey',
+      'hello kitty',
+      'frozen'
+    ],
+    description:
+      'Clothxtra Bangladesh toddler clothes, baby clothes, and kids winter hoodies, sweatshirts, flare pants, and outfit sets.'
+  },
+  {
     category: 'AliExpress Global Picks',
     departmentLabel: 'AliExpress Global Picks',
     stores: ['AliExpress'],
@@ -268,6 +288,7 @@ export function mapCsvCategoryToStoreCategory(
   title: string,
   originStore: PartnerStoreOrigin = 'Shopz BD'
 ): ActiveProductCategory {
+  if (originStore === 'Clothxtra') return 'Clothxtra Kids & Baby';
   const cat = csvCategory.toLowerCase();
   const name = title.toLowerCase();
 
@@ -361,6 +382,7 @@ export function mapProductCategoryForStore(
   }
   if (originStore === 'AliExpress') return 'AliExpress Global Picks';
   if (originStore === 'Releva BD') return 'Releva BD Picks';
+  if (originStore === 'Clothxtra') return 'Clothxtra Kids & Baby';
 
   const haystack = `${title} ${typeof department === 'string' ? department : ''} ${
     typeof rawCategory === 'string' ? rawCategory : ''

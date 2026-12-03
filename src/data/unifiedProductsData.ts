@@ -23,6 +23,8 @@ import {
   STARTECH_TRACKING_PARAM,
   SHOPINSHOP_SCA_REF,
   SHOPINSHOP_AFFILIATE_URL,
+  CLOTHXTRA_TRACKING_PARAM,
+  CLOTHXTRA_AFFILIATE_URL,
   ALIEXPRESS_AFFILIATE_URL,
   ALIEXPRESS_JEWELRY_URL,
   ALIEXPRESS_BEAUTY_URL,
@@ -35,6 +37,7 @@ import {
   isRelevaSpecificProductUrl,
   normalizeRelevaAffiliateUrl,
   ensureShopInShopTrackingUrl,
+  ensureClothxtraTrackingUrl,
   type CatalogRecord,
   type ImageKey,
   type ProductCategory
@@ -54,6 +57,8 @@ export {
   STARTECH_TRACKING_PARAM,
   SHOPINSHOP_SCA_REF,
   SHOPINSHOP_AFFILIATE_URL,
+  CLOTHXTRA_TRACKING_PARAM,
+  CLOTHXTRA_AFFILIATE_URL,
   ALIEXPRESS_AFFILIATE_URL,
   ALIEXPRESS_JEWELRY_URL,
   ALIEXPRESS_BEAUTY_URL,
@@ -65,7 +70,8 @@ export {
   buildRelevaProductUrl,
   isRelevaSpecificProductUrl,
   normalizeRelevaAffiliateUrl,
-  ensureShopInShopTrackingUrl
+  ensureShopInShopTrackingUrl,
+  ensureClothxtraTrackingUrl
 };
 
 export const IMAGE_ASSET_MAP: Record<ImageKey, string> = {

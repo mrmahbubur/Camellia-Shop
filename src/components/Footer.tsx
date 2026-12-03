@@ -84,7 +84,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </div>
             <div className="text-sm font-bold text-white">Complete Order on Partner Site</div>
             <p className="text-[11px] text-slate-400 leading-relaxed">
-              Verify live price, stock, shipping, and returns directly on Amazon, AliExpress, Shopz BD, Star Tech, Illin BD, Shop in Shop, or Releva BD.
+              Verify live price, stock, shipping, and returns directly on Amazon, AliExpress, Shopz BD, Star Tech, Illin BD, Shop in Shop, Clothxtra, or Releva BD.
             </p>
           </div>
         </div>
@@ -96,7 +96,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               {storefrontCopy.siteName}
             </span>
             <p className="text-slate-400 max-w-sm leading-relaxed">
-              Curated workspace electronics, smartwatches, skincare, grooming, makeup, fashion, jewelry, toys, and home appliances linked directly to Amazon, AliExpress, Shopz BD, Star Tech, Illin BD, Shop in Shop, and Releva BD.
+              Curated workspace electronics, smartwatches, skincare, grooming, makeup, kids &amp; baby apparel, fashion, jewelry, toys, and home appliances linked directly to Amazon, AliExpress, Shopz BD, Star Tech, Illin BD, Shop in Shop, Clothxtra, and Releva BD.
             </p>
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-slate-400 pt-1">
               <span>Owner: {owner.displayName}</span>
@@ -207,6 +207,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <li>
                 <button
                   type="button"
+                  onClick={() => handleCategoryNav('Clothxtra Kids & Baby')}
+                  className="min-h-[44px] inline-flex items-center hover:text-white transition-colors cursor-pointer py-1.5"
+                >
+                  Clothxtra Kids &amp; Baby
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
                   onClick={() => handleCategoryNav('Amazon Fashion & Jewelry')}
                   className="min-h-[44px] inline-flex items-center hover:text-white transition-colors cursor-pointer py-1.5"
                 >
@@ -249,7 +258,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 Affiliate Disclosure
               </div>
               <p className="text-slate-400 leading-relaxed text-[11px]">
-                As an Amazon Associate, {storefrontCopy.siteName} earns from qualifying purchases. We also partner with AliExpress, Shopz BD, Star Tech, Illin BD, Shop in Shop, Releva BD, and featured sponsors.
+                As an Amazon Associate, {storefrontCopy.siteName} earns from qualifying purchases. We also partner with AliExpress, Shopz BD, Star Tech, Illin BD, Shop in Shop, Clothxtra, Releva BD, and featured sponsors.
               </p>
               <p className="text-slate-400 leading-relaxed text-[11px]">
                 {storefrontCopy.checkoutNotice}
@@ -259,7 +268,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>Direct Retailer Checkout</span>
               </span>
-              <span>Amazon · AliExpress · Shopz BD · Star Tech · Illin BD · Shop in Shop · Releva BD</span>
+              <span>Amazon · AliExpress · Shopz BD · Star Tech · Illin BD · Shop in Shop · Clothxtra · Releva BD</span>
             </div>
           </div>
         </div>
@@ -362,7 +371,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                     <strong>IP addresses &amp; analytics:</strong> Your raw IP address is never stored on disk or inside visitor profiles. Country-level region estimates come only from transient network headers, GeoIP lookups (when configured), or browser language headers, and rate-limiting uses one-way ephemeral hashed keys in memory.
                   </p>
                   <p>
-                    <strong>Third-party partner checkout:</strong> When you open a product link, checkout occurs directly on the partner store (Amazon, AliExpress, Shopz BD, Star Tech, Illin BD, Shop in Shop, or Releva BD), governed by that retailer&apos;s privacy policy.
+                    <strong>Third-party partner checkout:</strong> When you open a product link, checkout occurs directly on the partner store (Amazon, AliExpress, Shopz BD, Star Tech, Illin BD, Shop in Shop, Clothxtra, or Releva BD), governed by that retailer&apos;s privacy policy.
                   </p>
                 </>
               )}
@@ -370,7 +379,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               {legalDialog === 'terms' && (
                 <>
                   <p>
-                    <strong>Affiliate &amp; Partner Curation:</strong> {storefrontCopy.siteName} curates product listings and partner links across Amazon, AliExpress, Shopz BD, Star Tech, Illin BD, Shop in Shop, and Releva BD. Clicking outbound links may earn a qualifying affiliate commission at no extra cost to you.
+                    <strong>Affiliate &amp; Partner Curation:</strong> {storefrontCopy.siteName} curates product listings and partner links across Amazon, AliExpress, Shopz BD, Star Tech, Illin BD, Shop in Shop, Clothxtra, and Releva BD. Clicking outbound links may earn a qualifying affiliate commission at no extra cost to you.
                   </p>
                   <p>
                     <strong>Pricing &amp; Availability Disclaimer:</strong> Reference prices shown on cards are historical or catalog snapshots. Live prices, promotions, stock status, warranty terms, shipping rates, and return policies are determined solely on each partner&apos;s website at checkout.

@@ -17,7 +17,8 @@ export type PartnerStoreOrigin =
   | 'Releva BD'
   | 'Star Tech'
   | 'Illin BD'
-  | 'Shop in Shop';
+  | 'Shop in Shop'
+  | 'Clothxtra';
 
 export interface RegionProfile {
   code: VisitorRegionCode;
@@ -43,14 +44,15 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Releva BD',
       'Illin BD',
       'Shop in Shop',
+      'Clothxtra',
       'AliExpress',
       'Amazon'
     ],
     preferredThemeId: 'student-home',
-    prioritySummary: 'Shopz BD, Star Tech, Releva BD, Illin BD & Shop in Shop Prioritized for Bangladesh',
+    prioritySummary: 'Shopz BD, Star Tech, Releva BD, Illin BD, Shop in Shop & Clothxtra Prioritized for Bangladesh',
     deliverySummary: 'Local Bangladesh partners first; global delivery varies by merchant',
     availabilityNote:
-      'Shopz BD, Star Tech, Releva BD, Illin BD, and Shop in Shop fulfill locally within Bangladesh; international shipping from Amazon depends on item eligibility and customs at partner checkout.'
+      'Shopz BD, Star Tech, Releva BD, Illin BD, Shop in Shop, and Clothxtra fulfill locally within Bangladesh; international shipping from Amazon depends on item eligibility and customs at partner checkout.'
   },
   US: {
     code: 'US',
@@ -64,13 +66,14 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Star Tech',
       'Releva BD',
       'Illin BD',
-      'Shop in Shop'
+      'Shop in Shop',
+      'Clothxtra'
     ],
     preferredThemeId: 'remote-desk',
     prioritySummary: 'Amazon US & AliExpress Prioritized',
     deliverySummary: 'Direct partner checkout; live US shipping verified on retailer site',
     availabilityNote:
-      'Amazon US listings target US delivery addresses; Bangladesh retailers (Shopz BD, Star Tech, Releva BD, Illin BD, Shop in Shop) primarily deliver inside Bangladesh.'
+      'Amazon US listings target US delivery addresses; Bangladesh retailers (Shopz BD, Star Tech, Releva BD, Illin BD, Shop in Shop, Clothxtra) primarily deliver inside Bangladesh.'
   },
   GB: {
     code: 'GB',
@@ -84,7 +87,8 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Star Tech',
       'Releva BD',
       'Illin BD',
-      'Shop in Shop'
+      'Shop in Shop',
+      'Clothxtra'
     ],
     preferredThemeId: 'remote-desk',
     prioritySummary: 'Amazon, AliExpress & GBP Display Prioritized',
@@ -104,7 +108,8 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Star Tech',
       'Releva BD',
       'Illin BD',
-      'Shop in Shop'
+      'Shop in Shop',
+      'Clothxtra'
     ],
     preferredThemeId: 'creator-studio',
     prioritySummary: 'Amazon, AliExpress & EUR Display Prioritized',
@@ -124,7 +129,8 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Star Tech',
       'Releva BD',
       'Illin BD',
-      'Shop in Shop'
+      'Shop in Shop',
+      'Clothxtra'
     ],
     preferredThemeId: 'remote-desk',
     prioritySummary: 'INR Currency Display with Global Tech & Retail Partners',
@@ -144,7 +150,8 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Star Tech',
       'Releva BD',
       'Illin BD',
-      'Shop in Shop'
+      'Shop in Shop',
+      'Clothxtra'
     ],
     preferredThemeId: 'mobile-commuter',
     prioritySummary: 'Amazon & AliExpress APAC Picks Prioritized',
@@ -164,7 +171,8 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Star Tech',
       'Releva BD',
       'Illin BD',
-      'Shop in Shop'
+      'Shop in Shop',
+      'Clothxtra'
     ],
     preferredThemeId: 'mobile-commuter',
     prioritySummary: 'Amazon & AliExpress Global Partners Prioritized',
@@ -184,7 +192,8 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Star Tech',
       'Releva BD',
       'Illin BD',
-      'Shop in Shop'
+      'Shop in Shop',
+      'Clothxtra'
     ],
     preferredThemeId: 'mobile-commuter',
     prioritySummary: 'Balanced Partner Directory Across All Curated Stores',

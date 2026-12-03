@@ -99,7 +99,8 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
   const isIllin = product.originStore === 'Illin BD';
   const isStarTech = product.originStore === 'Star Tech';
   const isShopInShop = product.originStore === 'Shop in Shop';
-  const isDarkCta = isStarTech || isAliExpress || isShopInShop;
+  const isClothxtra = product.originStore === 'Clothxtra';
+  const isDarkCta = isStarTech || isAliExpress || isShopInShop || isClothxtra;
   const nativeOrigBdt =
     product.nativeCurrency === 'BDT' && typeof product.originalPrice === 'number'
       ? product.nativeOriginalPrice ?? Math.round(product.originalPrice * 121.5)
@@ -121,6 +122,8 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
     ? 'bg-orange-600 text-white'
     : isShopInShop
     ? 'bg-violet-600 text-white'
+    : isClothxtra
+    ? 'bg-indigo-600 text-white'
     : isAliExpress
     ? 'bg-red-600 text-white'
     : isIllin
@@ -412,6 +415,8 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
                       ? 'bg-red-600 hover:bg-red-500 text-white'
                       : isShopInShop
                       ? 'bg-violet-600 hover:bg-violet-500 text-white'
+                      : isClothxtra
+                      ? 'bg-indigo-600 hover:bg-indigo-500 text-white'
                       : isShopz
                       ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
                       : isIllin

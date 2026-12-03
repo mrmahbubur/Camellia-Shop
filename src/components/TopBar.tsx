@@ -173,6 +173,12 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
     handleNavClick('store');
   };
 
+  const handleClothxtraClick = () => {
+    setSelectedStoreFilter('Clothxtra');
+    setSelectedCategory('Clothxtra Kids & Baby');
+    handleNavClick('store');
+  };
+
   const themeLabel =
     themeMode === 'system'
       ? `Theme: Auto (${systemTheme})`
@@ -659,6 +665,13 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
                 className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-violet-700 dark:text-violet-400 font-semibold cursor-pointer"
               >
                 Shop in Shop Picks
+              </button>
+              <button
+                type="button"
+                onClick={handleClothxtraClick}
+                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-indigo-700 dark:text-indigo-400 font-semibold cursor-pointer"
+              >
+                Clothxtra Kids &amp; Baby
               </button>
               <button
                 type="button"

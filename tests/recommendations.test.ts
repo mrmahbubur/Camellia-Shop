@@ -30,12 +30,18 @@ import {
   SHOPINSHOP_SCA_REF,
   SHOPINSHOP_AFFILIATE_URL,
   ensureShopInShopTrackingUrl,
-  parseShopInShopCsvRecords
+  parseShopInShopCsvRecords,
+  CLOTHXTRA_TRACKING_PARAM,
+  CLOTHXTRA_AFFILIATE_URL,
+  ensureClothxtraTrackingUrl,
+  parseClothxtraCsvRecords
 } from '../src/data/catalogRecords.ts';
 import {
   buildAmazonSearchUrl,
+  buildClothxtraSearchUrl,
   buildRelevaSearchUrl,
   buildShopzSearchUrl,
+  inferPartnerStoreFromUrl,
   resolveAliExpressAffiliateConfig,
   resolveCartPartnerUrl,
   resolvePartnerProductUrl,
@@ -1889,8 +1895,8 @@ test('resolveCartPartnerUrl prioritizes store-specific links in CartDrawer and A
 });
 
 test('Product category mapping definitions enrich storefront metadata and mergeProductWithOverride prioritizes brand and image metadata', () => {
-  // 1. Category definitions cover all 13 storefront categories
-  assert.equal(PRODUCT_CATEGORY_DEFINITIONS.length, 13);
+  // 1. Category definitions cover all 14 storefront categories
+  assert.equal(PRODUCT_CATEGORY_DEFINITIONS.length, 14);
   const amazonFashionDef = PRODUCT_CATEGORY_DEFINITIONS.find(
     (d) => d.category === 'Amazon Fashion & Jewelry'
   );
@@ -2280,8 +2286,8 @@ test('Shop in Shop CSV catalog, tracking links (?sca_ref=12884666.EPNTHAopxisE),
   const bloggerCatalog = JSON.parse(
     fs.readFileSync(path.join(ROOT, 'blogger/catalog.json'), 'utf8')
   ) as { count: number; products: Array<{ id: string; store: string; affiliateUrl: string }> };
-  assert.equal(bloggerCatalog.count, 2462);
-  assert.equal(bloggerCatalog.products.length, 2462);
+  assert.equal(bloggerCatalog.count, 2803);
+  assert.equal(bloggerCatalog.products.length, 2803);
   const bloggerShopInShop = bloggerCatalog.products.filter(
     (item) => item.store === 'Shop in Shop'
   );
@@ -2301,5 +2307,121 @@ test('Shop in Shop CSV catalog, tracking links (?sca_ref=12884666.EPNTHAopxisE),
       catalogProducts: []
     }),
     'https://shopinshop.com.bd/products/sample-product?sca_ref=12884666.EPNTHAopxisE'
+  );
+});
+
+test('Clothxtra CSV catalog, tracking links (?bg_ref=2uWlVcQBQO), local images, and storefront routing verify cleanly', () => {
+  assert.equal(CLOTHXTRA_TRACKING_PARAM, '2uWlVcQBQO');
+  assert.equal(CLOTHXTRA_AFFILIATE_URL, 'https://clothxtra.com/mrs');
+  assert.equal(
+    ensureClothxtraTrackingUrl('https://clothxtra.com/products/sample-hoodie'),
+    'https://clothxtra.com/products/sample-hoodie?bg_ref=2uWlVcQBQO'
+  );
+  assert.equal(
+    ensureClothxtraTrackingUrl('https://clothxtra.com/products/sample-hoodie?bg_ref=old&variant=123'),
+    'https://clothxtra.com/products/sample-hoodie?bg_ref=2uWlVcQBQO'
+  );
+  assert.equal(
+    ensureClothxtraTrackingUrl('https://unrelated.example.com/item'),
+    CLOTHXTRA_AFFILIATE_URL
+  );
+  assert.equal(resolveStorePortalUrl('Clothxtra'), CLOTHXTRA_AFFILIATE_URL);
+  assert.equal(inferPartnerStoreFromUrl('https://clothxtra.com/products/kids-hoodie'), 'Clothxtra');
+  assert.equal(
+    buildClothxtraSearchUrl('kids hoodie'),
+    'https://clothxtra.com/search?q=kids%20hoodie&bg_ref=2uWlVcQBQO'
+  );
+
+  const csvSpecs = [
+    {
+      file: 'Toddler_Clothes___Clothxtra___list_2026-12-03T15-46-10_640b2788.csv',
+      label: 'Toddler Clothes'
+    },
+    {
+      file: 'Baby_Clothes___Clothxtra___list_2026-12-03T15-44-03_1a5b3411.csv',
+      label: 'Baby Clothes'
+    },
+    {
+      file: 'Kids_winter___Clothxtra___list_2026-12-03T15-42-21_13b8aa54.csv',
+      label: 'Kids Winter'
+    }
+  ];
+
+  const expectedCanonicalUrls = new Set<string>();
+  for (const spec of csvSpecs) {
+    const raw = fs.readFileSync(path.join(ROOT, 'public/assets/aistudio', spec.file), 'utf8');
+    const parsed = parseClothxtraCsvRecords(raw, spec.label);
+    assert.ok(parsed.length > 0, `Expected parsed records from ${spec.file}`);
+    for (const rec of parsed) {
+      assert.ok(
+        rec.affiliateUrl.endsWith('?bg_ref=2uWlVcQBQO'),
+        `Expected ?bg_ref tracking code on parsed URL: ${rec.affiliateUrl}`
+      );
+      expectedCanonicalUrls.add(rec.affiliateUrl.split('?')[0].toLowerCase());
+    }
+  }
+  assert.equal(expectedCanonicalUrls.size, 341, 'Expected 341 unique Clothxtra product URLs across all 3 CSVs');
+
+  const clothxtraRecords = CURATED_CATALOG_RECORDS.filter((r) => r.originStore === 'Clothxtra');
+  assert.equal(clothxtraRecords.length, 341);
+
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'src/data/productImageManifest.json'), 'utf8')
+  ) as Record<string, string>;
+
+  const catalogUrls = new Set<string>();
+  for (const record of clothxtraRecords) {
+    assert.equal(record.category, 'Clothxtra Kids & Baby');
+    assert.equal(record.department, 'Clothxtra Kids & Baby');
+    assert.equal(record.nativeCurrency, 'BDT');
+    assert.equal(record.urlKind, 'product');
+    assert.ok(
+      record.affiliateUrl.startsWith('https://clothxtra.com/products/') &&
+        record.affiliateUrl.endsWith('?bg_ref=2uWlVcQBQO'),
+      `Invalid Clothxtra tracking URL for ${record.id}: ${record.affiliateUrl}`
+    );
+    catalogUrls.add(record.affiliateUrl.split('?')[0].toLowerCase());
+
+    assert.ok(
+      record.externalImageUrl?.startsWith('https://'),
+      `Expected HTTPS externalImageUrl for ${record.id}`
+    );
+    const localRel = manifest[record.id];
+    assert.ok(localRel && record.fallbackImage === localRel, `Missing manifest entry for ${record.id}`);
+    const localDiskPath = path.join(ROOT, 'public', localRel.replace(/^\.\//, ''));
+    assert.ok(fs.existsSync(localDiskPath), `Missing image file ${localDiskPath}`);
+    assert.ok(fs.statSync(localDiskPath).size > 1200, `Unexpectedly small image file ${localDiskPath}`);
+
+    const resolvedUrl = resolvePartnerProductUrl({
+      rawUrl: record.affiliateUrl,
+      originStore: 'Clothxtra',
+      productId: record.id,
+      urlKind: 'product'
+    });
+    assert.equal(resolvedUrl, record.affiliateUrl);
+  }
+
+  for (const canonical of expectedCanonicalUrls) {
+    assert.ok(catalogUrls.has(canonical), `Missing Clothxtra CSV product in curated catalog: ${canonical}`);
+  }
+
+  const bloggerCatalog = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'blogger/catalog.json'), 'utf8')
+  ) as { count: number; products: Array<{ id: string; store: string; affiliateUrl: string }> };
+  const bloggerClothxtra = bloggerCatalog.products.filter((item) => item.store === 'Clothxtra');
+  assert.equal(bloggerClothxtra.length, 341);
+  assert.ok(
+    bloggerClothxtra.every((item) => item.affiliateUrl.endsWith('?bg_ref=2uWlVcQBQO')),
+    'Expected every Clothxtra item in blogger/catalog.json to end with ?bg_ref=2uWlVcQBQO'
+  );
+
+  assert.equal(
+    resolveCartPartnerUrl({
+      itemId: 'missing-clothxtra',
+      fallbackUrl: 'https://clothxtra.com/products/sample-product',
+      originStore: 'Clothxtra',
+      catalogProducts: []
+    }),
+    'https://clothxtra.com/products/sample-product?bg_ref=2uWlVcQBQO'
   );
 });

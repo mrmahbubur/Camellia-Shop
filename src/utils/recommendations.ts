@@ -83,14 +83,16 @@ export const BUYING_NEED_META: Record<
   },
   everyday: {
     label: 'Everyday Tech & Bangladesh Retail',
-    description: 'Daily utilities, smartwatches, Shopz BD, Star Tech, Releva BD, Illin BD, and Shop in Shop picks.',
+    description:
+      'Daily utilities, smartwatches, Shopz BD, Star Tech, Releva BD, Illin BD, Shop in Shop, and Clothxtra picks.',
     targetCategories: [
       'Electronics & Gadgets',
       'Shopz BD Tech Deals',
       'Star Tech BD Gadgets',
       'Releva BD Picks',
       'Illin BD Home & Tech',
-      'Shop in Shop Picks'
+      'Shop in Shop Picks',
+      'Clothxtra Kids & Baby'
     ],
     keywords: [
       'everyday',
@@ -101,6 +103,7 @@ export const BUYING_NEED_META: Record<
       'startech',
       'shop in shop',
       'shopinshop',
+      'clothxtra',
       'bangladesh',
       'cooler',
       'coffee',
@@ -108,13 +111,23 @@ export const BUYING_NEED_META: Record<
       'bedsheet',
       'illin',
       'diabetic',
-      'travel gadget'
+      'travel gadget',
+      'kids',
+      'toddler',
+      'baby'
     ]
   },
   beauty: {
     label: 'Skincare, Jewelry & Apparel',
-    description: 'Skincare, grooming, fragrances, makeup, jewelry, dresses, and apparel across Amazon, Illin BD, Shop in Shop, and AliExpress.',
-    targetCategories: ['Amazon Fashion & Jewelry', 'Illin BD Home & Tech', 'Shop in Shop Picks', 'AliExpress Global Picks'],
+    description:
+      'Skincare, grooming, fragrances, makeup, jewelry, kids apparel, dresses, and fashion across Amazon, Illin BD, Shop in Shop, Clothxtra, and AliExpress.',
+    targetCategories: [
+      'Amazon Fashion & Jewelry',
+      'Illin BD Home & Tech',
+      'Shop in Shop Picks',
+      'Clothxtra Kids & Baby',
+      'AliExpress Global Picks'
+    ],
     keywords: [
       'skincare',
       'serum',
@@ -135,6 +148,12 @@ export const BUYING_NEED_META: Record<
       'appliance',
       'illin',
       'shop in shop',
+      'clothxtra',
+      'hoodie',
+      'sweatshirt',
+      'toddler',
+      'baby',
+      'kids',
       'jewelry',
       'beauty',
       'clothing',

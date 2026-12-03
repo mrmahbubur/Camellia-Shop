@@ -59,6 +59,7 @@ export const StoreSection: React.FC = () => {
     getAmazonSearchAffiliateUrl,
     getShopzSearchAffiliateUrl,
     getShopInShopSearchUrl,
+    getClothxtraSearchUrl,
     getRelevaSearchUrl,
     recordAffiliateClick,
     amazonShortUrl,
@@ -67,7 +68,8 @@ export const StoreSection: React.FC = () => {
     relevaStoreUrl,
     illinStoreUrl,
     startechStoreUrl,
-    shopInShopStoreUrl
+    shopInShopStoreUrl,
+    clothxtraStoreUrl
   } = useProducts();
 
   // Complete Search & Filter Options State
@@ -118,7 +120,8 @@ export const StoreSection: React.FC = () => {
       'Releva BD': 0,
       'Illin BD': 0,
       'Star Tech': 0,
-      'Shop in Shop': 0
+      'Shop in Shop': 0,
+      Clothxtra: 0
     };
     for (const item of products) {
       if (item.originStore in counts) {
@@ -171,6 +174,12 @@ export const StoreSection: React.FC = () => {
         href: shopInShopStoreUrl,
         trackingKey: 'store-header-shopinshop',
         accentTextClass: 'text-violet-600 dark:text-violet-400'
+      },
+      {
+        store: 'Clothxtra',
+        href: clothxtraStoreUrl,
+        trackingKey: 'store-header-clothxtra',
+        accentTextClass: 'text-indigo-600 dark:text-indigo-400'
       }
     ],
     [
@@ -180,7 +189,8 @@ export const StoreSection: React.FC = () => {
       relevaStoreUrl,
       illinStoreUrl,
       startechStoreUrl,
-      shopInShopStoreUrl
+      shopInShopStoreUrl,
+      clothxtraStoreUrl
     ]
   );
 
@@ -462,6 +472,8 @@ export const StoreSection: React.FC = () => {
       ? startechStoreUrl
       : targetPlatform === 'Shop in Shop'
       ? getShopInShopSearchUrl(searchQuery)
+      : targetPlatform === 'Clothxtra'
+      ? getClothxtraSearchUrl(searchQuery)
       : targetPlatform === 'Releva BD'
       ? getRelevaSearchUrl(searchQuery)
       : targetPlatform === 'Shopz BD'
@@ -475,6 +487,7 @@ export const StoreSection: React.FC = () => {
     if (store === 'Illin BD') return 'bg-cyan-400 text-slate-950';
     if (store === 'Star Tech') return 'bg-orange-600 text-white';
     if (store === 'Shop in Shop') return 'bg-violet-600 text-white';
+    if (store === 'Clothxtra') return 'bg-indigo-600 text-white';
     return 'bg-amber-500 text-slate-950';
   };
 
@@ -485,6 +498,7 @@ export const StoreSection: React.FC = () => {
     if (store === 'Illin BD') return 'bg-cyan-400 hover:bg-cyan-300 text-slate-950';
     if (store === 'Star Tech') return 'bg-orange-600 hover:bg-orange-500 text-white';
     if (store === 'Shop in Shop') return 'bg-violet-600 hover:bg-violet-500 text-white';
+    if (store === 'Clothxtra') return 'bg-indigo-600 hover:bg-indigo-500 text-white';
     return 'bg-[#FF9900] hover:bg-[#e88b00] text-slate-950';
   };
 
@@ -702,6 +716,16 @@ export const StoreSection: React.FC = () => {
                     className="px-4 min-h-[44px] py-2 bg-violet-600 text-white rounded-xl text-xs font-extrabold hover:bg-violet-500 transition-colors cursor-pointer inline-flex items-center gap-1.5"
                   >
                     <span>Search &quot;{searchQuery}&quot; on Shop in Shop</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                  <a
+                    href={getClothxtraSearchUrl(searchQuery)}
+                    target="_blank"
+                    rel="nofollow sponsored noopener noreferrer"
+                    onClick={() => recordAffiliateClick('empty-search-clothxtra', 'Clothxtra')}
+                    className="px-4 min-h-[44px] py-2 bg-indigo-600 text-white rounded-xl text-xs font-extrabold hover:bg-indigo-500 transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                  >
+                    <span>Search &quot;{searchQuery}&quot; on Clothxtra</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                   <a
@@ -1088,7 +1112,7 @@ export const StoreSection: React.FC = () => {
           <div className="flex items-start sm:items-center gap-2 min-w-0">
             <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5 sm:mt-0" />
             <span>
-              <strong>Affiliate Disclosure:</strong> As an Amazon Associate and affiliate partner with AliExpress, Shopz BD, Star Tech, Illin BD, Shop in Shop, and Releva BD, {storefrontCopy.siteName} earns from qualifying purchases at no extra cost to you.
+              <strong>Affiliate Disclosure:</strong> As an Amazon Associate and affiliate partner with AliExpress, Shopz BD, Star Tech, Illin BD, Shop in Shop, Clothxtra, and Releva BD, {storefrontCopy.siteName} earns from qualifying purchases at no extra cost to you.
             </span>
           </div>
           <p className="text-[11px] text-slate-500 dark:text-slate-400 sm:pl-6">

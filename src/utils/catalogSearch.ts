@@ -42,6 +42,7 @@ export const STORE_CATEGORIES: ProductCategory[] = [
   'Illin BD Home & Tech',
   'Releva BD Picks',
   'Shop in Shop Picks',
+  'Clothxtra Kids & Baby',
   'AliExpress Global Picks'
 ];
 
@@ -52,7 +53,8 @@ export const PARTNER_STORE_LIST: PartnerStoreOrigin[] = [
   'Star Tech',
   'Illin BD',
   'Releva BD',
-  'Shop in Shop'
+  'Shop in Shop',
+  'Clothxtra'
 ];
 
 export const POPULAR_SEARCH_TERMS: string[] = [
@@ -60,6 +62,7 @@ export const POPULAR_SEARCH_TERMS: string[] = [
   'POEDAGAR Watch',
   'Wireless Earbuds',
   'Necklace',
+  'Kids Hoodie',
   'Perfume',
   'Makeup',
   'Beard Trimmer',

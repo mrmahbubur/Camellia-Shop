@@ -52,6 +52,7 @@ export const SearchSuggestionsDropdown: React.FC<SearchSuggestionsDropdownProps>
     getAmazonSearchAffiliateUrl,
     getShopzSearchAffiliateUrl,
     getShopInShopSearchUrl,
+    getClothxtraSearchUrl,
     getRelevaSearchUrl,
     recordAffiliateClick
   } = useProducts();
@@ -388,6 +389,16 @@ export const SearchSuggestionsDropdown: React.FC<SearchSuggestionsDropdownProps>
                 className="px-3 min-h-[44px] py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs inline-flex items-center gap-1 whitespace-nowrap"
               >
                 <span>Shop in Shop</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+              <a
+                href={getClothxtraSearchUrl(cleanQuery)}
+                target="_blank"
+                rel="nofollow sponsored noopener noreferrer"
+                onMouseDown={() => recordAffiliateClick('suggest-search-clothxtra', 'Clothxtra')}
+                className="px-3 min-h-[44px] py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs inline-flex items-center gap-1 whitespace-nowrap"
+              >
+                <span>Clothxtra</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
               <a

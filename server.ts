@@ -39,6 +39,7 @@ import {
   mergeProductWithOverride
 } from './src/utils/categoryMapping.ts';
 import {
+  CLOTHXTRA_AFFILIATE_URL,
   CURATED_CATALOG_RECORDS,
   ILLIN_AFFILIATE_URL,
   RELEVA_HOME_URL,
@@ -664,7 +665,8 @@ const VALID_STORES = new Set<PartnerStoreOrigin>([
   'Star Tech',
   'Releva BD',
   'Illin BD',
-  'Shop in Shop'
+  'Shop in Shop',
+  'Clothxtra'
 ]);
 
 async function startServer() {
@@ -747,7 +749,8 @@ async function startServer() {
         starTech: { portalUrl: STARTECH_AFFILIATE_URL },
         relevaBd: { portalUrl: RELEVA_HOME_URL },
         illinBd: { portalUrl: ILLIN_AFFILIATE_URL },
-        shopInShop: { portalUrl: SHOPINSHOP_AFFILIATE_URL }
+        shopInShop: { portalUrl: SHOPINSHOP_AFFILIATE_URL },
+        clothxtra: { portalUrl: CLOTHXTRA_AFFILIATE_URL }
       }
     });
   });
