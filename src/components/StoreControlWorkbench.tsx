@@ -126,6 +126,7 @@ const PARTNER_PLATFORM_BUTTONS: ReadonlyArray<{
   { name: 'AliExpress', activeClass: 'bg-red-600 text-white' },
   { name: 'Shopz BD', activeClass: 'bg-emerald-500 text-slate-950' },
   { name: 'Star Tech', activeClass: 'bg-orange-600 text-white' },
+  { name: 'TechDeal BD', activeClass: 'bg-sky-600 text-white' },
   { name: 'Illin BD', activeClass: 'bg-cyan-400 text-slate-950' },
   { name: 'Shop in Shop', activeClass: 'bg-violet-600 text-white' },
   { name: 'Clothxtra', activeClass: 'bg-indigo-600 text-white' },
@@ -146,6 +147,8 @@ function renderStoreIcon(store: PartnerStoreOrigin, className: string) {
       return <Zap className={className} />;
     case 'Star Tech':
       return <Laptop className={className} />;
+    case 'TechDeal BD':
+      return <Cpu className={className} />;
     case 'Shop in Shop':
       return <ShoppingBag className={className} />;
     case 'Clothxtra':
@@ -346,7 +349,7 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
               aria-expanded={showPartnerRail}
               className="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
             >
-              <span>{showPartnerRail ? 'Hide Stores' : 'Show Stores (8)'}</span>
+              <span>{showPartnerRail ? 'Hide Stores' : 'Show Stores (9)'}</span>
               {showPartnerRail ? (
                 <ChevronUp className="w-3.5 h-3.5 opacity-70" />
               ) : (
@@ -452,6 +455,7 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
               const isAmazonFashionTab = c === 'Amazon Fashion & Jewelry';
               const isShopzTab = c === 'Shopz BD Tech Deals';
               const isStarTechTab = c === 'Star Tech BD Gadgets';
+              const isTechDealTab = c === 'TechDeal BD Hardware';
               const isIllinTab = c === 'Illin BD Home & Tech';
               const isRelevaTab = c === 'Releva BD Picks';
               const isShopInShopTab = c === 'Shop in Shop Picks';
@@ -467,6 +471,8 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
                 ? 'text-emerald-600 dark:text-emerald-400'
                 : isStarTechTab
                 ? 'text-orange-600 dark:text-orange-400'
+                : isTechDealTab
+                ? 'text-sky-600 dark:text-sky-400'
                 : isIllinTab
                 ? 'text-cyan-600 dark:text-cyan-400'
                 : isShopInShopTab
@@ -497,6 +503,7 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
                     <ShoppingBag className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />
                   )}
                   {isStarTechTab && <Watch className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
+                  {isTechDealTab && <Cpu className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
                   {(isShopzTab || isRelevaTab || isIllinTab) && (
                     <Building2 className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />
                   )}
@@ -1039,6 +1046,7 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
                   <span>
                     {targetPlatform === 'Amazon' ||
                     targetPlatform === 'Shopz BD' ||
+                    targetPlatform === 'TechDeal BD' ||
                     targetPlatform === 'Shop in Shop' ||
                     targetPlatform === 'Clothxtra' ||
                     targetPlatform === 'Releva BD'

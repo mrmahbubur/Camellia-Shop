@@ -21,6 +21,8 @@ import {
   ILLIN_AFFILIATE_URL,
   STARTECH_AFFILIATE_URL,
   STARTECH_TRACKING_PARAM,
+  TECHDEAL_AFFILIATE_URL,
+  TECHDEAL_TRACKING_PARAM,
   SHOPINSHOP_SCA_REF,
   SHOPINSHOP_AFFILIATE_URL,
   CLOTHXTRA_TRACKING_PARAM,
@@ -38,6 +40,7 @@ import {
   normalizeRelevaAffiliateUrl,
   ensureShopInShopTrackingUrl,
   ensureClothxtraTrackingUrl,
+  ensureTechDealTrackingUrl,
   type CatalogRecord,
   type ImageKey,
   type ProductCategory
@@ -55,6 +58,8 @@ export {
   ILLIN_AFFILIATE_URL,
   STARTECH_AFFILIATE_URL,
   STARTECH_TRACKING_PARAM,
+  TECHDEAL_AFFILIATE_URL,
+  TECHDEAL_TRACKING_PARAM,
   SHOPINSHOP_SCA_REF,
   SHOPINSHOP_AFFILIATE_URL,
   CLOTHXTRA_TRACKING_PARAM,
@@ -71,7 +76,8 @@ export {
   isRelevaSpecificProductUrl,
   normalizeRelevaAffiliateUrl,
   ensureShopInShopTrackingUrl,
-  ensureClothxtraTrackingUrl
+  ensureClothxtraTrackingUrl,
+  ensureTechDealTrackingUrl
 };
 
 export const IMAGE_ASSET_MAP: Record<ImageKey, string> = {

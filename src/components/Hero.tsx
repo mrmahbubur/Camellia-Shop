@@ -58,6 +58,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
     relevaStoreUrl,
     illinStoreUrl,
     startechStoreUrl,
+    techdealStoreUrl,
     shopInShopStoreUrl,
     clothxtraStoreUrl,
     products,
@@ -109,6 +110,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
       'Releva BD': 0,
       'Illin BD': 0,
       'Star Tech': 0,
+      'TechDeal BD': 0,
       'Shop in Shop': 0,
       Clothxtra: 0
     };
@@ -185,6 +187,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
     if (store === 'Releva BD') return 'bg-teal-400 text-slate-950';
     if (store === 'Illin BD') return 'bg-cyan-400 text-slate-950';
     if (store === 'Star Tech') return 'bg-orange-600 text-white';
+    if (store === 'TechDeal BD') return 'bg-sky-600 text-white';
     if (store === 'Shop in Shop') return 'bg-violet-600 text-white';
     if (store === 'Clothxtra') return 'bg-indigo-600 text-white';
     return 'bg-amber-400 text-slate-950';
@@ -218,6 +221,21 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
         >
           <span>Star Tech</span>
           <ExternalLink className="w-3 h-3 text-orange-600 dark:text-orange-400" />
+        </a>
+      );
+    }
+    if (store === 'TechDeal BD') {
+      return (
+        <a
+          key="techdeal"
+          href={techdealStoreUrl}
+          target="_blank"
+          rel="nofollow sponsored noopener noreferrer"
+          onClick={() => recordAffiliateClick('hero-techdeal-store', 'TechDeal BD')}
+          className="min-h-[44px] px-3 py-2 text-xs font-bold text-sky-800 dark:text-sky-300 border border-sky-300 dark:border-sky-500/40 hover:border-sky-400 bg-sky-50 dark:bg-sky-500/10 rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+        >
+          <span>TechDeal BD</span>
+          <ExternalLink className="w-3 h-3 text-sky-600 dark:text-sky-400" />
         </a>
       );
     }
@@ -645,13 +663,14 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
         </div>
 
         {/* Interactive Partner Coverage Strip (Clicks Jump & Filter Real Products) */}
-        <div className="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-slate-200/90 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-3 min-[1025px]:grid-cols-5 xl:grid-cols-9 gap-2.5 sm:gap-3 lg:gap-4 items-stretch">
+        <div className="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-slate-200/90 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-3 min-[1025px]:grid-cols-5 xl:grid-cols-5 2xl:grid-cols-10 gap-2.5 sm:gap-3 lg:gap-4 items-stretch">
           {(
             [
               { store: 'Amazon' as const, label: 'Amazon', count: storeCounts.Amazon, sub: 'Fashion, jewelry & workspace' },
               { store: 'AliExpress' as const, label: 'AliExpress', count: storeCounts.AliExpress, sub: 'Jewelry, beauty, toys & fashion' },
               { store: 'Shopz BD' as const, label: 'Shopz BD', count: storeCounts['Shopz BD'], sub: 'Tech, watches, mics' },
               { store: 'Star Tech' as const, label: 'Star Tech', count: storeCounts['Star Tech'], sub: 'PCs, audio, drones & power' },
+              { store: 'TechDeal BD' as const, label: 'TechDeal BD', count: storeCounts['TechDeal BD'], sub: 'Peripherals, routers & office' },
               { store: 'Illin BD' as const, label: 'Illin BD', count: storeCounts['Illin BD'], sub: 'Home, care & kitchen' },
               { store: 'Shop in Shop' as const, label: 'Shop in Shop', count: storeCounts['Shop in Shop'], sub: 'Grooming, makeup & foods' },
               { store: 'Clothxtra' as const, label: 'Clothxtra', count: storeCounts.Clothxtra, sub: 'Kids, toddler & baby apparel' },

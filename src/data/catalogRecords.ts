@@ -11,6 +11,7 @@ import shopzScrapedCatalogRaw from './shopzScrapedCatalog.json' with { type: 'js
 import amazonCsvCatalogRaw from './amazonCsvCatalog.json' with { type: 'json' };
 import shopInShopCatalogRaw from './shopInShopCatalog.json' with { type: 'json' };
 import clothxtraCatalogRaw from './clothxtraCatalog.json' with { type: 'json' };
+import techdealCatalogRaw from './techdealCatalog.json' with { type: 'json' };
 import productImageManifestRaw from './productImageManifest.json' with { type: 'json' };
 
 const RECORD_IMAGE_MANIFEST = productImageManifestRaw as Record<string, string>;
@@ -41,6 +42,7 @@ export type ProductCategory =
   | 'Releva BD Picks'
   | 'Illin BD Home & Tech'
   | 'Star Tech BD Gadgets'
+  | 'TechDeal BD Hardware'
   | 'Shop in Shop Picks'
   | 'Clothxtra Kids & Baby'
   | 'AliExpress Global Picks';
@@ -98,6 +100,8 @@ export const SHOPZ_PRODUCTS_REF_URL = 'https://www.shopz.com.bd/products?ref=mah
 export const ILLIN_AFFILIATE_URL = 'https://www.illin.com.bd/40989';
 export const STARTECH_TRACKING_PARAM = '6ad935b5df200';
 export const STARTECH_AFFILIATE_URL = `https://www.startech.com.bd/?tracking=${STARTECH_TRACKING_PARAM}`;
+export const TECHDEAL_TRACKING_PARAM = '3pKFuneOOho3N5ARAsBkJrFWrSOeslXIVxZaio04aaGlcNwjIOcpdGk8is8dhha9';
+export const TECHDEAL_AFFILIATE_URL = `https://www.techdeal.com.bd/?tracking=${TECHDEAL_TRACKING_PARAM}`;
 export const SHOPINSHOP_SCA_REF = '12884666.EPNTHAopxisE';
 export const SHOPINSHOP_AFFILIATE_URL = `https://shopinshop.com.bd/?sca_ref=${SHOPINSHOP_SCA_REF}`;
 export const CLOTHXTRA_TRACKING_PARAM = '2uWlVcQBQO';
@@ -1619,7 +1623,8 @@ const RAW_CURATED_CATALOG_RECORDS: CatalogRecord[] = [
   ...(startechAppliancesCatalogRaw as CatalogRecord[]),
   ...(shopzScrapedCatalogRaw as CatalogRecord[]),
   ...(shopInShopCatalogRaw as CatalogRecord[]),
-  ...(clothxtraCatalogRaw as CatalogRecord[])
+  ...(clothxtraCatalogRaw as CatalogRecord[]),
+  ...(techdealCatalogRaw as CatalogRecord[])
 ];
 
 export const CURATED_CATALOG_RECORDS: CatalogRecord[] = RAW_CURATED_CATALOG_RECORDS.map(
@@ -2904,4 +2909,371 @@ export function parseClothxtraCsvRecords(
 
   return records;
 }
+
+export function ensureTechDealTrackingUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return TECHDEAL_AFFILIATE_URL;
+  try {
+    const u = new URL(trimmed);
+    const host = u.hostname.toLowerCase();
+    if (!host.includes('techdeal.com.bd')) {
+      return TECHDEAL_AFFILIATE_URL;
+    }
+    u.protocol = 'https:';
+    u.hostname = 'www.techdeal.com.bd';
+    u.hash = '';
+    u.searchParams.delete('limit');
+    u.searchParams.delete('tracking');
+    u.searchParams.set('tracking', TECHDEAL_TRACKING_PARAM);
+    return u.toString();
+  } catch {
+    if (!trimmed.toLowerCase().includes('techdeal.com.bd')) {
+      return TECHDEAL_AFFILIATE_URL;
+    }
+    const withoutParams = trimmed
+      .replace(/([?&])(limit|tracking)=[^&]*(&?)/gi, (_m, sep, _k, tail) =>
+        sep === '?' && tail ? '?' : tail ? '&' : ''
+      )
+      .replace(/\?$/, '');
+    const sep = withoutParams.includes('?') ? '&' : '?';
+    return `${withoutParams}${sep}tracking=${TECHDEAL_TRACKING_PARAM}`;
+  }
+}
+
+const TECHDEAL_BRAND_PREFIXES: ReadonlyArray<{ prefix: string; brand: string }> = [
+  { prefix: 'tp-link', brand: 'TP-Link' },
+  { prefix: 'd-link', brand: 'D-Link' },
+  { prefix: 't-wolf', brand: 'T-WOLF' },
+  { prefix: 'pc power', brand: 'PC Power' },
+  { prefix: 'prolink', brand: 'Prolink' },
+  { prefix: 'logitech', brand: 'Logitech' },
+  { prefix: 'mikrotik', brand: 'MikroTik' },
+  { prefix: 'grandstream', brand: 'Grandstream' },
+  { prefix: 'cambium', brand: 'Cambium' },
+  { prefix: 'ruijie', brand: 'Ruijie' },
+  { prefix: 'reyee', brand: 'Reyee' },
+  { prefix: 'ubiquiti', brand: 'Ubiquiti' },
+  { prefix: 'netgear', brand: 'NETGEAR' },
+  { prefix: 'linksys', brand: 'Linksys' },
+  { prefix: 'synology', brand: 'Synology' },
+  { prefix: 'hp ', brand: 'HP' },
+  { prefix: 'canon', brand: 'Canon' },
+  { prefix: 'epson', brand: 'Epson' },
+  { prefix: 'brother', brand: 'Brother' },
+  { prefix: 'dell', brand: 'Dell' },
+  { prefix: 'lenovo', brand: 'Lenovo' },
+  { prefix: 'asus', brand: 'ASUS' },
+  { prefix: 'acer', brand: 'Acer' },
+  { prefix: 'rapoo', brand: 'Rapoo' },
+  { prefix: 'havit', brand: 'HAVIT' },
+  { prefix: 'a4tech', brand: 'A4Tech' },
+  { prefix: 'fantech', brand: 'Fantech' },
+  { prefix: 'redragon', brand: 'Redragon' },
+  { prefix: 'corsair', brand: 'Corsair' },
+  { prefix: 'razer', brand: 'Razer' },
+  { prefix: 'steelseries', brand: 'SteelSeries' },
+  { prefix: 'ugreen', brand: 'UGREEN' },
+  { prefix: 'baseus', brand: 'Baseus' },
+  { prefix: 'orico', brand: 'ORICO' },
+  { prefix: 'xiaomi', brand: 'Xiaomi' },
+  { prefix: 'tenda', brand: 'Tenda' },
+  { prefix: 'totolink', brand: 'TOTOLINK' },
+  { prefix: 'mercusys', brand: 'Mercusys' },
+  { prefix: 'cudy', brand: 'Cudy' },
+  { prefix: 'cisco', brand: 'Cisco' },
+  { prefix: 'aruba', brand: 'Aruba' },
+  { prefix: 'dahu', brand: 'Dahua' },
+  { prefix: 'dahua', brand: 'Dahua' },
+  { prefix: 'hikvision', brand: 'Hikvision' },
+  { prefix: 'zkteco', brand: 'ZKTeco' },
+  { prefix: 'sunmi', brand: 'SUNMI' },
+  { prefix: 'rongta', brand: 'Rongta' },
+  { prefix: 'xprinter', brand: 'Xprinter' },
+  { prefix: 'honeywell', brand: 'Honeywell' },
+  { prefix: 'zebra', brand: 'Zebra' },
+  { prefix: 'remax', brand: 'Remax' },
+  { prefix: 'hoco', brand: 'Hoco' },
+  { prefix: 'anker', brand: 'Anker' },
+  { prefix: 'joyroom', brand: 'Joyroom' },
+  { prefix: 'wiwu', brand: 'WiWU' },
+  { prefix: 'sony', brand: 'Sony' },
+  { prefix: 'jbl', brand: 'JBL' },
+  { prefix: 'boya', brand: 'BOYA' },
+  { prefix: 'fifine', brand: 'FIFINE' },
+  { prefix: 'maono', brand: 'Maono' },
+  { prefix: 'edifier', brand: 'Edifier' },
+  { prefix: 'microlab', brand: 'Microlab' },
+  { prefix: 'deluxe', brand: 'Deluxe' },
+  { prefix: 'delux', brand: 'Delux' },
+  { prefix: 'meetion', brand: 'Meetion' },
+  { prefix: 'marvo', brand: 'Marvo' },
+  { prefix: 'imice', brand: 'iMice' },
+  { prefix: 'jd', brand: 'JD' },
+  { prefix: 'porodo', brand: 'Porodo' },
+  { prefix: 'green', brand: 'Green' },
+  { prefix: 'sandisk', brand: 'SanDisk' },
+  { prefix: 'transcend', brand: 'Transcend' },
+  { prefix: 'kingston', brand: 'Kingston' },
+  { prefix: 'samsung', brand: 'Samsung' },
+  { prefix: 'wd', brand: 'WD' },
+  { prefix: 'seagate', brand: 'Seagate' },
+  { prefix: 'apor', brand: 'Aspor' },
+  { prefix: 'aspor', brand: 'Aspor' },
+  { prefix: 'ldnio', brand: 'LDNIO' },
+  { prefix: 'moxom', brand: 'Moxom' },
+  { prefix: 'foneng', brand: 'Foneng' }
+];
+
+function extractTechDealBrand(title: string): string {
+  const lower = title.trim().toLowerCase();
+  const matched = TECHDEAL_BRAND_PREFIXES.find(
+    (entry) => lower === entry.prefix || lower.startsWith(`${entry.prefix} `) || lower.startsWith(entry.prefix)
+  );
+  if (matched) return matched.brand;
+  const firstWord = title.split(/\s+/)[0] || 'TechDeal BD';
+  return firstWord.replace(/[^a-zA-Z0-9&-]/g, '') || 'TechDeal BD';
+}
+
+function classifyTechDealRecord(
+  title: string,
+  csvCollectionLabel: string
+): {
+  category: Exclude<ProductCategory, 'All Departments (Mega Store)'>;
+  imageKey: ImageKey;
+  secondaryImageKey: ImageKey;
+} {
+  const lower = title.toLowerCase();
+
+  if (
+    /\b(speaker|headphone|headset|earphone|earbud|microphone|mic\b|soundbar|subwoofer|tws)\b/.test(
+      lower
+    )
+  ) {
+    return {
+      category: 'Audio & Headphones',
+      imageKey: lower.includes('mic') ? 'headphoneStand' : 'headphones',
+      secondaryImageKey: 'headphoneStand'
+    };
+  }
+  if (/\b(smartwatch|smart watch|watch|band)\b/.test(lower)) {
+    return {
+      category: 'Wearables & Smartwatches',
+      imageKey: 'heroWorkspace',
+      secondaryImageKey: 'deskMat'
+    };
+  }
+  if (
+    /\b(printer|scanner|toner|cartridge|laminat|binding|projector|presenter|cash drawer|pos|barcode|shredder|conference)\b/.test(
+      lower
+    ) ||
+    csvCollectionLabel === 'Office Equipment'
+  ) {
+    return {
+      category: 'Office & Workspace',
+      imageKey: 'monitorArm',
+      secondaryImageKey: 'heroWorkspace'
+    };
+  }
+  if (
+    /\b(power bank|powerbank|charger|ups|battery|extension|socket|surge|bulb|lamp)\b/.test(lower)
+  ) {
+    return {
+      category: 'Smart Home & Power',
+      imageKey: 'magsafe',
+      secondaryImageKey: 'growthBundle'
+    };
+  }
+  if (
+    /\b(mouse|keyboard|webcam|router|switch|access point|repeater|extender|adapter|usb|hub|dongle|ssd|hdd|pen drive|pendrive|mouse pad|mousepad|card reader|cable|lan|ethernet|rj45|sfp|onu|olt|nas)\b/.test(
+      lower
+    ) ||
+    csvCollectionLabel === 'Computer Peripherals' ||
+    csvCollectionLabel === 'Networking Components'
+  ) {
+    return {
+      category: 'Computers & Accessories',
+      imageKey: lower.includes('mouse') ? 'mouse' : 'deskMat',
+      secondaryImageKey: 'heroWorkspace'
+    };
+  }
+  return {
+    category: 'TechDeal BD Hardware',
+    imageKey: 'growthBundle',
+    secondaryImageKey: 'deskMat'
+  };
+}
+
+function parseTechDealDigits(val: string): number {
+  const digits = val.replace(/[^0-9]/g, '');
+  if (!digits) return 0;
+  return Number.parseInt(digits, 10) || 0;
+}
+
+export function parseTechDealCsvRecords(
+  csvText: string,
+  csvCollectionLabel = 'TechDeal BD Hardware',
+  defaultBdtRate = 121.5
+): CatalogRecord[] {
+  const matrix = parseCsvMatrix(csvText);
+  if (matrix.length < 2) return [];
+
+  const header = matrix[0].map((h) => h.trim().toLowerCase());
+  const iImg = header.indexOf('image');
+  const iUrl = header.indexOf('url');
+  const iTitle = header.indexOf('title');
+  const iLabels = header.indexOf('product labels');
+  const iPrice = header.indexOf('price');
+  const iReviewCount = header.indexOf('review count');
+
+  if (iUrl < 0 || iTitle < 0 || iPrice < 0) return [];
+
+  const isSixCol = iLabels >= 0 && iReviewCount >= 0;
+  const safeRate = defaultBdtRate > 1 ? defaultBdtRate : 121.5;
+  const seenUrls = new Set<string>();
+  const seenIds = new Set<string>();
+  const records: CatalogRecord[] = [];
+
+  for (let idx = 0; idx < matrix.length - 1; idx++) {
+    const cols = matrix[idx + 1];
+    const title = (cols[iTitle] || '').trim();
+    const rawUrl = (cols[iUrl] || '').trim();
+    if (!title || !rawUrl.startsWith('http')) continue;
+    if (!rawUrl.toLowerCase().includes('techdeal.com.bd')) continue;
+
+    const canonicalBase = rawUrl.split('?')[0].replace(/\/+$/, '').toLowerCase();
+    if (seenUrls.has(canonicalBase)) continue;
+    seenUrls.add(canonicalBase);
+
+    const affiliateUrl = ensureTechDealTrackingUrl(rawUrl);
+
+    let currentBdt = 0;
+    let origBdt = 0;
+
+    if (isSixCol) {
+      const labelsVal = (cols[iLabels] || '').trim();
+      const priceStr = (cols[iPrice] || '').trim();
+      const rcStr = (cols[iReviewCount] || '').trim();
+      const pDigits = priceStr.replace(/[^0-9]/g, '');
+      const rcDigits = rcStr.replace(/[^0-9]/g, '');
+
+      if (!labelsVal) {
+        // Scraper split last digit of the regular price into Review Count
+        const reconstructed = pDigits + rcDigits;
+        currentBdt = reconstructed ? Number.parseInt(reconstructed, 10) || 0 : 0;
+      } else {
+        const valA = pDigits ? Number.parseInt(pDigits, 10) || 0 : 0;
+        const valB = rcDigits ? Number.parseInt(rcDigits, 10) || 0 : 0;
+        if (valA > 0 && valB > 0) {
+          currentBdt = Math.min(valA, valB);
+          const candidateOrig = Math.max(valA, valB);
+          if (candidateOrig > currentBdt) {
+            origBdt = candidateOrig;
+          }
+        } else {
+          currentBdt = valA || valB;
+        }
+      }
+    } else {
+      currentBdt = parseTechDealDigits(cols[iPrice] || '');
+    }
+
+    const usdPrice = currentBdt > 0 ? Number((currentBdt / safeRate).toFixed(2)) : 0;
+    const origUsd = origBdt > currentBdt ? Number((origBdt / safeRate).toFixed(2)) : undefined;
+
+    let slug = `item-${idx}`;
+    try {
+      const parsed = new URL(affiliateUrl);
+      const seg = parsed.pathname.split('/').filter(Boolean).pop();
+      if (seg) {
+        slug = seg
+          .toLowerCase()
+          .replace(/[^a-z0-9-]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 76)
+          .replace(/-+$/, '');
+      }
+    } catch {
+      // Keep fallback slug
+    }
+    let id = `techdeal-${slug || `item-${idx}`}`;
+    let counter = 2;
+    while (seenIds.has(id)) {
+      id = `techdeal-${slug.slice(0, 70)}-${counter++}`;
+    }
+    seenIds.add(id);
+
+    const externalImageUrl = iImg >= 0 ? (cols[iImg] || '').trim() : '';
+    const brand = extractTechDealBrand(title);
+    const { category, imageKey, secondaryImageKey } = classifyTechDealRecord(title, csvCollectionLabel);
+    const discountPct =
+      origBdt > currentBdt && currentBdt > 0
+        ? Math.round(((origBdt - currentBdt) / origBdt) * 100)
+        : 0;
+
+    const priceHighlight =
+      currentBdt > 0
+        ? origBdt > currentBdt
+          ? `Price: ${currentBdt.toLocaleString('en-US')} BDT (reg. ${origBdt.toLocaleString('en-US')} BDT${discountPct > 0 ? ` · ${discountPct}% off` : ''})`
+          : `Listed Price: ${currentBdt.toLocaleString('en-US')} BDT on TechDeal BD`
+        : 'Check live pricing and stock on TechDeal BD';
+
+    records.push(
+      withRecordFallbackImage({
+        id,
+        title,
+        brand,
+        category,
+        department: 'TechDeal BD Hardware',
+        csvCategory: csvCollectionLabel,
+        sourceType: 'uploaded-csv',
+        ...(currentBdt > 0 ? { nativePrice: currentBdt } : {}),
+        nativeCurrency: 'BDT',
+        price: usdPrice,
+        ...(origUsd ? { originalPrice: origUsd, nativeOriginalPrice: origBdt } : {}),
+        priceStatus: currentBdt > 0 ? 'reference' : 'live-at-partner',
+        badge: 'TechDeal BD',
+        primeEligible: false,
+        deliveryEstimate: 'Official TechDeal Bangladesh nationwide delivery',
+        affiliateUrl,
+        urlKind: 'product',
+        imageKey,
+        secondaryImageKey,
+        ...(externalImageUrl.startsWith('https://') ? { externalImageUrl } : {}),
+        imageIsIllustrative: false,
+        description:
+          currentBdt > 0
+            ? `${title} (${brand} · ${csvCollectionLabel}) listed at ৳${currentBdt.toLocaleString('en-US')}${origBdt > currentBdt ? ` (reg. ৳${origBdt.toLocaleString('en-US')})` : ''} on TechDeal BD.`
+            : `${title} (${brand} · ${csvCollectionLabel}) available on TechDeal BD.`,
+        highlights: [
+          `Brand: ${brand} · ${csvCollectionLabel}`,
+          priceHighlight,
+          'Nationwide Bangladesh delivery & direct checkout via TechDeal BD'
+        ],
+        specs: [
+          { label: 'Brand', value: brand },
+          { label: 'Collection', value: csvCollectionLabel },
+          {
+            label: 'Price',
+            value: currentBdt > 0 ? `${currentBdt.toLocaleString('en-US')} BDT` : 'Live at TechDeal BD'
+          },
+          { label: 'Retailer', value: 'TechDeal BD' }
+        ],
+        originStore: 'TechDeal BD',
+        tags: Array.from(
+          new Set([
+            'techdeal',
+            'techdeal bd',
+            'bangladesh',
+            brand.toLowerCase(),
+            csvCollectionLabel.toLowerCase(),
+            category.toLowerCase()
+          ])
+        )
+      })
+    );
+  }
+
+  return records;
+}
+
 

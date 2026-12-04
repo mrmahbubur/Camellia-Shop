@@ -54,6 +54,7 @@ export const SearchSuggestionsDropdown: React.FC<SearchSuggestionsDropdownProps>
     getShopInShopSearchUrl,
     getClothxtraSearchUrl,
     getRelevaSearchUrl,
+    getTechDealSearchUrl,
     recordAffiliateClick
   } = useProducts();
 
@@ -399,6 +400,16 @@ export const SearchSuggestionsDropdown: React.FC<SearchSuggestionsDropdownProps>
                 className="px-3 min-h-[44px] py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs inline-flex items-center gap-1 whitespace-nowrap"
               >
                 <span>Clothxtra</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+              <a
+                href={getTechDealSearchUrl(cleanQuery)}
+                target="_blank"
+                rel="nofollow sponsored noopener noreferrer"
+                onMouseDown={() => recordAffiliateClick('suggest-search-techdeal', 'TechDeal BD')}
+                className="px-3 min-h-[44px] py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs inline-flex items-center gap-1 whitespace-nowrap"
+              >
+                <span>TechDeal BD</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
               <a

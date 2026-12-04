@@ -45,7 +45,7 @@ export const PRODUCT_CATEGORY_DEFINITIONS: readonly ProductCategoryDefinition[] 
   {
     category: 'Computers & Accessories',
     departmentLabel: 'Computers & Accessories',
-    stores: ['Amazon', 'Shopz BD', 'Star Tech'],
+    stores: ['Amazon', 'Shopz BD', 'Star Tech', 'TechDeal BD'],
     keywords: [
       'laptop',
       'monitor',
@@ -65,7 +65,7 @@ export const PRODUCT_CATEGORY_DEFINITIONS: readonly ProductCategoryDefinition[] 
   {
     category: 'Audio & Headphones',
     departmentLabel: 'Audio & Headphones',
-    stores: ['Amazon', 'Shopz BD', 'Star Tech'],
+    stores: ['Amazon', 'Shopz BD', 'Star Tech', 'TechDeal BD'],
     keywords: [
       'headphone',
       'headset',
@@ -83,7 +83,7 @@ export const PRODUCT_CATEGORY_DEFINITIONS: readonly ProductCategoryDefinition[] 
   {
     category: 'Smart Home & Power',
     departmentLabel: 'Smart Home & Power',
-    stores: ['Amazon', 'Shopz BD', 'Star Tech'],
+    stores: ['Amazon', 'Shopz BD', 'Star Tech', 'TechDeal BD'],
     keywords: [
       'charger',
       'power bank',
@@ -105,7 +105,7 @@ export const PRODUCT_CATEGORY_DEFINITIONS: readonly ProductCategoryDefinition[] 
   {
     category: 'Wearables & Smartwatches',
     departmentLabel: 'Wearables & Smartwatches',
-    stores: ['Amazon', 'Shopz BD', 'Star Tech', 'Illin BD'],
+    stores: ['Amazon', 'Shopz BD', 'Star Tech', 'TechDeal BD', 'Illin BD'],
     keywords: [
       'watch',
       'smartwatch',
@@ -128,7 +128,7 @@ export const PRODUCT_CATEGORY_DEFINITIONS: readonly ProductCategoryDefinition[] 
   {
     category: 'Office & Workspace',
     departmentLabel: 'Office & Workspace',
-    stores: ['Amazon', 'Shopz BD'],
+    stores: ['Amazon', 'Shopz BD', 'TechDeal BD'],
     keywords: [
       'monitor arm',
       'desk mat',
@@ -150,7 +150,7 @@ export const PRODUCT_CATEGORY_DEFINITIONS: readonly ProductCategoryDefinition[] 
   {
     category: 'Electronics & Gadgets',
     departmentLabel: 'Electronics & Gadgets',
-    stores: ['Amazon', 'Shopz BD', 'Star Tech'],
+    stores: ['Amazon', 'Shopz BD', 'Star Tech', 'TechDeal BD'],
     keywords: [
       'drone',
       'trimmer',
@@ -179,6 +179,14 @@ export const PRODUCT_CATEGORY_DEFINITIONS: readonly ProductCategoryDefinition[] 
     stores: ['Star Tech'],
     keywords: ['startech', 'star tech', 'ryzen', 'geforce', 'gaming pc'],
     description: 'Star Tech laptops, PC components, monitors, drones, smartwatches, and accessories.'
+  },
+  {
+    category: 'TechDeal BD Hardware',
+    departmentLabel: 'TechDeal BD Hardware',
+    stores: ['TechDeal BD'],
+    keywords: ['techdeal', 'tech deal', 'mikrotik', 'tp-link', 'printer', 'scanner', 'router', 'switch'],
+    description:
+      'TechDeal BD computer peripherals, networking routers & switches, office equipment, and mobile accessories.'
   },
   {
     category: 'Releva BD Picks',
@@ -365,6 +373,7 @@ export function mapCsvCategoryToStoreCategory(
 
   if (originStore === 'Shopz BD') return 'Shopz BD Tech Deals';
   if (originStore === 'Shop in Shop') return 'Shop in Shop Picks';
+  if (originStore === 'TechDeal BD') return 'TechDeal BD Hardware';
   return mapProductCategoryForStore(csvCategory, title, csvCategory, originStore);
 }
 
@@ -412,6 +421,7 @@ export function mapProductCategoryForStore(
 
   if (originStore === 'Shopz BD') return 'Shopz BD Tech Deals';
   if (originStore === 'Star Tech') return 'Star Tech BD Gadgets';
+  if (originStore === 'TechDeal BD') return 'TechDeal BD Hardware';
   if (originStore === 'Illin BD') return 'Illin BD Home & Tech';
   if (originStore === 'Shop in Shop') return 'Shop in Shop Picks';
   return 'Electronics & Gadgets';

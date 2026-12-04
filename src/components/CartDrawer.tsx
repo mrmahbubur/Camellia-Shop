@@ -188,6 +188,7 @@ export const CartDrawer: React.FC = () => {
               const isReleva = effectiveStore === 'Releva BD';
               const isIllin = effectiveStore === 'Illin BD';
               const isStarTech = effectiveStore === 'Star Tech';
+              const isTechDeal = effectiveStore === 'TechDeal BD';
               const isShopInShop = effectiveStore === 'Shop in Shop';
               const isClothxtra = effectiveStore === 'Clothxtra';
 
@@ -301,6 +302,8 @@ export const CartDrawer: React.FC = () => {
                           ? 'bg-cyan-400 hover:bg-cyan-300 text-slate-950'
                           : isStarTech
                           ? 'bg-orange-600 hover:bg-orange-500 text-white'
+                          : isTechDeal
+                          ? 'bg-sky-600 hover:bg-sky-500 text-white'
                           : isReleva
                           ? 'bg-teal-500 hover:bg-teal-400 text-slate-950'
                           : 'bg-[#FF9900] hover:bg-[#e88b00] text-slate-950'

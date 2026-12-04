@@ -19,6 +19,7 @@ export interface SavedCartItem {
 const BD_NATIVE_STORES = new Set<PartnerStoreName>([
   'Shopz BD',
   'Star Tech',
+  'TechDeal BD',
   'Releva BD',
   'Illin BD',
   'Shop in Shop',

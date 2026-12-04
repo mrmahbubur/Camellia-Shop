@@ -46,6 +46,7 @@ import {
   SHOPINSHOP_AFFILIATE_URL,
   SHOPZ_REF_BASE,
   STARTECH_AFFILIATE_URL,
+  TECHDEAL_AFFILIATE_URL,
   parseShopzCsvRecords,
   type CatalogRecord
 } from './src/data/catalogRecords.ts';
@@ -663,6 +664,7 @@ const VALID_STORES = new Set<PartnerStoreOrigin>([
   'AliExpress',
   'Shopz BD',
   'Star Tech',
+  'TechDeal BD',
   'Releva BD',
   'Illin BD',
   'Shop in Shop',
@@ -747,6 +749,7 @@ async function startServer() {
         amazon: resolved.amazon,
         shopzBd: { portalUrl: SHOPZ_REF_BASE },
         starTech: { portalUrl: STARTECH_AFFILIATE_URL },
+        techDealBd: { portalUrl: TECHDEAL_AFFILIATE_URL },
         relevaBd: { portalUrl: RELEVA_HOME_URL },
         illinBd: { portalUrl: ILLIN_AFFILIATE_URL },
         shopInShop: { portalUrl: SHOPINSHOP_AFFILIATE_URL },

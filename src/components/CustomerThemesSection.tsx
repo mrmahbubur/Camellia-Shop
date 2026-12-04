@@ -226,6 +226,7 @@ const PREFERRED_STORES: Array<{ value: PartnerStoreOrigin | 'all'; label: string
   { value: 'AliExpress', label: 'AliExpress' },
   { value: 'Shopz BD', label: 'Shopz BD' },
   { value: 'Star Tech', label: 'Star Tech' },
+  { value: 'TechDeal BD', label: 'TechDeal BD' },
   { value: 'Illin BD', label: 'Illin BD' },
   { value: 'Shop in Shop', label: 'Shop in Shop' },
   { value: 'Clothxtra', label: 'Clothxtra' },
@@ -255,6 +256,7 @@ export const CustomerThemesSection: React.FC = () => {
     relevaStoreUrl,
     illinStoreUrl,
     startechStoreUrl,
+    techdealStoreUrl,
     shopInShopStoreUrl,
     clothxtraStoreUrl,
     recordAffiliateClick
@@ -367,6 +369,14 @@ export const CustomerThemesSection: React.FC = () => {
     ];
     const clothxtraCategories = rawClothxtra.filter((c) => c.count > 0);
 
+    const rawTechdeal: AffiliateCategoryLink[] = [
+      { label: 'Computers & Peripherals', count: countFor('TechDeal BD', 'Computers & Accessories'), store: 'TechDeal BD', category: 'Computers & Accessories' },
+      { label: 'Office Equipment & Printers', count: countFor('TechDeal BD', 'Office & Workspace'), store: 'TechDeal BD', category: 'Office & Workspace' },
+      { label: 'Audio & Networking Gear', count: countFor('TechDeal BD', 'Audio & Headphones'), store: 'TechDeal BD', category: 'Audio & Headphones' },
+      { label: 'TechDeal BD Hardware', count: countFor('TechDeal BD', 'TechDeal BD Hardware'), store: 'TechDeal BD', category: 'TechDeal BD Hardware' }
+    ];
+    const techdealCategories = rawTechdeal.filter((c) => c.count > 0);
+
     const sponsorGroups = [
       { label: 'Hardware & Power Partners', count: sponsors.filter((s) => s.group === 'Hardware & Power').length },
       { label: 'Workspace & Audio Partners', count: sponsors.filter((s) => s.group === 'Workspace & Audio').length },
@@ -380,6 +390,7 @@ export const CustomerThemesSection: React.FC = () => {
       relevaTotal: products.filter((p) => p.originStore === 'Releva BD').length,
       illinTotal: products.filter((p) => p.originStore === 'Illin BD').length,
       startechTotal: products.filter((p) => p.originStore === 'Star Tech').length,
+      techdealTotal: products.filter((p) => p.originStore === 'TechDeal BD').length,
       shopInShopTotal: products.filter((p) => p.originStore === 'Shop in Shop').length,
       clothxtraTotal: products.filter((p) => p.originStore === 'Clothxtra').length,
       sponsorsTotal: sponsors.length,
@@ -389,6 +400,7 @@ export const CustomerThemesSection: React.FC = () => {
       relevaCategories,
       illinCategories,
       startechCategories,
+      techdealCategories,
       shopInShopCategories,
       clothxtraCategories,
       sponsorGroups
@@ -448,6 +460,7 @@ export const CustomerThemesSection: React.FC = () => {
     if (store === 'Releva BD') return 'text-teal-600 dark:text-teal-400';
     if (store === 'Illin BD') return 'text-cyan-700 dark:text-cyan-400';
     if (store === 'Star Tech') return 'text-orange-600 dark:text-orange-400';
+    if (store === 'TechDeal BD') return 'text-sky-600 dark:text-sky-400';
     if (store === 'Shop in Shop') return 'text-violet-600 dark:text-violet-400';
     if (store === 'Clothxtra') return 'text-indigo-600 dark:text-indigo-400';
     return 'text-amber-700 dark:text-amber-400';
@@ -459,6 +472,7 @@ export const CustomerThemesSection: React.FC = () => {
     if (store === 'Releva BD') return 'bg-teal-500 hover:bg-teal-400 text-slate-950';
     if (store === 'Illin BD') return 'bg-cyan-400 hover:bg-cyan-300 text-slate-950';
     if (store === 'Star Tech') return 'bg-orange-600 hover:bg-orange-500 text-white';
+    if (store === 'TechDeal BD') return 'bg-sky-600 hover:bg-sky-500 text-white';
     if (store === 'Shop in Shop') return 'bg-violet-600 hover:bg-violet-500 text-white';
     if (store === 'Clothxtra') return 'bg-indigo-600 hover:bg-indigo-500 text-white';
     return 'bg-[#FF9900] hover:bg-[#e88b00] text-slate-950';
@@ -1232,6 +1246,64 @@ export const CustomerThemesSection: React.FC = () => {
                         className="w-full min-h-[44px] px-3 py-2 bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                       >
                         <span>Visit Star Tech BD</span>
+                        <ExternalLink className="w-3 h-3 shrink-0" />
+                      </a>
+                    </div>
+                  </div>
+                );
+              }
+
+              if (storeName === 'TechDeal BD') {
+                return (
+                  <div
+                    key="dir-techdeal"
+                    className="bg-slate-50/70 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between gap-4"
+                  >
+                    <div>
+                      <div className="flex items-baseline justify-between gap-2 pb-3 mb-3 border-b border-slate-200/80 dark:border-slate-800">
+                        <div>
+                          <h4 className="text-base font-bold text-slate-900 dark:text-white">
+                            TechDeal BD
+                          </h4>
+                          <p className="text-[11px] text-sky-600 dark:text-sky-400 font-medium">
+                            Peripherals, Networking &amp; Office Equipment
+                          </p>
+                        </div>
+                        <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                          {affiliateDirectory.techdealTotal} items
+                        </span>
+                      </div>
+
+                      <ul className="space-y-1.5">
+                        {affiliateDirectory.techdealCategories.map((cat) => (
+                          <li key={cat.label}>
+                            <button
+                              type="button"
+                              onClick={() => jumpToFilteredStore(cat.store, cat.category)}
+                              className="w-full flex items-center justify-between gap-2 px-2.5 min-h-[44px] py-2 rounded-lg text-xs text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer text-left"
+                            >
+                              <span className="truncate">{cat.label}</span>
+                              <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
+                                {cat.count}
+                              </span>
+                            </button>
+                          </li>
+                        ))}
+                        <li className="px-2.5 py-1.5 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                          Logitech &amp; Razer peripherals, TP-Link &amp; MikroTik routers, Gigabit switches, Canon/Epson office gear, and mobile accessories.
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800">
+                      <a
+                        href={techdealStoreUrl}
+                        target="_blank"
+                        rel="nofollow sponsored noopener noreferrer"
+                        onClick={() => recordAffiliateClick('dir-techdeal-store', 'TechDeal BD')}
+                        className="w-full min-h-[44px] px-3 py-2 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                      >
+                        <span>Visit TechDeal BD</span>
                         <ExternalLink className="w-3 h-3 shrink-0" />
                       </a>
                     </div>

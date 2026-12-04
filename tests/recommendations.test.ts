@@ -34,13 +34,18 @@ import {
   CLOTHXTRA_TRACKING_PARAM,
   CLOTHXTRA_AFFILIATE_URL,
   ensureClothxtraTrackingUrl,
-  parseClothxtraCsvRecords
+  parseClothxtraCsvRecords,
+  TECHDEAL_TRACKING_PARAM,
+  TECHDEAL_AFFILIATE_URL,
+  ensureTechDealTrackingUrl,
+  parseTechDealCsvRecords
 } from '../src/data/catalogRecords.ts';
 import {
   buildAmazonSearchUrl,
   buildClothxtraSearchUrl,
   buildRelevaSearchUrl,
   buildShopzSearchUrl,
+  buildTechDealSearchUrl,
   inferPartnerStoreFromUrl,
   resolveAliExpressAffiliateConfig,
   resolveCartPartnerUrl,
@@ -1895,8 +1900,8 @@ test('resolveCartPartnerUrl prioritizes store-specific links in CartDrawer and A
 });
 
 test('Product category mapping definitions enrich storefront metadata and mergeProductWithOverride prioritizes brand and image metadata', () => {
-  // 1. Category definitions cover all 14 storefront categories
-  assert.equal(PRODUCT_CATEGORY_DEFINITIONS.length, 14);
+  // 1. Category definitions cover all 15 storefront categories
+  assert.equal(PRODUCT_CATEGORY_DEFINITIONS.length, 15);
   const amazonFashionDef = PRODUCT_CATEGORY_DEFINITIONS.find(
     (d) => d.category === 'Amazon Fashion & Jewelry'
   );
@@ -2286,8 +2291,8 @@ test('Shop in Shop CSV catalog, tracking links (?sca_ref=12884666.EPNTHAopxisE),
   const bloggerCatalog = JSON.parse(
     fs.readFileSync(path.join(ROOT, 'blogger/catalog.json'), 'utf8')
   ) as { count: number; products: Array<{ id: string; store: string; affiliateUrl: string }> };
-  assert.equal(bloggerCatalog.count, 2803);
-  assert.equal(bloggerCatalog.products.length, 2803);
+  assert.equal(bloggerCatalog.count, 3186);
+  assert.equal(bloggerCatalog.products.length, 3186);
   const bloggerShopInShop = bloggerCatalog.products.filter(
     (item) => item.store === 'Shop in Shop'
   );
@@ -2423,5 +2428,172 @@ test('Clothxtra CSV catalog, tracking links (?bg_ref=2uWlVcQBQO), local images, 
       catalogProducts: []
     }),
     'https://clothxtra.com/products/sample-product?bg_ref=2uWlVcQBQO'
+  );
+});
+
+test('TechDeal BD CSV catalog, tracking links (?tracking=3pKFuneOOho3N5ARAsBkJrFWrSOeslXIVxZaio04aaGlcNwjIOcpdGk8is8dhha9), local images, and storefront routing verify cleanly', () => {
+  const expectedTrackingParam = '3pKFuneOOho3N5ARAsBkJrFWrSOeslXIVxZaio04aaGlcNwjIOcpdGk8is8dhha9';
+  assert.equal(TECHDEAL_TRACKING_PARAM, expectedTrackingParam);
+  assert.equal(
+    TECHDEAL_AFFILIATE_URL,
+    `https://www.techdeal.com.bd/?tracking=${expectedTrackingParam}`
+  );
+  assert.equal(
+    ensureTechDealTrackingUrl('https://www.techdeal.com.bd/tp-link-archer-c6?limit=100'),
+    `https://www.techdeal.com.bd/tp-link-archer-c6?tracking=${expectedTrackingParam}`
+  );
+  assert.equal(
+    ensureTechDealTrackingUrl('https://www.techdeal.com.bd/tp-link-archer-c6?limit=100&tracking=old'),
+    `https://www.techdeal.com.bd/tp-link-archer-c6?tracking=${expectedTrackingParam}`
+  );
+  assert.equal(
+    ensureTechDealTrackingUrl('https://unrelated.example.com/item'),
+    TECHDEAL_AFFILIATE_URL
+  );
+  assert.equal(resolveStorePortalUrl('TechDeal BD'), TECHDEAL_AFFILIATE_URL);
+  assert.equal(
+    inferPartnerStoreFromUrl('https://www.techdeal.com.bd/logitech-mouse'),
+    'TechDeal BD'
+  );
+  assert.equal(
+    buildTechDealSearchUrl('router'),
+    `https://www.techdeal.com.bd/index.php?route=product/search&search=router&tracking=${expectedTrackingParam}`
+  );
+
+  const csvSpecs = [
+    {
+      file: 'Computer_Peripherals_Price_in_Bangladesh___list_2026-12-04T06-58-46_09367a62.csv',
+      label: 'Computer Peripherals'
+    },
+    {
+      file: 'Office_Equipment_Price_in_Bangladesh_202___list_2026-12-04T06-56-47_815c7108.csv',
+      label: 'Office Equipment'
+    },
+    {
+      file: 'Networking_Components_Price_in_Banglades___list_2026-12-04T06-54-26_71a90d08.csv',
+      label: 'Networking Components'
+    },
+    {
+      file: 'Gadget_and_Mobile_Accessories_Price_in_B___list_2026-12-04T06-52-09_f0d450df.csv',
+      label: 'Gadget & Mobile Accessories'
+    },
+    {
+      file: 'Networking_Components_Price_in_Banglades___paginated_2026-12-04T06-50-20_0c5edf75.csv',
+      label: 'Networking Components'
+    }
+  ];
+
+  const expectedCanonicalUrls = new Set<string>();
+  const parsedByCanonicalUrl = new Map<string, ReturnType<typeof parseTechDealCsvRecords>[number]>();
+  for (const spec of csvSpecs) {
+    const raw = fs.readFileSync(path.join(ROOT, 'public/assets/aistudio', spec.file), 'utf8');
+    const parsed = parseTechDealCsvRecords(raw, spec.label);
+    assert.ok(parsed.length > 0, `Expected parsed records from ${spec.file}`);
+    for (const rec of parsed) {
+      assert.ok(
+        rec.affiliateUrl.endsWith(`?tracking=${expectedTrackingParam}`),
+        `Expected ?tracking code on parsed URL: ${rec.affiliateUrl}`
+      );
+      const canonical = rec.affiliateUrl.split('?')[0].toLowerCase();
+      expectedCanonicalUrls.add(canonical);
+      if (!parsedByCanonicalUrl.has(canonical)) {
+        parsedByCanonicalUrl.set(canonical, rec);
+      }
+    }
+  }
+  assert.equal(expectedCanonicalUrls.size, 383, 'Expected 383 unique TechDeal BD product URLs across all 5 CSVs');
+
+  // Verify 6-column split-digit reconstruction, swapped discount prices, and 0 BDT live-at-partner handling
+  const sonyGold = parsedByCanonicalUrl.get(
+    'https://www.techdeal.com.bd/sony-playstation-gold-headset'
+  );
+  assert.equal(sonyGold?.nativePrice, 13490);
+
+  const dellSwitch = Array.from(parsedByCanonicalUrl.values()).find((r) =>
+    r.title.toLowerCase().includes('dell n1524')
+  );
+  assert.equal(dellSwitch?.nativePrice, 60478);
+
+  const havitHeadset = Array.from(parsedByCanonicalUrl.values()).find((r) =>
+    r.title.toLowerCase().includes('havit hv-h2116d')
+  );
+  assert.equal(havitHeadset?.nativePrice, 875);
+
+  const mikrotikRouter = Array.from(parsedByCanonicalUrl.values()).find((r) =>
+    r.title.toLowerCase().includes('mikrotik rb951ui-2nd')
+  );
+  assert.equal(mikrotikRouter?.nativePrice, 5350);
+  assert.equal(mikrotikRouter?.nativeOriginalPrice, 7250);
+
+  const techdealRecords = CURATED_CATALOG_RECORDS.filter((r) => r.originStore === 'TechDeal BD');
+  assert.equal(techdealRecords.length, 383);
+
+  const asporZeroPrice = techdealRecords.find(
+    (r) => r.id === 'techdeal-aspor-battery-for-xm-bm22-3000-mah'
+  );
+  assert.ok(asporZeroPrice, 'Expected Aspor zero-price product in curated TechDeal BD catalog');
+  assert.equal(asporZeroPrice.priceStatus, 'live-at-partner');
+  assert.equal(asporZeroPrice.price, 0);
+
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'src/data/productImageManifest.json'), 'utf8')
+  ) as Record<string, string>;
+
+  const catalogUrls = new Set<string>();
+  for (const record of techdealRecords) {
+    assert.equal(record.department, 'TechDeal BD Hardware');
+    assert.equal(record.nativeCurrency, 'BDT');
+    assert.equal(record.urlKind, 'product');
+    assert.ok(
+      record.affiliateUrl.startsWith('https://www.techdeal.com.bd/') &&
+        record.affiliateUrl.endsWith(`?tracking=${expectedTrackingParam}`),
+      `Invalid TechDeal BD tracking URL for ${record.id}: ${record.affiliateUrl}`
+    );
+    assert.equal(record.affiliateUrl.includes('limit=100'), false);
+    catalogUrls.add(record.affiliateUrl.split('?')[0].toLowerCase());
+
+    assert.ok(
+      record.externalImageUrl?.startsWith('https://'),
+      `Expected HTTPS externalImageUrl for ${record.id}`
+    );
+    const localRel = manifest[record.id];
+    assert.ok(localRel && record.fallbackImage === localRel, `Missing manifest entry for ${record.id}`);
+    const localDiskPath = path.join(ROOT, 'public', localRel.replace(/^\.\//, ''));
+    assert.ok(fs.existsSync(localDiskPath), `Missing image file ${localDiskPath}`);
+    assert.ok(fs.statSync(localDiskPath).size > 1200, `Unexpectedly small image file ${localDiskPath}`);
+
+    const resolvedUrl = resolvePartnerProductUrl({
+      rawUrl: record.affiliateUrl,
+      originStore: 'TechDeal BD',
+      productId: record.id,
+      urlKind: 'product'
+    });
+    assert.equal(resolvedUrl, record.affiliateUrl);
+  }
+
+  for (const canonical of expectedCanonicalUrls) {
+    assert.ok(catalogUrls.has(canonical), `Missing TechDeal BD CSV product in curated catalog: ${canonical}`);
+  }
+
+  const bloggerCatalog = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'blogger/catalog.json'), 'utf8')
+  ) as { count: number; products: Array<{ id: string; store: string; affiliateUrl: string }> };
+  assert.equal(bloggerCatalog.count, 3186);
+  assert.equal(bloggerCatalog.products.length, 3186);
+  const bloggerTechdeal = bloggerCatalog.products.filter((item) => item.store === 'TechDeal BD');
+  assert.equal(bloggerTechdeal.length, 383);
+  assert.ok(
+    bloggerTechdeal.every((item) => item.affiliateUrl.endsWith(`?tracking=${expectedTrackingParam}`)),
+    `Expected every TechDeal BD item in blogger/catalog.json to end with ?tracking=${expectedTrackingParam}`
+  );
+
+  assert.equal(
+    resolveCartPartnerUrl({
+      itemId: 'missing-techdeal',
+      fallbackUrl: 'https://www.techdeal.com.bd/sample-product?limit=100',
+      originStore: 'TechDeal BD',
+      catalogProducts: []
+    }),
+    `https://www.techdeal.com.bd/sample-product?tracking=${expectedTrackingParam}`
   );
 });

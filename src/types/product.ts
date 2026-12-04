@@ -4,6 +4,7 @@ export type PartnerStoreName =
   | 'Shopz BD'
   | 'Releva BD'
   | 'Star Tech'
+  | 'TechDeal BD'
   | 'Illin BD'
   | 'Shop in Shop'
   | 'Clothxtra';

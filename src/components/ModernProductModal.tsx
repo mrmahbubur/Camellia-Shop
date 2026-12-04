@@ -98,9 +98,10 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
   const isReleva = product.originStore === 'Releva BD';
   const isIllin = product.originStore === 'Illin BD';
   const isStarTech = product.originStore === 'Star Tech';
+  const isTechDeal = product.originStore === 'TechDeal BD';
   const isShopInShop = product.originStore === 'Shop in Shop';
   const isClothxtra = product.originStore === 'Clothxtra';
-  const isDarkCta = isStarTech || isAliExpress || isShopInShop || isClothxtra;
+  const isDarkCta = isStarTech || isTechDeal || isAliExpress || isShopInShop || isClothxtra;
   const nativeOrigBdt =
     product.nativeCurrency === 'BDT' && typeof product.originalPrice === 'number'
       ? product.nativeOriginalPrice ?? Math.round(product.originalPrice * 121.5)
@@ -120,6 +121,8 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
     : 0;
   const badgeClasses = isStarTech
     ? 'bg-orange-600 text-white'
+    : isTechDeal
+    ? 'bg-sky-600 text-white'
     : isShopInShop
     ? 'bg-violet-600 text-white'
     : isClothxtra
@@ -423,6 +426,8 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
                       ? 'bg-cyan-400 hover:bg-cyan-300 text-slate-950'
                       : isStarTech
                       ? 'bg-orange-600 hover:bg-orange-500 text-white'
+                      : isTechDeal
+                      ? 'bg-sky-600 hover:bg-sky-500 text-white'
                       : isReleva
                       ? 'bg-teal-500 hover:bg-teal-400 text-slate-950'
                       : 'bg-[#FF9900] hover:bg-[#e88b00] text-slate-950'

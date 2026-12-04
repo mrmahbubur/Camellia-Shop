@@ -9,7 +9,8 @@ import {
   STARTECH_AFFILIATE_URL,
   RELEVA_HOME_URL,
   SHOPINSHOP_AFFILIATE_URL,
-  CLOTHXTRA_AFFILIATE_URL
+  CLOTHXTRA_AFFILIATE_URL,
+  TECHDEAL_AFFILIATE_URL
 } from '../data/unifiedProductsData';
 import {
   buildAmazonSearchUrl,
@@ -17,6 +18,7 @@ import {
   buildRelevaSearchUrl,
   buildShopInShopSearchUrl,
   buildShopzSearchUrl,
+  buildTechDealSearchUrl,
   resolveCartPartnerUrl,
   resolveStorefrontAffiliateConfig,
   type StorefrontAffiliateConfig
@@ -122,15 +124,15 @@ interface StorefrontResponse extends Partial<StorefrontCopyConfig> {
 const DEFAULT_STOREFRONT_COPY: StorefrontCopyConfig = {
   siteName: 'Camellia Shop',
   announcementText:
-    'Camellia Shop · Curated Tech, Watches, Skincare, Jewelry, Fashion, Kids Apparel & Partner Stores incl. Amazon & AliExpress',
-  heroTitle: 'Curated Tech, Watches, Skincare, Fashion, Kids & Partner Stores.',
+    'Camellia Shop · Curated Tech, Networking, Watches, Skincare, Jewelry, Fashion, Kids Apparel & Partner Stores incl. Amazon & AliExpress',
+  heroTitle: 'Curated Tech, Peripherals, Watches, Skincare, Fashion, Kids & Partner Stores.',
   heroSubtitle:
-    'Shop workspace electronics, COLMI smartwatches, skincare, home essentials, fashion, jewelry, kids apparel, and grooming across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
+    'Shop workspace electronics, routers & office gear, COLMI smartwatches, skincare, home essentials, fashion, jewelry, kids apparel, and grooming across Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
   storeTitle: 'Shop Workspace Gear, Smartwatches, Skincare, Fashion & Jewelry',
   storeSubtitle:
-    'Explore electronics, Bluetooth calling smartwatches, authentic skincare, grooming, perfumes, makeup, fashion, jewelry, kids & baby clothing, toys, and home appliances across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
+    'Explore electronics, peripherals, networking hardware, Bluetooth calling smartwatches, authentic skincare, grooming, perfumes, makeup, fashion, jewelry, kids & baby clothing, toys, and home appliances across Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
   checkoutNotice:
-    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Amazon, AliExpress, Shopz BD, Star Tech, Illin BD, Releva BD, Shop in Shop, or Clothxtra.',
+    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Illin BD, Releva BD, Shop in Shop, or Clothxtra.',
   seoDescription: DEFAULT_SEO_DESCRIPTION
 };
 
@@ -200,6 +202,7 @@ interface ProductsContextType {
   getRelevaSearchUrl: (query: string) => string;
   getShopInShopSearchUrl: (query: string) => string;
   getClothxtraSearchUrl: (query: string) => string;
+  getTechDealSearchUrl: (query: string) => string;
   amazonShortUrl: string;
   amazonStoreUrl: string;
   affiliateConfig: StorefrontAffiliateConfig;
@@ -212,6 +215,7 @@ interface ProductsContextType {
   relevaStoreUrl: string;
   illinStoreUrl: string;
   startechStoreUrl: string;
+  techdealStoreUrl: string;
   shopInShopStoreUrl: string;
   clothxtraStoreUrl: string;
   affiliateTag: string;
@@ -819,6 +823,10 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return buildClothxtraSearchUrl(query);
   };
 
+  const getTechDealSearchUrl = (query: string): string => {
+    return buildTechDealSearchUrl(query);
+  };
+
   return (
     <ProductsContext.Provider
       value={{
@@ -858,6 +866,7 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         getRelevaSearchUrl,
         getShopInShopSearchUrl,
         getClothxtraSearchUrl,
+        getTechDealSearchUrl,
         amazonShortUrl: activeAmazonShortUrl,
         amazonStoreUrl: activeAmazonStoreUrl,
         affiliateConfig: resolvedAffiliateConfig,
@@ -870,6 +879,7 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         relevaStoreUrl: RELEVA_HOME_URL,
         illinStoreUrl: ILLIN_AFFILIATE_URL,
         startechStoreUrl: STARTECH_AFFILIATE_URL,
+        techdealStoreUrl: TECHDEAL_AFFILIATE_URL,
         shopInShopStoreUrl: SHOPINSHOP_AFFILIATE_URL,
         clothxtraStoreUrl: CLOTHXTRA_AFFILIATE_URL,
         affiliateTag: activeAmazonTag,

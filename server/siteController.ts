@@ -91,15 +91,15 @@ export interface StorefrontConfig {
 export const DEFAULT_STOREFRONT: StorefrontConfig = {
   siteName: 'Camellia Shop',
   announcementText:
-    'Camellia Shop · Curated Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, Illin BD, Shop in Shop & Clothxtra',
+    'Camellia Shop · Curated Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Releva BD, Illin BD, Shop in Shop & Clothxtra',
   heroTitle: 'Curated Tech, Watches, Skincare, Kids, Fashion, Jewelry & Partner Stores.',
   heroSubtitle:
-    'Explore workspace electronics, COLMI smartwatches, skincare, grooming, fragrances, kids & baby clothing, fashion, jewelry, toys, home essentials, and partner offers across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
+    'Explore workspace electronics, networking & peripherals, COLMI smartwatches, skincare, grooming, fragrances, kids & baby clothing, fashion, jewelry, toys, home essentials, and partner offers across Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
   storeTitle: 'Shop Workspace Gear, Smartwatches, Skincare, Kids, Fashion & Jewelry',
   storeSubtitle:
-    'Browse electronics, smartwatches, skincare, grooming, makeup, kids & baby apparel, fashion, jewelry, toys, and home essentials across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, Illin BD, Shop in Shop, and Clothxtra. Every order completes directly on the partner store.',
+    'Browse electronics, peripherals, networking hardware, smartwatches, skincare, grooming, makeup, kids & baby apparel, fashion, jewelry, toys, and home essentials across Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Releva BD, Illin BD, Shop in Shop, and Clothxtra. Every order completes directly on the partner store.',
   checkoutNotice:
-    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Amazon, AliExpress, Shopz BD, Star Tech, Illin BD, Releva BD, Shop in Shop, or Clothxtra.',
+    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Illin BD, Releva BD, Shop in Shop, or Clothxtra.',
   seoDescription: DEFAULT_SEO_DESCRIPTION,
   affiliateConfig: resolveStorefrontAffiliateConfig(),
   hiddenProductIds: [],
@@ -560,6 +560,8 @@ export async function executeBackendSiteControl(
           ? 'AliExpress'
           : rawProd.originStore === 'Star Tech'
           ? 'Star Tech'
+          : rawProd.originStore === 'TechDeal BD'
+          ? 'TechDeal BD'
           : rawProd.originStore === 'Releva BD'
           ? 'Releva BD'
           : rawProd.originStore === 'Shop in Shop'

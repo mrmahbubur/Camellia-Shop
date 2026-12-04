@@ -59,9 +59,9 @@ export const BUYING_NEED_META: Record<
   },
   workspace: {
     label: 'Remote Desk & Ergonomics',
-    description: 'Mice, laptop stands, monitor arms, docks, and desk lighting.',
+    description: 'Mice, keyboards, routers, laptop stands, monitor arms, docks, and desk lighting.',
     targetCategories: ['Office & Workspace', 'Computers & Accessories'],
-    keywords: ['workspace', 'mouse', 'monitor', 'laptop', 'lamp', 'desk', 'dock', 'stand', 'ergonomic']
+    keywords: ['workspace', 'mouse', 'keyboard', 'router', 'printer', 'scanner', 'monitor', 'laptop', 'lamp', 'desk', 'dock', 'stand', 'ergonomic']
   },
   audio: {
     label: 'Audio, Earbuds & Creator Gear',
@@ -84,11 +84,12 @@ export const BUYING_NEED_META: Record<
   everyday: {
     label: 'Everyday Tech & Bangladesh Retail',
     description:
-      'Daily utilities, smartwatches, Shopz BD, Star Tech, Releva BD, Illin BD, Shop in Shop, and Clothxtra picks.',
+      'Daily utilities, smartwatches, Shopz BD, Star Tech, TechDeal BD, Releva BD, Illin BD, Shop in Shop, and Clothxtra picks.',
     targetCategories: [
       'Electronics & Gadgets',
       'Shopz BD Tech Deals',
       'Star Tech BD Gadgets',
+      'TechDeal BD Hardware',
       'Releva BD Picks',
       'Illin BD Home & Tech',
       'Shop in Shop Picks',
@@ -101,6 +102,11 @@ export const BUYING_NEED_META: Record<
       'releva',
       'shopz',
       'startech',
+      'techdeal',
+      'router',
+      'switch',
+      'printer',
+      'scanner',
       'shop in shop',
       'shopinshop',
       'clothxtra',

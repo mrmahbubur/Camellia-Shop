@@ -17,7 +17,10 @@ import {
   SHOPZ_REF_BASE,
   STARTECH_AFFILIATE_URL,
   STARTECH_TRACKING_PARAM,
+  TECHDEAL_AFFILIATE_URL,
+  TECHDEAL_TRACKING_PARAM,
   ensureClothxtraTrackingUrl,
+  ensureTechDealTrackingUrl,
   normalizeRelevaAffiliateUrl
 } from '../data/catalogRecords.ts';
 import {
@@ -400,6 +403,12 @@ export function buildClothxtraSearchUrl(query: string): string {
   return `https://clothxtra.com/search?q=${encodeURIComponent(clean)}&bg_ref=${CLOTHXTRA_TRACKING_PARAM}`;
 }
 
+export function buildTechDealSearchUrl(query: string): string {
+  const clean = query.trim();
+  if (!clean) return TECHDEAL_AFFILIATE_URL;
+  return `https://www.techdeal.com.bd/index.php?route=product/search&search=${encodeURIComponent(clean)}&tracking=${TECHDEAL_TRACKING_PARAM}`;
+}
+
 export interface ResolvePartnerProductUrlParams {
   rawUrl: string;
   originStore: PartnerStoreOrigin;
@@ -430,6 +439,7 @@ export function resolvePartnerProductUrl({
     }
     if (originStore === 'Illin BD') return ILLIN_AFFILIATE_URL;
     if (originStore === 'Star Tech') return STARTECH_AFFILIATE_URL;
+    if (originStore === 'TechDeal BD') return TECHDEAL_AFFILIATE_URL;
     if (originStore === 'Shop in Shop') return SHOPINSHOP_AFFILIATE_URL;
     if (originStore === 'Clothxtra') return CLOTHXTRA_AFFILIATE_URL;
     if (originStore === 'Releva BD') {
@@ -516,6 +526,9 @@ export function resolvePartnerProductUrl({
   if (originStore === 'Clothxtra' || trimmed.includes('clothxtra.com')) {
     return ensureClothxtraTrackingUrl(trimmed);
   }
+  if (originStore === 'TechDeal BD' || trimmed.includes('techdeal.com.bd')) {
+    return ensureTechDealTrackingUrl(trimmed);
+  }
   if (
     originStore === 'Amazon' ||
     trimmed.includes('amazon.') ||
@@ -540,6 +553,7 @@ export function inferPartnerStoreFromUrl(rawUrl?: string): PartnerStoreOrigin | 
   }
   if (lower.includes('shopz.com.bd')) return 'Shopz BD';
   if (lower.includes('startech.com.bd')) return 'Star Tech';
+  if (lower.includes('techdeal.com.bd')) return 'TechDeal BD';
   if (lower.includes('releva.com.bd')) return 'Releva BD';
   if (lower.includes('illin.com.bd') || lower.includes('sohojaffiliates.com')) return 'Illin BD';
   if (lower.includes('shopinshop.com.bd')) return 'Shop in Shop';
@@ -556,6 +570,7 @@ export function normalizePartnerStoreName(
   if (clean === 'AliExpress') return 'AliExpress';
   if (clean === 'Shopz BD') return 'Shopz BD';
   if (clean === 'Star Tech') return 'Star Tech';
+  if (clean === 'TechDeal BD') return 'TechDeal BD';
   if (clean === 'Releva BD') return 'Releva BD';
   if (clean === 'Illin BD' || clean === 'Sohoj Affiliates') return 'Illin BD';
   if (clean === 'Shop in Shop') return 'Shop in Shop';
@@ -577,6 +592,8 @@ export function resolveStorePortalUrl(
       return SHOPZ_REF_BASE;
     case 'Star Tech':
       return STARTECH_AFFILIATE_URL;
+    case 'TechDeal BD':
+      return TECHDEAL_AFFILIATE_URL;
     case 'Releva BD':
       return RELEVA_HOME_URL;
     case 'Illin BD':
