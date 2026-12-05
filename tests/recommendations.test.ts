@@ -2598,22 +2598,30 @@ test('TechDeal BD CSV catalog, tracking links (?tracking=3pKFuneOOho3N5ARAsBkJrF
   );
 });
 
-test('every HTML page includes a single GTM-5PCPW73S Google tag immediately after <head> and CSP allows googletagmanager', () => {
+test('every HTML page includes a single GTM-5PCPW73S Google tag with G-WLB318J8WC immediately after <head> and CSP allows googletagmanager', () => {
   const gtmSrc = 'https://www.googletagmanager.com/gtm.js?id=GTM-5PCPW73S';
+  const measurementId = 'G-WLB318J8WC';
   for (const relPath of ['index.html', 'docs/index.html', 'docs/404.html']) {
     const html = fs.readFileSync(path.join(ROOT, relPath), 'utf8');
     const occurrences = html.split(gtmSrc).length - 1;
     assert.equal(occurrences, 1, `Expected exactly one GTM-5PCPW73S script in ${relPath}, found ${occurrences}`);
-    const afterHeadMatch = html.match(
-      /<head>\s*<script async src="https:\/\/www\.googletagmanager\.com\/gtm\.js\?id=GTM-5PCPW73S"><\/script>\s*<script>\s*window\.dataLayer = window\.dataLayer \|\| \[\];\s*function gtag\(\)\{dataLayer\.push\(arguments\);\}\s*gtag\('js', new Date\(\)\);\s*<\/script>/i
+    const measurementOccurrences = html.split(measurementId).length - 1;
+    assert.equal(
+      measurementOccurrences,
+      1,
+      `Expected exactly one ${measurementId} config in ${relPath}, found ${measurementOccurrences}`
     );
-    assert.ok(afterHeadMatch, `Expected Google tag immediately after <head> in ${relPath}`);
+    const afterHeadMatch = html.match(
+      /<head>\s*<script async src="https:\/\/www\.googletagmanager\.com\/gtm\.js\?id=GTM-5PCPW73S"><\/script>\s*<script>\s*window\.dataLayer = window\.dataLayer \|\| \[\];\s*function gtag\(\)\{dataLayer\.push\(arguments\);\}\s*gtag\('js', new Date\(\)\);\s*gtag\('config', 'G-WLB318J8WC'\);\s*<\/script>/i
+    );
+    assert.ok(afterHeadMatch, `Expected Google tag with G-WLB318J8WC immediately after <head> in ${relPath}`);
   }
 
   const securityTs = fs.readFileSync(path.join(ROOT, 'server/middleware/security.ts'), 'utf8');
   assert.ok(
-    securityTs.includes('https://www.googletagmanager.com'),
-    'Expected Helmet CSP scriptSrc to allow https://www.googletagmanager.com'
+    securityTs.includes('https://www.googletagmanager.com') &&
+      securityTs.includes('https://www.google-analytics.com'),
+    'Expected Helmet CSP scriptSrc to allow Google Tag Manager and Analytics domains'
   );
 });
 

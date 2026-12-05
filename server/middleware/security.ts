@@ -60,7 +60,9 @@ export function createHelmetMiddleware() {
           "'self'",
           "'unsafe-inline'",
           'https://www.googletagmanager.com',
+          'https://*.googletagmanager.com',
           'https://www.google-analytics.com',
+          'https://*.google-analytics.com',
           'https://tagmanager.google.com'
         ],
         styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
