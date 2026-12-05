@@ -2597,3 +2597,23 @@ test('TechDeal BD CSV catalog, tracking links (?tracking=3pKFuneOOho3N5ARAsBkJrF
     `https://www.techdeal.com.bd/sample-product?tracking=${expectedTrackingParam}`
   );
 });
+
+test('every HTML page includes a single GTM-5PCPW73S Google tag immediately after <head> and CSP allows googletagmanager', () => {
+  const gtmSrc = 'https://www.googletagmanager.com/gtm.js?id=GTM-5PCPW73S';
+  for (const relPath of ['index.html', 'docs/index.html', 'docs/404.html']) {
+    const html = fs.readFileSync(path.join(ROOT, relPath), 'utf8');
+    const occurrences = html.split(gtmSrc).length - 1;
+    assert.equal(occurrences, 1, `Expected exactly one GTM-5PCPW73S script in ${relPath}, found ${occurrences}`);
+    const afterHeadMatch = html.match(
+      /<head>\s*<script async src="https:\/\/www\.googletagmanager\.com\/gtm\.js\?id=GTM-5PCPW73S"><\/script>\s*<script>\s*window\.dataLayer = window\.dataLayer \|\| \[\];\s*function gtag\(\)\{dataLayer\.push\(arguments\);\}\s*gtag\('js', new Date\(\)\);\s*<\/script>/i
+    );
+    assert.ok(afterHeadMatch, `Expected Google tag immediately after <head> in ${relPath}`);
+  }
+
+  const securityTs = fs.readFileSync(path.join(ROOT, 'server/middleware/security.ts'), 'utf8');
+  assert.ok(
+    securityTs.includes('https://www.googletagmanager.com'),
+    'Expected Helmet CSP scriptSrc to allow https://www.googletagmanager.com'
+  );
+});
+
