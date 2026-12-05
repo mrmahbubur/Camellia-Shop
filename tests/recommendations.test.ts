@@ -2620,8 +2620,10 @@ test('every HTML page includes a single GTM-5PCPW73S Google tag with G-WLB318J8W
   const securityTs = fs.readFileSync(path.join(ROOT, 'server/middleware/security.ts'), 'utf8');
   assert.ok(
     securityTs.includes('https://www.googletagmanager.com') &&
-      securityTs.includes('https://www.google-analytics.com'),
-    'Expected Helmet CSP scriptSrc to allow Google Tag Manager and Analytics domains'
+      securityTs.includes('https://*.googletagmanager.com') &&
+      securityTs.includes('https://www.google-analytics.com') &&
+      securityTs.includes('https://*.google-analytics.com'),
+    'Expected Helmet CSP scriptSrc to allow Google Tag Manager and Analytics domains and subdomains'
   );
 });
 
