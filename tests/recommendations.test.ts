@@ -1574,6 +1574,7 @@ test('BD shop products always format prices in Taka (৳) regardless of selected
 
 import { serverConfig } from '../server/config.ts';
 import {
+  createHelmetMiddleware,
   eventInputSchema,
   internalControlSchema,
   isOriginAllowedForRequest,
@@ -2617,13 +2618,68 @@ test('every HTML page includes a single GTM-5PCPW73S Google tag with G-WLB318J8W
     assert.ok(afterHeadMatch, `Expected Google tag with G-WLB318J8WC immediately after <head> in ${relPath}`);
   }
 
-  const securityTs = fs.readFileSync(path.join(ROOT, 'server/middleware/security.ts'), 'utf8');
+  const headers = new Map<string, string | string[]>();
+  const mockReq = {
+    method: 'GET',
+    url: '/',
+    headers: {}
+  } as unknown as import('express').Request;
+  const mockRes = {
+    setHeader(name: string, value: string | string[]) {
+      headers.set(name.toLowerCase(), value);
+    },
+    getHeader(name: string) {
+      return headers.get(name.toLowerCase());
+    },
+    removeHeader(name: string) {
+      headers.delete(name.toLowerCase());
+    }
+  } as unknown as import('express').Response;
+
+  let nextCalled = false;
+  createHelmetMiddleware()(mockReq, mockRes, () => {
+    nextCalled = true;
+  });
+  assert.equal(nextCalled, true, 'Expected Helmet middleware to call next()');
+
+  const rawCsp = headers.get('content-security-policy');
+  const cspHeader = Array.isArray(rawCsp) ? rawCsp.join('; ') : rawCsp || '';
+  assert.ok(cspHeader.length > 0, 'Expected Content-Security-Policy header from createHelmetMiddleware');
+
+  const directives = new Map<string, string[]>();
+  for (const part of cspHeader.split(';')) {
+    const tokens = part.trim().split(/\s+/).filter(Boolean);
+    if (tokens.length > 0) {
+      directives.set(tokens[0].toLowerCase(), tokens.slice(1));
+    }
+  }
+
+  const scriptSrc = directives.get('script-src') || [];
+  for (const expectedSource of [
+    "'self'",
+    "'unsafe-inline'",
+    'https://www.googletagmanager.com',
+    'https://*.googletagmanager.com',
+    'https://www.google-analytics.com',
+    'https://*.google-analytics.com',
+    'https://tagmanager.google.com'
+  ]) {
+    assert.ok(
+      scriptSrc.includes(expectedSource),
+      `Expected CSP script-src to include ${expectedSource}, got [${scriptSrc.join(', ')}]`
+    );
+  }
+
+  const connectSrc = directives.get('connect-src') || [];
   assert.ok(
-    securityTs.includes('https://www.googletagmanager.com') &&
-      securityTs.includes('https://*.googletagmanager.com') &&
-      securityTs.includes('https://www.google-analytics.com') &&
-      securityTs.includes('https://*.google-analytics.com'),
-    'Expected Helmet CSP scriptSrc to allow Google Tag Manager and Analytics domains and subdomains'
+    connectSrc.includes("'self'") && connectSrc.includes('https:'),
+    `Expected CSP connect-src to allow 'self' and https:, got [${connectSrc.join(', ')}]`
+  );
+
+  const imgSrc = directives.get('img-src') || [];
+  assert.ok(
+    imgSrc.includes("'self'") && imgSrc.includes('https:') && imgSrc.includes('data:'),
+    `Expected CSP img-src to allow 'self', data:, and https:, got [${imgSrc.join(', ')}]`
   );
 });
 
