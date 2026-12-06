@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useState } from 'react';
-import { ProductsProvider } from './context/ProductsContext';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { ProductsProvider, useProducts } from './context/ProductsContext';
 import { CartProvider, useCart } from './context/CartContext';
 import { TopBar } from './components/TopBar';
 import { Hero } from './components/Hero';
@@ -13,10 +13,13 @@ import { StoreSection } from './components/StoreSection';
 import { AmazonShowcaseSection } from './components/AmazonShowcaseSection';
 import { StoreFilterBar } from './components/StoreFilterBar';
 import { SponsorsSection } from './components/SponsorsSection';
+import { SeoContentSections } from './components/SeoContentSections';
 import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
 import { ThemeProvider } from './context/ThemeContext';
 import { ArrowUp, Check, X } from 'lucide-react';
+
+const DedicatedRouteView = lazy(() => import('./components/DedicatedRouteView'));
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -56,7 +59,15 @@ class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, Er
 
 const MainLayout: React.FC = () => {
   const { activeNotification, dismissNotification } = useCart();
+  const { activeRoute, navigateToRoute } = useProducts();
   const [showBackToTop, setShowBackToTop] = useState(false);
+
+  const isCatalogRoute =
+    activeRoute.kind === 'home' ||
+    activeRoute.kind === 'category' ||
+    activeRoute.kind === 'store' ||
+    activeRoute.kind === 'brand' ||
+    activeRoute.kind === 'collection';
 
   useEffect(() => {
     const onScroll = () => {
@@ -68,6 +79,10 @@ const MainLayout: React.FC = () => {
   }, []);
 
   const handleNavigate = (sectionId: string) => {
+    if (!isCatalogRoute) {
+      navigateToRoute('', { scrollToId: sectionId });
+      return;
+    }
     const el = document.getElementById(sectionId);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
@@ -79,17 +94,33 @@ const MainLayout: React.FC = () => {
       <TopBar onNavigate={handleNavigate} />
 
       <main className="flex-1 min-w-0">
-        <StoreSection />
+        {isCatalogRoute ? (
+          <>
+            <StoreSection />
 
-        <CustomerThemesSection />
+            <CustomerThemesSection />
 
-        <Hero onExploreStore={() => handleNavigate('store')} />
+            <Hero onExploreStore={() => handleNavigate('store')} />
 
-        <AmazonShowcaseSection />
+            <AmazonShowcaseSection />
 
-        <StoreFilterBar />
+            <StoreFilterBar />
 
-        <SponsorsSection />
+            <SponsorsSection />
+
+            <SeoContentSections />
+          </>
+        ) : (
+          <Suspense
+            fallback={
+              <div className="max-w-4xl mx-auto px-4 py-12 text-center text-sm text-slate-500 dark:text-slate-400">
+                Loading page...
+              </div>
+            }
+          >
+            <DedicatedRouteView />
+          </Suspense>
+        )}
       </main>
 
       <Footer onNavigate={handleNavigate} />

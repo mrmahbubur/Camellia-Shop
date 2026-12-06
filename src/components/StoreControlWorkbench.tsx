@@ -37,6 +37,9 @@ import {
   type PartnerStoreOrigin,
   type VisitorRegionCode
 } from '../utils/regionProfile';
+import { getCategorySeoEntry, getStoreSeoEntry } from '../data/seoCatalogData';
+import { buildAppRouteHref } from '../utils/seoSchema';
+import { shouldHandleSpaClick } from '../context/ProductsContext';
 import { SearchSuggestionsDropdown } from './SearchSuggestionsDropdown';
 
 export interface PartnerStoreLinkConfig {
@@ -361,9 +364,13 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
 
         {showPartnerRail && (
           <div className="flex items-center gap-1.5 overflow-x-auto sm:overflow-visible sm:flex-wrap pb-0.5 sm:pb-0 scrollbar-none min-w-0">
-            <button
-              type="button"
-              onClick={() => onSelectStoreFilter('all')}
+            <a
+              href={buildAppRouteHref('')}
+              onClick={(e) => {
+                if (!shouldHandleSpaClick(e)) return;
+                e.preventDefault();
+                onSelectStoreFilter('all');
+              }}
               className={`px-3 min-h-[44px] sm:min-h-[38px] py-1.5 text-xs rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${
                 storeFilter === 'all'
                   ? 'bg-slate-900 dark:bg-amber-400 border-slate-900 dark:border-amber-400 text-white dark:text-slate-950 font-bold shadow-2xs'
@@ -380,11 +387,12 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
               >
                 {totalCatalogCount}
               </span>
-            </button>
+            </a>
 
             {partnerLinks.map((entry) => {
               const isActive = storeFilter === entry.store;
               const storeCount = storeCounts[entry.store] || 0;
+              const storeSeo = getStoreSeoEntry(entry.store);
               return (
                 <div
                   key={entry.store}
@@ -394,9 +402,13 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
                       : 'bg-slate-50 dark:bg-slate-800/80 border-slate-200/90 dark:border-slate-700/80 text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-600'
                   }`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => onSelectStoreFilter(isActive ? 'all' : entry.store)}
+                  <a
+                    href={buildAppRouteHref(isActive || !storeSeo ? '' : `store/${storeSeo.slug}`)}
+                    onClick={(e) => {
+                      if (!shouldHandleSpaClick(e)) return;
+                      e.preventDefault();
+                      onSelectStoreFilter(isActive ? 'all' : entry.store);
+                    }}
                     title={isActive ? `Clear ${entry.store} filter` : `Filter by ${entry.store}`}
                     className="pl-3 pr-2 min-h-[44px] sm:min-h-[38px] py-1.5 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
@@ -416,7 +428,7 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
                     >
                       {storeCount}
                     </span>
-                  </button>
+                  </a>
 
                   <a
                     href={entry.href}
@@ -485,12 +497,18 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
                 ? 'text-red-600 dark:text-red-400'
                 : 'text-slate-500 dark:text-slate-400';
 
+              const catSeo = getCategorySeoEntry(c);
               return (
-                <button
+                <a
                   key={c}
                   role="tab"
                   aria-selected={isSelected}
-                  onClick={() => onSelectCategory(c)}
+                  href={buildAppRouteHref(catSeo ? `category/${catSeo.slug}` : '')}
+                  onClick={(e) => {
+                    if (!shouldHandleSpaClick(e)) return;
+                    e.preventDefault();
+                    onSelectCategory(c);
+                  }}
                   className={`px-3 min-h-[44px] sm:min-h-[40px] py-1.5 text-xs rounded-xl border transition-colors whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5 shrink-0 ${
                     isSelected
                       ? 'bg-slate-900 dark:bg-amber-400 border-slate-900 dark:border-amber-400 text-white dark:text-slate-950 font-bold shadow-xs'
@@ -533,7 +551,7 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
                   >
                     {count}
                   </span>
-                </button>
+                </a>
               );
             })}
           </div>

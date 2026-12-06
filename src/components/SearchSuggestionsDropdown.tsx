@@ -15,6 +15,7 @@ import type { PartnerStoreOrigin } from '../utils/regionProfile';
 import type { SearchSuggestionsResult } from '../utils/catalogSearch';
 import { useCart } from '../context/CartContext';
 import { useProducts } from '../context/ProductsContext';
+import { buildProductImageAlt } from '../data/seoCatalogData';
 import { ResilientImage } from './ResilientImage';
 
 interface SearchSuggestionsDropdownProps {
@@ -314,7 +315,9 @@ export const SearchSuggestionsDropdown: React.FC<SearchSuggestionsDropdownProps>
                       <ResilientImage
                         src={product.mainImage}
                         fallbackSrc={product.fallbackImage}
-                        alt={product.title}
+                        alt={buildProductImageAlt(product)}
+                        width={44}
+                        height={44}
                         className="max-w-full max-h-full w-auto h-auto object-contain"
                       />
                     </div>

@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { defineConfig, Plugin } from 'vite';
+import { prerenderDistDirectory } from './src/utils/prerenderSeo';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -28,12 +29,37 @@ function stripStaticRootFallback(): Plugin {
   };
 }
 
+function prerenderSeoRoutesPlugin(basePath: string, isDocsBuild: boolean): Plugin {
+  let resolvedOutDir = path.resolve(__dirname, isDocsBuild ? 'docs' : 'dist');
+  return {
+    name: 'camellia-prerender-seo',
+    apply: 'build',
+    configResolved(config) {
+      resolvedOutDir = path.resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      if (process.env.CAMELLIA_SKIP_PRERENDER === '1') return;
+      prerenderDistDirectory(resolvedOutDir, {
+        basePath,
+        includeProducts: !isDocsBuild,
+        onlyCoreFiles: isDocsBuild
+      });
+    }
+  };
+}
+
 export default defineConfig(() => {
   const isDocsBuild = process.env.VITE_STATIC_DOCS === '1';
+  const basePath = resolveBasePath();
 
   return {
-    base: resolveBasePath(),
-    plugins: [react(), tailwindcss(), stripStaticRootFallback()],
+    base: basePath,
+    plugins: [
+      react(),
+      tailwindcss(),
+      stripStaticRootFallback(),
+      prerenderSeoRoutesPlugin(basePath, isDocsBuild)
+    ],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
@@ -43,6 +69,7 @@ export default defineConfig(() => {
       ? {
           outDir: 'docs',
           emptyOutDir: true,
+          copyPublicDir: false,
           rollupOptions: {
             output: {
               entryFileNames: 'assets/camellia-app.js',
@@ -56,7 +83,29 @@ export default defineConfig(() => {
             }
           }
         }
-      : undefined,
+      : {
+          outDir: 'dist',
+          rollupOptions: {
+            output: {
+              manualChunks(id) {
+                if (id.includes('node_modules/react') || id.includes('node_modules/react-dom') || id.includes('node_modules/scheduler')) {
+                  return 'react-vendor';
+                }
+                if (id.includes('node_modules/lucide-react')) {
+                  return 'icons-vendor';
+                }
+                if (
+                  id.includes('shopzBundledCsvSnapshot') ||
+                  id.includes('catalogRecords') ||
+                  id.includes('amazonProductsData') ||
+                  id.includes('seoCatalogData')
+                ) {
+                  return 'catalog-data';
+                }
+              }
+            }
+          }
+        },
     server: {
       allowedHosts: true as const,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.

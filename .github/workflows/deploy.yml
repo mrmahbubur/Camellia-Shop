@@ -43,7 +43,7 @@ jobs:
         run: npm run build
       - name: Add SPA 404 fallback and disable Jekyll
         run: |
-          cp dist/index.html dist/404.html
+          test -f dist/404.html || cp dist/index.html dist/404.html
           touch dist/.nojekyll
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

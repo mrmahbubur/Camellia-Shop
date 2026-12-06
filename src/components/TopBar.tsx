@@ -12,8 +12,9 @@ import {
   Search
 } from 'lucide-react';
 import { useCart, Currency } from '../context/CartContext';
-import { useProducts } from '../context/ProductsContext';
+import { useProducts, shouldHandleSpaClick } from '../context/ProductsContext';
 import { useTheme, ThemeMode } from '../context/ThemeContext';
+import { buildAppRouteHref, buildPublicAssetHref } from '../utils/seoSchema';
 import {
   buildSearchSuggestions,
   clearRecentSearches,
@@ -43,7 +44,8 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
     amazonShortUrl,
     aliexpressEventUrl,
     recordAffiliateClick,
-    storefrontCopy
+    storefrontCopy,
+    navigateToRoute
   } = useProducts();
   const { themeMode, resolvedTheme, systemTheme, setThemeMode, cycleThemeMode } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -230,69 +232,123 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
       {/* Navigation Header */}
       <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
         <div className="max-w-[1600px] mx-auto px-2.5 sm:px-6 lg:px-8 pl-[max(0.625rem,env(safe-area-inset-left))] pr-[max(0.625rem,env(safe-area-inset-right))] min-h-[3.75rem] sm:min-h-[4.25rem] flex items-center justify-between gap-1.5 sm:gap-3 lg:gap-4">
-          {/* Brand Wordmark */}
-          <button
-            type="button"
-            onClick={() => handleNavClick('store')}
+          {/* Brand Logo */}
+          <a
+            href={buildAppRouteHref('')}
+            onClick={(e) => {
+              if (!shouldHandleSpaClick(e)) return;
+              e.preventDefault();
+              setMobileMenuOpen(false);
+              setIsSuggestOpen(false);
+              navigateToRoute('', { scrollToId: 'store' });
+            }}
+            aria-label={storefrontCopy.siteName}
             className="text-left group cursor-pointer shrink-0 min-h-[44px] flex items-center min-w-0"
           >
-            <span className="text-[clamp(1rem,2.6vw,1.25rem)] font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap truncate max-w-[132px] min-[360px]:max-w-none group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-              {storefrontCopy.siteName}
-            </span>
-          </button>
+            <img
+              src={buildPublicAssetHref('assets/aistudio/camellia-logo-horizontal_2adfeb98.png')}
+              alt={storefrontCopy.siteName}
+              width={156}
+              height={50}
+              fetchPriority="high"
+              decoding="async"
+              className="block dark:hidden h-8 min-[360px]:h-9 sm:h-10 w-auto object-contain transition-opacity group-hover:opacity-90"
+            />
+            <img
+              src={buildPublicAssetHref('assets/aistudio/camellia-logo-horizontal-white_9799bfdd.png')}
+              alt={storefrontCopy.siteName}
+              width={156}
+              height={50}
+              fetchPriority="high"
+              decoding="async"
+              className="hidden dark:block h-8 min-[360px]:h-9 sm:h-10 w-auto object-contain transition-opacity group-hover:opacity-90"
+            />
+            <span className="sr-only">{storefrontCopy.siteName}</span>
+          </a>
 
           {/* Primary Navigation Links */}
           <nav
             aria-label="Primary navigation"
             className="hidden lg:flex items-center gap-4 xl:gap-5 text-xs xl:text-sm font-medium text-slate-600 dark:text-slate-300 shrink-0"
           >
-            <button
-              type="button"
-              onClick={() => handleNavClick('store')}
+            <a
+              href={buildAppRouteHref('')}
+              onClick={(e) => {
+                if (!shouldHandleSpaClick(e)) return;
+                e.preventDefault();
+                setMobileMenuOpen(false);
+                setIsSuggestOpen(false);
+                navigateToRoute('', { scrollToId: 'store' });
+              }}
               className="hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 hover:underline underline-offset-8 cursor-pointer font-semibold"
             >
               Products
-            </button>
+            </a>
 
-            <button
-              type="button"
-              onClick={() => handleNavClick('buying-guide')}
+            <a
+              href={buildAppRouteHref('guides')}
+              onClick={(e) => {
+                if (!shouldHandleSpaClick(e)) return;
+                e.preventDefault();
+                setMobileMenuOpen(false);
+                setIsSuggestOpen(false);
+                navigateToRoute('guides');
+              }}
               className="hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 hover:underline underline-offset-8 cursor-pointer font-semibold"
             >
               Buying Guide
-            </button>
+            </a>
 
-            <button
-              type="button"
-              onClick={() => handleNavClick('customer-themes')}
+            <a
+              href={buildAppRouteHref('collection/remote-desk')}
+              onClick={(e) => {
+                if (!shouldHandleSpaClick(e)) return;
+                e.preventDefault();
+                setMobileMenuOpen(false);
+                setIsSuggestOpen(false);
+                navigateToRoute('collection/remote-desk', { scrollToId: 'store' });
+              }}
               className="hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 hover:underline underline-offset-8 cursor-pointer font-semibold"
             >
               Collections
-            </button>
+            </a>
 
-            <button
-              type="button"
-              onClick={handleAmazonFashionClick}
+            <a
+              href={buildAppRouteHref('category/fashion-and-jewelry')}
+              onClick={(e) => {
+                if (!shouldHandleSpaClick(e)) return;
+                e.preventDefault();
+                setMobileMenuOpen(false);
+                setIsSuggestOpen(false);
+                handleAmazonFashionClick();
+              }}
               className="hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 hover:underline underline-offset-8 cursor-pointer font-semibold"
             >
               Fashion &amp; Jewelry
-            </button>
+            </a>
 
-            <button
-              type="button"
-              onClick={() => handleNavClick('amazon-products')}
+            <a
+              href={buildAppRouteHref('store/amazon')}
+              onClick={(e) => {
+                if (!shouldHandleSpaClick(e)) return;
+                e.preventDefault();
+                handleNavClick('amazon-products');
+              }}
               className="hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 hover:underline underline-offset-8 font-semibold text-amber-600 dark:text-amber-400 cursor-pointer"
             >
               Amazon Picks
-            </button>
+            </a>
 
-            <button
-              type="button"
-              onClick={() => handleNavClick('sponsors')}
+            <a
+              href="#sponsors"
+              onClick={(e) => {
+                e.preventDefault();
+                handleNavClick('sponsors');
+              }}
               className="hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 hover:underline underline-offset-8 font-semibold cursor-pointer"
             >
               Sponsors
-            </button>
+            </a>
           </nav>
 
           {/* Header Search Box with Suggestions (Tablet & Desktop) */}
@@ -594,9 +650,13 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
             </div>
 
             <div className="flex flex-col gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
-              <button
-                type="button"
-                onClick={handleAmazonFashionClick}
+              <a
+                href={buildAppRouteHref('category/fashion-and-jewelry')}
+                onClick={(e) => {
+                  if (!shouldHandleSpaClick(e)) return;
+                  e.preventDefault();
+                  handleAmazonFashionClick();
+                }}
                 className="text-left px-3 min-h-[44px] py-2 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-950 dark:text-amber-200 font-bold border border-amber-200 dark:border-amber-500/30 flex items-center justify-between gap-2 cursor-pointer"
               >
                 <div className="flex items-center gap-2 min-w-0">
@@ -606,19 +666,27 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
                 <span className="text-xs bg-amber-200 dark:bg-amber-500/30 text-amber-900 dark:text-amber-200 px-2 py-0.5 rounded font-mono shrink-0">
                   Featured
                 </span>
-              </button>
+              </a>
 
-              <button
-                type="button"
-                onClick={handleAmazonDealsClick}
-                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-amber-700 dark:text-amber-400 font-semibold cursor-pointer"
+              <a
+                href={buildAppRouteHref('store/amazon')}
+                onClick={(e) => {
+                  if (!shouldHandleSpaClick(e)) return;
+                  e.preventDefault();
+                  handleAmazonDealsClick();
+                }}
+                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-amber-700 dark:text-amber-400 font-semibold cursor-pointer inline-flex items-center"
               >
                 All Amazon Storefront Picks
-              </button>
+              </a>
 
-              <button
-                type="button"
-                onClick={handleAliExpressClick}
+              <a
+                href={buildAppRouteHref('category/aliexpress-global-picks')}
+                onClick={(e) => {
+                  if (!shouldHandleSpaClick(e)) return;
+                  e.preventDefault();
+                  handleAliExpressClick();
+                }}
                 className="text-left px-3 min-h-[44px] py-2 rounded-lg bg-red-50 dark:bg-red-500/15 text-red-950 dark:text-red-200 font-bold border border-red-200 dark:border-red-500/30 flex items-center justify-between gap-2 cursor-pointer"
               >
                 <div className="flex items-center gap-2 min-w-0">
@@ -628,78 +696,130 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
                 <span className="text-xs bg-red-200 dark:bg-red-500/30 text-red-900 dark:text-red-200 px-2 py-0.5 rounded font-mono shrink-0">
                   Event
                 </span>
-              </button>
+              </a>
 
-              <button
-                type="button"
-                onClick={() => handleNavClick('store')}
-                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white font-semibold cursor-pointer"
+              <a
+                href={buildAppRouteHref('')}
+                onClick={(e) => {
+                  if (!shouldHandleSpaClick(e)) return;
+                  e.preventDefault();
+                  handleNavClick('store');
+                }}
+                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white font-semibold cursor-pointer inline-flex items-center"
               >
                 Products &amp; Categories
-              </button>
-              <button
-                type="button"
-                onClick={() => handleNavClick('buying-guide')}
-                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white font-semibold cursor-pointer"
+              </a>
+              <a
+                href={buildAppRouteHref('guides')}
+                onClick={(e) => {
+                  if (!shouldHandleSpaClick(e)) return;
+                  e.preventDefault();
+                  setMobileMenuOpen(false);
+                  navigateToRoute('guides');
+                }}
+                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white font-semibold cursor-pointer inline-flex items-center"
               >
                 Buying Guide &amp; Recommendations
-              </button>
-              <button
-                type="button"
-                onClick={() => handleNavClick('customer-themes')}
-                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white font-semibold cursor-pointer"
+              </a>
+              <a
+                href={buildAppRouteHref('collection/remote-desk')}
+                onClick={(e) => {
+                  if (!shouldHandleSpaClick(e)) return;
+                  e.preventDefault();
+                  setMobileMenuOpen(false);
+                  navigateToRoute('collection/remote-desk', { scrollToId: 'store' });
+                }}
+                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white font-semibold cursor-pointer inline-flex items-center"
               >
                 Collections &amp; Store Directory
-              </button>
-              <button
-                type="button"
-                onClick={handleShopzDealsClick}
-                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-emerald-700 dark:text-emerald-400 font-semibold cursor-pointer"
+              </a>
+              <a
+                href={buildAppRouteHref('category/shopz-bd-tech-deals')}
+                onClick={(e) => {
+                  if (!shouldHandleSpaClick(e)) return;
+                  e.preventDefault();
+                  handleShopzDealsClick();
+                }}
+                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-emerald-700 dark:text-emerald-400 font-semibold cursor-pointer inline-flex items-center"
               >
                 Shopz BD Tech Deals
-              </button>
-              <button
-                type="button"
-                onClick={handleRelevaClick}
-                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-teal-700 dark:text-teal-400 font-semibold cursor-pointer"
+              </a>
+              <a
+                href={buildAppRouteHref('store/releva-bd')}
+                onClick={(e) => {
+                  if (!shouldHandleSpaClick(e)) return;
+                  e.preventDefault();
+                  handleRelevaClick();
+                }}
+                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-teal-700 dark:text-teal-400 font-semibold cursor-pointer inline-flex items-center"
               >
                 Releva BD Featured Picks
-              </button>
-              <button
-                type="button"
-                onClick={handleShopInShopClick}
-                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-violet-700 dark:text-violet-400 font-semibold cursor-pointer"
+              </a>
+              <a
+                href={buildAppRouteHref('store/shop-in-shop')}
+                onClick={(e) => {
+                  if (!shouldHandleSpaClick(e)) return;
+                  e.preventDefault();
+                  handleShopInShopClick();
+                }}
+                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-violet-700 dark:text-violet-400 font-semibold cursor-pointer inline-flex items-center"
               >
                 Shop in Shop Picks
-              </button>
-              <button
-                type="button"
-                onClick={handleClothxtraClick}
-                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-indigo-700 dark:text-indigo-400 font-semibold cursor-pointer"
+              </a>
+              <a
+                href={buildAppRouteHref('store/clothxtra')}
+                onClick={(e) => {
+                  if (!shouldHandleSpaClick(e)) return;
+                  e.preventDefault();
+                  handleClothxtraClick();
+                }}
+                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-indigo-700 dark:text-indigo-400 font-semibold cursor-pointer inline-flex items-center"
               >
                 Clothxtra Kids &amp; Baby
-              </button>
-              <button
-                type="button"
-                onClick={handleTechDealClick}
-                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-sky-700 dark:text-sky-400 font-semibold cursor-pointer"
+              </a>
+              <a
+                href={buildAppRouteHref('store/techdeal-bd')}
+                onClick={(e) => {
+                  if (!shouldHandleSpaClick(e)) return;
+                  e.preventDefault();
+                  handleTechDealClick();
+                }}
+                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-sky-700 dark:text-sky-400 font-semibold cursor-pointer inline-flex items-center"
               >
                 TechDeal BD Hardware
-              </button>
-              <button
-                type="button"
-                onClick={() => handleNavClick('amazon-products')}
-                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-amber-600 dark:text-amber-400 font-semibold cursor-pointer"
+              </a>
+              <a
+                href="#amazon-products"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavClick('amazon-products');
+                }}
+                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-amber-600 dark:text-amber-400 font-semibold cursor-pointer inline-flex items-center"
               >
                 Amazon Featured Picks
-              </button>
-              <button
-                type="button"
-                onClick={() => handleNavClick('sponsors')}
-                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold cursor-pointer"
+              </a>
+              <a
+                href="#sponsors"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavClick('sponsors');
+                }}
+                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold cursor-pointer inline-flex items-center"
               >
                 Sponsored Partners
-              </button>
+              </a>
+              <a
+                href={buildAppRouteHref('affiliate-disclosure')}
+                onClick={(e) => {
+                  if (!shouldHandleSpaClick(e)) return;
+                  e.preventDefault();
+                  setMobileMenuOpen(false);
+                  navigateToRoute('affiliate-disclosure');
+                }}
+                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold cursor-pointer inline-flex items-center"
+              >
+                About &amp; Affiliate Disclosure
+              </a>
             </div>
           </div>
         )}

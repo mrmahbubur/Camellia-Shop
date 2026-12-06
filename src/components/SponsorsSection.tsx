@@ -106,7 +106,9 @@ export const SponsorsSection: React.FC = () => {
                 <div className="sm:col-span-5 aspect-[16/10] sm:aspect-auto sm:min-h-[210px] lg:min-h-[230px] bg-slate-100 dark:bg-slate-800 overflow-hidden relative">
                   <ResilientImage
                     src={sponsor.image}
-                    alt={sponsor.title}
+                    alt={`${sponsor.title} — ${sponsor.category} partner promotion`}
+                    width={400}
+                    height={250}
                     className="w-full h-full object-cover responsive-card-media"
                     referrerPolicy="no-referrer"
                   />
@@ -156,7 +158,9 @@ export const SponsorsSection: React.FC = () => {
                 <div className="w-full aspect-[4/3] bg-slate-100 dark:bg-slate-800 overflow-hidden relative shrink-0">
                   <ResilientImage
                     src={sponsor.image}
-                    alt={sponsor.title}
+                    alt={`${sponsor.title} — ${sponsor.category} partner promotion`}
+                    width={400}
+                    height={300}
                     className="w-full h-full object-cover responsive-card-media"
                     referrerPolicy="no-referrer"
                   />

@@ -4,13 +4,15 @@ import { AMAZON_PRODUCTS } from '../data/amazonProductsData';
 import { EcomProduct } from '../data/unifiedProductsData';
 import { getContextualSponsors } from '../data/sponsorsData';
 import { useCart } from '../context/CartContext';
-import { useProducts } from '../context/ProductsContext';
+import { useProducts, shouldHandleSpaClick } from '../context/ProductsContext';
+import { buildProductImageAlt, getProductSlug } from '../data/seoCatalogData';
+import { buildAppRouteHref } from '../utils/seoSchema';
 import { ModernProductModal } from './ModernProductModal';
 import { ResilientImage } from './ResilientImage';
 
 export const AmazonShowcaseSection: React.FC = () => {
   const { addToCart, cart, formatPrice } = useCart();
-  const { products, sponsors, recordAffiliateClick, amazonShortUrl } = useProducts();
+  const { products, sponsors, recordAffiliateClick, amazonShortUrl, navigateToRoute } = useProducts();
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [visibleCount, setVisibleCount] = useState<number>(24);
   const [modalProduct, setModalProduct] = useState<EcomProduct | null>(null);
@@ -139,7 +141,9 @@ export const AmazonShowcaseSection: React.FC = () => {
                   <ResilientImage
                     src={product.image}
                     fallbackSrc={product.fallbackImage}
-                    alt={product.title}
+                    alt={buildProductImageAlt(fullProduct)}
+                    width={400}
+                    height={300}
                     className="max-w-full max-h-full w-auto h-auto object-contain responsive-card-media"
                     referrerPolicy="no-referrer"
                   />
@@ -162,7 +166,18 @@ export const AmazonShowcaseSection: React.FC = () => {
                     </div>
 
                     <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mb-1.5 sm:mb-2.5 leading-snug line-clamp-2 min-h-[2.125rem] sm:min-h-[2.5rem] group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                      {product.title}
+                      <a
+                        href={buildAppRouteHref(`product/${getProductSlug(fullProduct)}`)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (!shouldHandleSpaClick(e)) return;
+                          e.preventDefault();
+                          navigateToRoute(`product/${getProductSlug(fullProduct)}`);
+                        }}
+                        className="hover:underline"
+                      >
+                        {product.title}
+                      </a>
                     </h3>
 
                     <ul className="space-y-1 text-[10px] sm:text-[11px] text-slate-600 dark:text-slate-400">
@@ -180,7 +195,7 @@ export const AmazonShowcaseSection: React.FC = () => {
                     <div className="flex flex-wrap items-baseline justify-between gap-1.5 min-w-0">
                       <div className="flex items-baseline gap-1.5 min-w-0">
                         <span className={hasListedPrice ? 'text-sm sm:text-base font-extrabold text-slate-900 dark:text-white font-mono tabular-nums truncate' : 'text-xs sm:text-sm font-bold text-amber-800 dark:text-amber-300 truncate'}>
-                          {hasListedPrice ? formatPrice(product.price) : 'Check live price'}
+                          {hasListedPrice ? formatPrice(product.price) : 'Check price on Amazon'}
                         </span>
                         {hasDiscount && (
                           <span className="text-[10px] sm:text-xs font-mono text-slate-400 line-through tabular-nums">
@@ -189,7 +204,7 @@ export const AmazonShowcaseSection: React.FC = () => {
                         )}
                       </div>
                       <span className="hidden sm:inline text-[10px] text-slate-500 dark:text-slate-400 shrink-0">
-                        Direct Checkout
+                        as listed by Amazon
                       </span>
                     </div>
 
@@ -326,7 +341,7 @@ export const AmazonShowcaseSection: React.FC = () => {
           <div className="flex items-start sm:items-center gap-2 min-w-0">
             <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5 sm:mt-0" />
             <span>
-              As an Amazon Associate, Camellia Shop earns from qualifying purchases. All prices and stock update live on Amazon.
+              As an Amazon Associate, Camellia Shop earns from qualifying purchases at no extra cost to you. Prices and availability are set by Amazon.
             </span>
           </div>
 

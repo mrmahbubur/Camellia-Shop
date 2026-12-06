@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowUp, ShieldCheck, ExternalLink, X, Shield, FileText, Mail } from 'lucide-react';
-import { useProducts } from '../context/ProductsContext';
+import { useProducts, shouldHandleSpaClick } from '../context/ProductsContext';
+import { PARTNER_STORE_COUNT } from '../data/seoCatalogData';
+import { buildAppRouteHref, buildPublicAssetHref } from '../utils/seoSchema';
 import { isStaticHostedWithoutApi, resolveApiUrl } from '../utils/apiClient';
 
 interface FooterProps {
@@ -22,7 +24,7 @@ const DEFAULT_OWNER_CREDIT: OwnerCredit = {
 type LegalDialogTab = 'privacy' | 'terms' | 'contact' | null;
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
-  const { setSelectedCategory, setSelectedStoreFilter, storefrontCopy } = useProducts();
+  const { products, storefrontCopy, navigateToRoute } = useProducts();
   const [owner, setOwner] = useState<OwnerCredit>(DEFAULT_OWNER_CREDIT);
   const [legalDialog, setLegalDialog] = useState<LegalDialogTab>(null);
 
@@ -49,10 +51,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleCategoryNav = (category: string) => {
-    setSelectedStoreFilter('all');
-    setSelectedCategory(category);
-    onNavigate('store');
+  const handleSpaNav = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    routePath: string,
+    scrollToId?: string
+  ) => {
+    if (!shouldHandleSpaClick(e)) return;
+    e.preventDefault();
+    navigateToRoute(routePath, scrollToId ? { scrollToId } : {});
   };
 
   return (
@@ -92,11 +98,25 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-8 pb-8 sm:pb-10 border-b border-slate-800/80">
           {/* Brand & Concise Owner Credit */}
           <div className="md:col-span-5 space-y-3">
-            <span className="text-base font-bold text-white tracking-tight">
-              {storefrontCopy.siteName}
-            </span>
+            <a
+              href={buildAppRouteHref('')}
+              onClick={(e) => handleSpaNav(e, '', 'store')}
+              aria-label={storefrontCopy.siteName}
+              className="inline-flex items-center group"
+            >
+              <img
+                src={buildPublicAssetHref('assets/aistudio/camellia-logo-horizontal-white_9799bfdd.png')}
+                alt={storefrontCopy.siteName}
+                width={156}
+                height={50}
+                loading="lazy"
+                decoding="async"
+                className="h-9 sm:h-10 w-auto object-contain transition-opacity group-hover:opacity-90"
+              />
+              <span className="sr-only">{storefrontCopy.siteName}</span>
+            </a>
             <p className="text-slate-400 max-w-sm leading-relaxed">
-              Curated workspace electronics, smartwatches, skincare, grooming, makeup, kids &amp; baby apparel, fashion, jewelry, toys, and home appliances linked directly to Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Illin BD, Shop in Shop, Clothxtra, and Releva BD.
+              Curating {products.length.toLocaleString('en-US')}+ workspace electronics, smartwatches, skincare, grooming, makeup, kids &amp; baby apparel, fashion, jewelry, toys, and home appliances across {PARTNER_STORE_COUNT} partner stores including Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Illin BD, Shop in Shop, Clothxtra, and Releva BD.
             </p>
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-slate-400 pt-1">
               <span>Owner: {owner.displayName}</span>
@@ -124,139 +144,146 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </div>
             <ul className="space-y-2">
               <li>
-                <button
-                  type="button"
-                  onClick={() => handleCategoryNav('All Departments (Mega Store)')}
+                <a
+                  href={buildAppRouteHref('')}
+                  onClick={(e) => handleSpaNav(e, '', 'store')}
                   className="min-h-[44px] inline-flex items-center hover:text-white transition-colors cursor-pointer py-1.5"
                 >
                   All Store Listings
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('buying-guide')}
+                <a
+                  href={buildAppRouteHref('guides')}
+                  onClick={(e) => handleSpaNav(e, 'guides')}
                   className="min-h-[44px] inline-flex items-center hover:text-white transition-colors cursor-pointer py-1.5"
                 >
                   Buying Guide &amp; Matchmaker
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('customer-themes')}
+                <a
+                  href={buildAppRouteHref('collection/remote-desk')}
+                  onClick={(e) => handleSpaNav(e, 'collection/remote-desk', 'store')}
                   className="min-h-[44px] inline-flex items-center hover:text-white transition-colors cursor-pointer py-1.5"
                 >
                   Collections &amp; Store Directory
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => handleCategoryNav('Shopz BD Tech Deals')}
+                <a
+                  href={buildAppRouteHref('category/shopz-bd-tech-deals')}
+                  onClick={(e) => handleSpaNav(e, 'category/shopz-bd-tech-deals', 'store')}
                   className="min-h-[44px] inline-flex items-center hover:text-white transition-colors cursor-pointer py-1.5"
                 >
                   Shopz BD Tech Deals
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => handleCategoryNav('Star Tech BD Gadgets')}
+                <a
+                  href={buildAppRouteHref('category/star-tech-bd-gadgets')}
+                  onClick={(e) => handleSpaNav(e, 'category/star-tech-bd-gadgets', 'store')}
                   className="min-h-[44px] inline-flex items-center hover:text-white transition-colors cursor-pointer py-1.5"
                 >
                   Star Tech Smartwatches
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => handleCategoryNav('TechDeal BD Hardware')}
+                <a
+                  href={buildAppRouteHref('category/techdeal-bd-hardware')}
+                  onClick={(e) => handleSpaNav(e, 'category/techdeal-bd-hardware', 'store')}
                   className="min-h-[44px] inline-flex items-center hover:text-white transition-colors cursor-pointer py-1.5"
                 >
                   TechDeal BD Hardware
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => handleCategoryNav('Illin BD Home & Tech')}
+                <a
+                  href={buildAppRouteHref('category/illin-bd-home-and-tech')}
+                  onClick={(e) => handleSpaNav(e, 'category/illin-bd-home-and-tech', 'store')}
                   className="min-h-[44px] inline-flex items-center hover:text-white transition-colors cursor-pointer py-1.5"
                 >
                   Illin BD Home &amp; Appliances
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => handleCategoryNav('Illin BD Home & Tech')}
+                <a
+                  href={buildAppRouteHref('store/illin-bd')}
+                  onClick={(e) => handleSpaNav(e, 'store/illin-bd', 'store')}
                   className="min-h-[44px] inline-flex items-center hover:text-white transition-colors cursor-pointer py-1.5"
                 >
                   Illin BD Partner &amp; Reseller Hub
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => handleCategoryNav('Releva BD Picks')}
+                <a
+                  href={buildAppRouteHref('category/releva-bd-picks')}
+                  onClick={(e) => handleSpaNav(e, 'category/releva-bd-picks', 'store')}
                   className="min-h-[44px] inline-flex items-center hover:text-white transition-colors cursor-pointer py-1.5"
                 >
                   Releva BD Picks
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => handleCategoryNav('Shop in Shop Picks')}
+                <a
+                  href={buildAppRouteHref('category/shop-in-shop-picks')}
+                  onClick={(e) => handleSpaNav(e, 'category/shop-in-shop-picks', 'store')}
                   className="min-h-[44px] inline-flex items-center hover:text-white transition-colors cursor-pointer py-1.5"
                 >
                   Shop in Shop Picks
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => handleCategoryNav('Clothxtra Kids & Baby')}
+                <a
+                  href={buildAppRouteHref('category/clothxtra-kids-and-baby')}
+                  onClick={(e) => handleSpaNav(e, 'category/clothxtra-kids-and-baby', 'store')}
                   className="min-h-[44px] inline-flex items-center hover:text-white transition-colors cursor-pointer py-1.5"
                 >
                   Clothxtra Kids &amp; Baby
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => handleCategoryNav('Amazon Fashion & Jewelry')}
+                <a
+                  href={buildAppRouteHref('category/fashion-and-jewelry')}
+                  onClick={(e) => handleSpaNav(e, 'category/fashion-and-jewelry', 'store')}
                   className="min-h-[44px] inline-flex items-center hover:text-white transition-colors cursor-pointer py-1.5"
                 >
-                  Amazon Fashion &amp; Jewelry
-                </button>
+                  {'Amazon Fashion & Jewelry'}
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('amazon-products')}
+                <a
+                  href={buildAppRouteHref('store/amazon')}
+                  onClick={(e) => {
+                    if (!shouldHandleSpaClick(e)) return;
+                    e.preventDefault();
+                    onNavigate('amazon-products');
+                  }}
                   className="min-h-[44px] inline-flex items-center hover:text-white transition-colors cursor-pointer py-1.5"
                 >
                   Amazon Featured Picks
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => handleCategoryNav('AliExpress Global Picks')}
+                <a
+                  href={buildAppRouteHref('category/aliexpress-global-picks')}
+                  onClick={(e) => handleSpaNav(e, 'category/aliexpress-global-picks', 'store')}
                   className="min-h-[44px] inline-flex items-center hover:text-white transition-colors cursor-pointer py-1.5"
                 >
                   AliExpress Global Picks
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('sponsors')}
+                <a
+                  href="#sponsors"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('sponsors');
+                  }}
                   className="min-h-[44px] inline-flex items-center hover:text-white transition-colors cursor-pointer py-1.5"
                 >
                   Sponsored Partners
-                </button>
+                </a>
               </li>
             </ul>
           </div>
@@ -289,37 +316,52 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
-            <button
-              type="button"
-              onClick={() => setLegalDialog('privacy')}
+            <a
+              href={buildAppRouteHref('about')}
+              onClick={(e) => handleSpaNav(e, 'about')}
+              className="min-h-[44px] px-2 hover:text-slate-200 transition-colors cursor-pointer py-1.5 inline-flex items-center"
+            >
+              About
+            </a>
+            <a
+              href={buildAppRouteHref('affiliate-disclosure')}
+              onClick={(e) => handleSpaNav(e, 'affiliate-disclosure')}
+              className="min-h-[44px] px-2 hover:text-slate-200 transition-colors cursor-pointer py-1.5 inline-flex items-center gap-1"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Affiliate Disclosure</span>
+            </a>
+            <a
+              href={buildAppRouteHref('privacy')}
+              onClick={(e) => handleSpaNav(e, 'privacy')}
               className="min-h-[44px] px-2 hover:text-slate-200 transition-colors cursor-pointer py-1.5 inline-flex items-center gap-1"
             >
               <Shield className="w-3.5 h-3.5 text-emerald-400" />
               <span>Privacy Policy</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setLegalDialog('terms')}
+            </a>
+            <a
+              href={buildAppRouteHref('terms')}
+              onClick={(e) => handleSpaNav(e, 'terms')}
               className="min-h-[44px] px-2 hover:text-slate-200 transition-colors cursor-pointer py-1.5 inline-flex items-center gap-1"
             >
               <FileText className="w-3.5 h-3.5 text-amber-400" />
               <span>Terms of Service</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setLegalDialog('contact')}
+            </a>
+            <a
+              href={buildAppRouteHref('contact')}
+              onClick={(e) => handleSpaNav(e, 'contact')}
               className="min-h-[44px] px-2 hover:text-slate-200 transition-colors cursor-pointer py-1.5 inline-flex items-center gap-1"
             >
               <Mail className="w-3.5 h-3.5 text-sky-400" />
               <span>Contact</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('store')}
+            </a>
+            <a
+              href={buildAppRouteHref('')}
+              onClick={(e) => handleSpaNav(e, '', 'store')}
               className="min-h-[44px] px-2 hover:text-slate-300 transition-colors cursor-pointer py-1.5 inline-flex items-center"
             >
               Shop Catalog
-            </button>
+            </a>
             <button
               type="button"
               onClick={scrollToTop}

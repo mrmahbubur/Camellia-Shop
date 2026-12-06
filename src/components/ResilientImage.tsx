@@ -25,6 +25,8 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
   sizes,
   srcSet,
   referrerPolicy,
+  width = 400,
+  height = 300,
   ...rest
 }) => {
   const cleanSrc = sanitizeImageUrl(src);
@@ -47,6 +49,8 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
       srcSet={resolvedSrcSet}
       sizes={sizes || DEFAULT_RESPONSIVE_SIZES}
       alt={resolvedAlt}
+      width={width}
+      height={height}
       className={className}
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : 'auto'}

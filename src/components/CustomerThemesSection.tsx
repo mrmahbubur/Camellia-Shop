@@ -25,7 +25,7 @@ import {
   ALIEXPRESS_WOMENS_CLOTHING_URL
 } from '../data/unifiedProductsData';
 import { getContextualSponsors } from '../data/sponsorsData';
-import { StoreFilterOption, useProducts } from '../context/ProductsContext';
+import { StoreFilterOption, useProducts, shouldHandleSpaClick } from '../context/ProductsContext';
 import { useCart } from '../context/CartContext';
 import {
   REGION_ORDER,
@@ -35,6 +35,13 @@ import {
   getStorePriorityRank
 } from '../utils/regionProfile';
 import { BUYING_NEED_META, type BuyingNeed } from '../utils/recommendations';
+import {
+  buildProductImageAlt,
+  getCategorySeoEntry,
+  getProductSlug,
+  getStoreSeoEntry
+} from '../data/seoCatalogData';
+import { buildAppRouteHref } from '../utils/seoSchema';
 import { ModernProductModal } from './ModernProductModal';
 import { ResilientImage } from './ResilientImage';
 import { ALIEXPRESS_EVENT_SQUARE_URL } from '../utils/eventPromotionsCsv';
@@ -259,7 +266,8 @@ export const CustomerThemesSection: React.FC = () => {
     techdealStoreUrl,
     shopInShopStoreUrl,
     clothxtraStoreUrl,
-    recordAffiliateClick
+    recordAffiliateClick,
+    navigateToRoute
   } = useProducts();
   const { formatPrice, addToCart, cart } = useCart();
 
@@ -407,7 +415,22 @@ export const CustomerThemesSection: React.FC = () => {
     };
   }, [products, sponsors]);
 
+  const getDirectoryRoute = (store: StoreFilterOption, category: ProductCategory): string => {
+    const catSeo = getCategorySeoEntry(category);
+    if (catSeo) return `category/${catSeo.slug}`;
+    if (store !== 'all') {
+      const storeSeo = getStoreSeoEntry(store);
+      if (storeSeo) return `store/${storeSeo.slug}`;
+    }
+    return '';
+  };
+
   const jumpToFilteredStore = (store: StoreFilterOption, category: ProductCategory) => {
+    const route = getDirectoryRoute(store, category);
+    if (route && store === 'all') {
+      navigateToRoute(route, { scrollToId: 'store' });
+      return;
+    }
     setSelectedStoreFilter(store);
     setSelectedCategory(category);
     const el = document.getElementById('store');
@@ -583,7 +606,9 @@ export const CustomerThemesSection: React.FC = () => {
                       <ResilientImage
                         src={product.mainImage}
                         fallbackSrc={product.fallbackImage}
-                        alt={product.title}
+                        alt={buildProductImageAlt(product)}
+                        width={400}
+                        height={300}
                         className="responsive-card-media max-w-full max-h-full w-auto h-auto object-contain"
                         referrerPolicy="no-referrer"
                       />
@@ -595,11 +620,18 @@ export const CustomerThemesSection: React.FC = () => {
                           {product.originStore}
                         </span>
                       </div>
-                      <h3
-                        onClick={() => setModalProduct(product)}
-                        className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2 min-h-[2.125rem] sm:min-h-[2.5rem] cursor-pointer hover:text-amber-700 dark:hover:text-amber-400 transition-colors"
-                      >
-                        {product.title}
+                      <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2 min-h-[2.125rem] sm:min-h-[2.5rem] hover:text-amber-700 dark:hover:text-amber-400 transition-colors">
+                        <a
+                          href={buildAppRouteHref(`product/${getProductSlug(product)}`)}
+                          onClick={(e) => {
+                            if (!shouldHandleSpaClick(e)) return;
+                            e.preventDefault();
+                            navigateToRoute(`product/${getProductSlug(product)}`);
+                          }}
+                          className="hover:underline"
+                        >
+                          {product.title}
+                        </a>
                       </h3>
                       <div className="text-xs sm:text-sm font-mono font-bold tabular-nums text-slate-800 dark:text-slate-100 truncate">
                         {hasPrice ? (
@@ -714,14 +746,22 @@ export const CustomerThemesSection: React.FC = () => {
                 </select>
               </div>
 
-              <button
-                type="button"
-                onClick={() => jumpToFilteredStore(activeTheme.targetStore, activeTheme.targetCategory)}
+              <a
+                href={buildAppRouteHref(
+                  getCategorySeoEntry(activeTheme.targetCategory)
+                    ? `category/${getCategorySeoEntry(activeTheme.targetCategory)!.slug}`
+                    : `collection/${activeTheme.id}`
+                )}
+                onClick={(e) => {
+                  if (!shouldHandleSpaClick(e)) return;
+                  e.preventDefault();
+                  jumpToFilteredStore(activeTheme.targetStore, activeTheme.targetCategory);
+                }}
                 className="px-4 min-h-[44px] py-2.5 bg-slate-900 dark:bg-amber-400 hover:bg-slate-800 dark:hover:bg-amber-300 text-white dark:text-slate-950 font-bold text-xs rounded-xl transition-colors inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <span>Filter {activeTheme.targetCategory}</span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-              </button>
+              </a>
             </div>
           </div>
 
@@ -791,7 +831,9 @@ export const CustomerThemesSection: React.FC = () => {
                     <ResilientImage
                       src={product.mainImage}
                       fallbackSrc={product.fallbackImage}
-                      alt={product.title}
+                      alt={buildProductImageAlt(product)}
+                      width={400}
+                      height={300}
                       className="responsive-card-media max-w-full max-h-full w-auto h-auto object-contain"
                       referrerPolicy="no-referrer"
                     />
@@ -807,11 +849,18 @@ export const CustomerThemesSection: React.FC = () => {
                         <span className="truncate">{product.csvCategory || product.category}</span>
                       </div>
 
-                      <h3
-                        onClick={() => setModalProduct(product)}
-                        className="text-xs sm:text-sm md:text-base font-semibold text-slate-900 dark:text-white leading-snug line-clamp-2 min-h-[2.125rem] sm:min-h-[2.6rem] cursor-pointer hover:text-amber-700 dark:hover:text-amber-400 transition-colors mb-1 sm:mb-1.5"
-                      >
-                        {product.title}
+                      <h3 className="text-xs sm:text-sm md:text-base font-semibold text-slate-900 dark:text-white leading-snug line-clamp-2 min-h-[2.125rem] sm:min-h-[2.6rem] hover:text-amber-700 dark:hover:text-amber-400 transition-colors mb-1 sm:mb-1.5">
+                        <a
+                          href={buildAppRouteHref(`product/${getProductSlug(product)}`)}
+                          onClick={(e) => {
+                            if (!shouldHandleSpaClick(e)) return;
+                            e.preventDefault();
+                            navigateToRoute(`product/${getProductSlug(product)}`);
+                          }}
+                          className="hover:underline"
+                        >
+                          {product.title}
+                        </a>
                       </h3>
 
                       <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-snug sm:leading-relaxed min-h-[1.875rem] sm:min-h-[2.4rem]">
@@ -827,12 +876,14 @@ export const CustomerThemesSection: React.FC = () => {
                               {formatPrice(product.price, product.nativePrice, product.nativeCurrency)}
                             </span>
                             <span className="hidden sm:inline text-[10px] text-slate-500 dark:text-slate-400 shrink-0">
-                              {product.nativeCurrency === 'BDT' ? 'Taka (BDT)' : 'Listed Price'}
+                              {product.nativeCurrency === 'BDT'
+                                ? 'BDT · as listed by partner'
+                                : 'as listed by partner'}
                             </span>
                           </div>
                         ) : (
                           <span className="text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-400 truncate">
-                            See Price on Partner
+                            Check Price on Partner
                           </span>
                         )}
 
@@ -976,16 +1027,20 @@ export const CustomerThemesSection: React.FC = () => {
                       <ul className="space-y-1.5">
                         {affiliateDirectory.amazonCategories.map((cat) => (
                           <li key={cat.label}>
-                            <button
-                              type="button"
-                              onClick={() => jumpToFilteredStore(cat.store, cat.category)}
+                            <a
+                              href={buildAppRouteHref(getDirectoryRoute(cat.store, cat.category))}
+                              onClick={(e) => {
+                                if (!shouldHandleSpaClick(e)) return;
+                                e.preventDefault();
+                                jumpToFilteredStore(cat.store, cat.category);
+                              }}
                               className="w-full flex items-center justify-between gap-2 px-2.5 min-h-[44px] py-2 rounded-lg text-xs text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer text-left"
                             >
                               <span className="truncate">{cat.label}</span>
                               <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
                                 {cat.count}
                               </span>
-                            </button>
+                            </a>
                           </li>
                         ))}
                       </ul>
@@ -1031,16 +1086,20 @@ export const CustomerThemesSection: React.FC = () => {
                       <ul className="space-y-1.5">
                         {affiliateDirectory.shopzCategories.map((cat) => (
                           <li key={cat.label}>
-                            <button
-                              type="button"
-                              onClick={() => jumpToFilteredStore(cat.store, cat.category)}
+                            <a
+                              href={buildAppRouteHref(getDirectoryRoute(cat.store, cat.category))}
+                              onClick={(e) => {
+                                if (!shouldHandleSpaClick(e)) return;
+                                e.preventDefault();
+                                jumpToFilteredStore(cat.store, cat.category);
+                              }}
                               className="w-full flex items-center justify-between gap-2 px-2.5 min-h-[44px] py-2 rounded-lg text-xs text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer text-left"
                             >
                               <span className="truncate">{cat.label}</span>
                               <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
                                 {cat.count}
                               </span>
-                            </button>
+                            </a>
                           </li>
                         ))}
                       </ul>
@@ -1086,16 +1145,20 @@ export const CustomerThemesSection: React.FC = () => {
                       <ul className="space-y-1.5">
                         {affiliateDirectory.relevaCategories.map((cat) => (
                           <li key={cat.label}>
-                            <button
-                              type="button"
-                              onClick={() => jumpToFilteredStore(cat.store, cat.category)}
+                            <a
+                              href={buildAppRouteHref(getDirectoryRoute(cat.store, cat.category))}
+                              onClick={(e) => {
+                                if (!shouldHandleSpaClick(e)) return;
+                                e.preventDefault();
+                                jumpToFilteredStore(cat.store, cat.category);
+                              }}
                               className="w-full flex items-center justify-between gap-2 px-2.5 min-h-[44px] py-2 rounded-lg text-xs text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer text-left"
                             >
                               <span className="truncate">{cat.label}</span>
                               <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
                                 {cat.count}
                               </span>
-                            </button>
+                            </a>
                           </li>
                         ))}
                         <li className="px-2.5 py-2 space-y-2">
@@ -1161,16 +1224,20 @@ export const CustomerThemesSection: React.FC = () => {
                       <ul className="space-y-1.5">
                         {affiliateDirectory.illinCategories.map((cat) => (
                           <li key={cat.label}>
-                            <button
-                              type="button"
-                              onClick={() => jumpToFilteredStore(cat.store, cat.category)}
+                            <a
+                              href={buildAppRouteHref(getDirectoryRoute(cat.store, cat.category))}
+                              onClick={(e) => {
+                                if (!shouldHandleSpaClick(e)) return;
+                                e.preventDefault();
+                                jumpToFilteredStore(cat.store, cat.category);
+                              }}
                               className="w-full flex items-center justify-between gap-2 px-2.5 min-h-[44px] py-2 rounded-lg text-xs text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer text-left"
                             >
                               <span className="truncate">{cat.label}</span>
                               <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
                                 {cat.count}
                               </span>
-                            </button>
+                            </a>
                           </li>
                         ))}
                         <li className="px-2.5 py-1.5 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
@@ -1219,16 +1286,20 @@ export const CustomerThemesSection: React.FC = () => {
                       <ul className="space-y-1.5">
                         {affiliateDirectory.startechCategories.map((cat) => (
                           <li key={cat.label}>
-                            <button
-                              type="button"
-                              onClick={() => jumpToFilteredStore(cat.store, cat.category)}
+                            <a
+                              href={buildAppRouteHref(getDirectoryRoute(cat.store, cat.category))}
+                              onClick={(e) => {
+                                if (!shouldHandleSpaClick(e)) return;
+                                e.preventDefault();
+                                jumpToFilteredStore(cat.store, cat.category);
+                              }}
                               className="w-full flex items-center justify-between gap-2 px-2.5 min-h-[44px] py-2 rounded-lg text-xs text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer text-left"
                             >
                               <span className="truncate">{cat.label}</span>
                               <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
                                 {cat.count}
                               </span>
-                            </button>
+                            </a>
                           </li>
                         ))}
                         <li className="px-2.5 py-1.5 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
@@ -1277,16 +1348,20 @@ export const CustomerThemesSection: React.FC = () => {
                       <ul className="space-y-1.5">
                         {affiliateDirectory.techdealCategories.map((cat) => (
                           <li key={cat.label}>
-                            <button
-                              type="button"
-                              onClick={() => jumpToFilteredStore(cat.store, cat.category)}
+                            <a
+                              href={buildAppRouteHref(getDirectoryRoute(cat.store, cat.category))}
+                              onClick={(e) => {
+                                if (!shouldHandleSpaClick(e)) return;
+                                e.preventDefault();
+                                jumpToFilteredStore(cat.store, cat.category);
+                              }}
                               className="w-full flex items-center justify-between gap-2 px-2.5 min-h-[44px] py-2 rounded-lg text-xs text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer text-left"
                             >
                               <span className="truncate">{cat.label}</span>
                               <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
                                 {cat.count}
                               </span>
-                            </button>
+                            </a>
                           </li>
                         ))}
                         <li className="px-2.5 py-1.5 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
@@ -1335,16 +1410,20 @@ export const CustomerThemesSection: React.FC = () => {
                       <ul className="space-y-1.5">
                         {affiliateDirectory.aliexpressCategories.map((cat) => (
                           <li key={cat.label}>
-                            <button
-                              type="button"
-                              onClick={() => jumpToFilteredStore(cat.store, cat.category)}
+                            <a
+                              href={buildAppRouteHref(getDirectoryRoute(cat.store, cat.category))}
+                              onClick={(e) => {
+                                if (!shouldHandleSpaClick(e)) return;
+                                e.preventDefault();
+                                jumpToFilteredStore(cat.store, cat.category);
+                              }}
                               className="w-full flex items-center justify-between gap-2 px-2.5 min-h-[44px] py-2 rounded-lg text-xs text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer text-left"
                             >
                               <span className="truncate">{cat.label}</span>
                               <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
                                 {cat.count}
                               </span>
-                            </button>
+                            </a>
                           </li>
                         ))}
                         <li className="px-2.5 py-2 space-y-2">
@@ -1416,16 +1495,20 @@ export const CustomerThemesSection: React.FC = () => {
                       <ul className="space-y-1.5">
                         {affiliateDirectory.shopInShopCategories.map((cat) => (
                           <li key={cat.label}>
-                            <button
-                              type="button"
-                              onClick={() => jumpToFilteredStore(cat.store, cat.category)}
+                            <a
+                              href={buildAppRouteHref(getDirectoryRoute(cat.store, cat.category))}
+                              onClick={(e) => {
+                                if (!shouldHandleSpaClick(e)) return;
+                                e.preventDefault();
+                                jumpToFilteredStore(cat.store, cat.category);
+                              }}
                               className="w-full flex items-center justify-between gap-2 px-2.5 min-h-[44px] py-2 rounded-lg text-xs text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer text-left"
                             >
                               <span className="truncate">{cat.label}</span>
                               <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
                                 {cat.count}
                               </span>
-                            </button>
+                            </a>
                           </li>
                         ))}
                         <li className="px-2.5 py-1.5 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
@@ -1474,16 +1557,20 @@ export const CustomerThemesSection: React.FC = () => {
                       <ul className="space-y-1.5">
                         {affiliateDirectory.clothxtraCategories.map((cat) => (
                           <li key={cat.label}>
-                            <button
-                              type="button"
-                              onClick={() => jumpToFilteredStore(cat.store, cat.category)}
+                            <a
+                              href={buildAppRouteHref(getDirectoryRoute(cat.store, cat.category))}
+                              onClick={(e) => {
+                                if (!shouldHandleSpaClick(e)) return;
+                                e.preventDefault();
+                                jumpToFilteredStore(cat.store, cat.category);
+                              }}
                               className="w-full flex items-center justify-between gap-2 px-2.5 min-h-[44px] py-2 rounded-lg text-xs text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer text-left"
                             >
                               <span className="truncate">{cat.label}</span>
                               <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
                                 {cat.count}
                               </span>
-                            </button>
+                            </a>
                           </li>
                         ))}
                         <li className="px-2.5 py-1.5 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">

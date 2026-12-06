@@ -64,12 +64,49 @@ import {
   resolveTenantFetchInit
 } from '../utils/apiClient';
 import {
+  CATEGORY_SEO_ENTRIES,
+  STORE_SEO_ENTRIES,
+  COLLECTION_SEO_ENTRIES,
+  BUYING_GUIDE_ENTRIES,
+  TRUST_PAGE_ENTRIES,
+  HOMEPAGE_FAQS,
+  CATALOG_PRODUCT_COUNT,
+  PARTNER_STORE_COUNT,
+  getCategorySeoEntry,
+  getStoreSeoEntry,
+  getProductSlug
+} from '../data/seoCatalogData';
+import {
+  DEFAULT_SEO_TITLE,
   DEFAULT_SEO_DESCRIPTION,
+  ParsedAppRoute,
   applyDynamicSeoMetadata,
+  buildAppRouteHref,
+  buildBrandSeoMeta,
+  buildBreadcrumbListSchema,
+  buildCategorySeoMeta,
+  buildFaqPageSchema,
+  buildItemListSchema,
+  buildProductSchema,
+  buildProductSeoMeta,
+  buildStoreSeoMeta,
+  parseRouteFromLocation,
   readSearchQueryFromLocation,
+  resolveRuntimeBasePath,
   syncUrlSearchParam
 } from '../utils/seoSchema';
 import { useCart } from './CartContext';
+
+export function shouldHandleSpaClick(event: React.MouseEvent<HTMLAnchorElement>): boolean {
+  return (
+    !event.defaultPrevented &&
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey
+  );
+}
 
 export interface StorefrontCopyConfig {
   siteName: string;
@@ -168,6 +205,25 @@ interface ProductsContextType {
   setSelectedCategory: (cat: string) => void;
   selectedStoreFilter: StoreFilterOption;
   setSelectedStoreFilter: (store: StoreFilterOption) => void;
+  selectedBrand: string;
+  setSelectedBrand: (brand: string) => void;
+  currentPage: number;
+  setCurrentPage: (page: number) => void;
+  activeRoute: ParsedAppRoute;
+  hasCatalogFilterModifier: boolean;
+  setHasCatalogFilterModifier: (modified: boolean) => void;
+  navigateToRoute: (
+    routePath: string,
+    options?: {
+      page?: number;
+      query?: string;
+      category?: string;
+      store?: StoreFilterOption;
+      brand?: string;
+      scrollToId?: string;
+      replace?: boolean;
+    }
+  ) => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
   visitorRegion: VisitorRegionCode;
@@ -224,10 +280,63 @@ interface ProductsContextType {
 
 const ProductsContext = createContext<ProductsContextType | undefined>(undefined);
 
+function deriveFiltersFromRoute(route: ParsedAppRoute): {
+  category: string;
+  store: StoreFilterOption;
+  brand: string;
+  page: number;
+} {
+  if (route.kind === 'category') {
+    return { category: route.category, store: 'all', brand: 'all', page: route.page };
+  }
+  if (route.kind === 'store') {
+    return {
+      category: 'All Departments (Mega Store)',
+      store: route.store,
+      brand: 'all',
+      page: route.page
+    };
+  }
+  if (route.kind === 'brand') {
+    return {
+      category: 'All Departments (Mega Store)',
+      store: 'all',
+      brand: route.brand,
+      page: route.page
+    };
+  }
+  if (route.kind === 'collection') {
+    const col = COLLECTION_SEO_ENTRIES.find((c) => c.slug === route.slug);
+    return {
+      category: col?.targetCategory || 'All Departments (Mega Store)',
+      store: col?.targetStore || 'all',
+      brand: 'all',
+      page: 1
+    };
+  }
+  return {
+    category: 'All Departments (Mega Store)',
+    store: 'all',
+    brand: 'all',
+    page: route.kind === 'home' ? route.page : 1
+  };
+}
+
 export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { setCurrency, exchangeRates, showNotification } = useCart();
-  const [selectedCategory, setSelectedCategoryState] = useState<string>('All Departments (Mega Store)');
-  const [selectedStoreFilter, setSelectedStoreFilterState] = useState<StoreFilterOption>('all');
+  const [activeRoute, setActiveRoute] = useState<ParsedAppRoute>(() =>
+    typeof window !== 'undefined'
+      ? parseRouteFromLocation(window.location.pathname, window.location.search)
+      : { kind: 'home', page: 1 }
+  );
+  const initialRouteFilters = deriveFiltersFromRoute(activeRoute);
+  const [selectedCategory, setSelectedCategoryState] = useState<string>(initialRouteFilters.category);
+  const [selectedStoreFilter, setSelectedStoreFilterState] = useState<StoreFilterOption>(
+    initialRouteFilters.store
+  );
+  const [selectedBrand, setSelectedBrandState] = useState<string>(initialRouteFilters.brand);
+  const [currentPage, setCurrentPageState] = useState<number>(initialRouteFilters.page);
+  const [hasCatalogFilterModifier, setHasCatalogFilterModifier] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>(() =>
     typeof window !== 'undefined' ? readSearchQueryFromLocation(window.location.search) : ''
   );
@@ -399,18 +508,132 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     showNotification('Personalization profile cleared (saved items unchanged)');
   };
 
+  const pushRouteUrl = useCallback((nextHref: string, replace = false) => {
+    if (typeof window === 'undefined' || typeof window.history?.pushState !== 'function') return;
+    try {
+      const currentRelative = `${window.location.pathname}${window.location.search}`;
+      if (currentRelative === nextHref) return;
+      if (replace) {
+        window.history.replaceState(null, '', nextHref);
+      } else {
+        window.history.pushState(null, '', nextHref);
+      }
+    } catch {
+      // Ignore history API restrictions
+    }
+  }, []);
+
+  const navigateToRoute = useCallback(
+    (
+      routePath: string,
+      options: {
+        page?: number;
+        query?: string;
+        category?: string;
+        store?: StoreFilterOption;
+        brand?: string;
+        scrollToId?: string;
+        replace?: boolean;
+      } = {}
+    ) => {
+      const cleanPath = routePath.replace(/^\/+/, '');
+      const nextHref = buildAppRouteHref(cleanPath, {
+        page: options.page,
+        query: options.query
+      });
+      pushRouteUrl(nextHref, Boolean(options.replace));
+
+      const qIndex = nextHref.indexOf('?');
+      const nextPathname = qIndex >= 0 ? nextHref.slice(0, qIndex) : nextHref;
+      const nextSearch = qIndex >= 0 ? nextHref.slice(qIndex) : '';
+      const parsed = parseRouteFromLocation(nextPathname, nextSearch);
+      const derived = deriveFiltersFromRoute(parsed);
+
+      setActiveRoute(parsed);
+      setSelectedCategoryState(options.category ?? derived.category);
+      setSelectedStoreFilterState(options.store ?? derived.store);
+      setSelectedBrandState(options.brand ?? derived.brand);
+      setCurrentPageState(options.page ?? derived.page);
+      setHasCatalogFilterModifier(false);
+
+      if (options.query !== undefined) {
+        setSearchQuery(options.query);
+      } else if (parsed.kind !== 'home') {
+        setSearchQuery('');
+      }
+
+      if (parsed.kind === 'category') {
+        trackInteraction({ eventType: 'view_category', category: parsed.category });
+      } else if (parsed.kind === 'store') {
+        trackInteraction({ eventType: 'view_store', store: parsed.store });
+      }
+
+      if (typeof window !== 'undefined') {
+        requestAnimationFrame(() => {
+          if (options.scrollToId) {
+            const target = document.getElementById(options.scrollToId);
+            if (target) {
+              target.scrollIntoView({ behavior: 'smooth' });
+              return;
+            }
+          }
+          if (parsed.kind !== 'home' || (options.page && options.page > 1)) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      }
+    },
+    [pushRouteUrl, trackInteraction]
+  );
+
   const setSelectedCategory = (cat: string) => {
     setSelectedCategoryState(cat);
+    setCurrentPageState(1);
     if (cat && cat !== 'All Departments (Mega Store)') {
       trackInteraction({ eventType: 'view_category', category: cat });
+      if (selectedStoreFilter === 'all' && selectedBrand === 'all') {
+        const entry = getCategorySeoEntry(cat);
+        if (entry) {
+          const href = buildAppRouteHref(`category/${entry.slug}`, { query: searchQuery });
+          pushRouteUrl(href);
+          setActiveRoute({ kind: 'category', slug: entry.slug, category: entry.category, page: 1 });
+        }
+      }
+    } else if (selectedStoreFilter === 'all' && selectedBrand === 'all') {
+      const href = buildAppRouteHref('', { query: searchQuery });
+      pushRouteUrl(href);
+      setActiveRoute({ kind: 'home', page: 1 });
     }
   };
 
   const setSelectedStoreFilter = (store: StoreFilterOption) => {
     setSelectedStoreFilterState(store);
+    setCurrentPageState(1);
     if (store !== 'all') {
       trackInteraction({ eventType: 'view_store', store });
+      if (selectedCategory === 'All Departments (Mega Store)' && selectedBrand === 'all') {
+        const entry = getStoreSeoEntry(store);
+        if (entry) {
+          const href = buildAppRouteHref(`store/${entry.slug}`, { query: searchQuery });
+          pushRouteUrl(href);
+          setActiveRoute({ kind: 'store', slug: entry.slug, store: entry.store, page: 1 });
+        }
+      }
+    } else if (selectedCategory === 'All Departments (Mega Store)' && selectedBrand === 'all') {
+      const href = buildAppRouteHref('', { query: searchQuery });
+      pushRouteUrl(href);
+      setActiveRoute({ kind: 'home', page: 1 });
     }
+  };
+
+  const setSelectedBrand = (brand: string) => {
+    setSelectedBrandState(brand);
+    setCurrentPageState(1);
+  };
+
+  const setCurrentPage = (page: number) => {
+    const safePage = Math.max(1, page);
+    setCurrentPageState(safePage);
   };
 
   const setBuyingNeed = (need: BuyingNeed) => {
@@ -753,6 +976,14 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   useEffect(() => {
     const syncFromLocation = () => {
+      const nextRoute = parseRouteFromLocation(window.location.pathname, window.location.search);
+      const derived = deriveFiltersFromRoute(nextRoute);
+      setActiveRoute(nextRoute);
+      setSelectedCategoryState(derived.category);
+      setSelectedStoreFilterState(derived.store);
+      setSelectedBrandState(derived.brand);
+      setCurrentPageState(derived.page);
+      setHasCatalogFilterModifier(false);
       setSearchQuery(readSearchQueryFromLocation(window.location.search));
       setClientTenantId(resolveActiveTenantId(window.location.href));
     };
@@ -766,12 +997,362 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   useEffect(() => {
     syncUrlSearchParam(searchQuery);
+    const origin =
+      typeof window !== 'undefined'
+        ? window.location.origin
+        : 'https://mrmahbubur.github.io';
+    const runtimeBase =
+      typeof window !== 'undefined'
+        ? resolveRuntimeBasePath(window.location.pathname)
+        : '/Camellia-Shop/';
+    const canonicalOriginBase = `${origin}${runtimeBase}`;
+    const makeAbsUrl = (relPath: string, pageNum?: number) => {
+      const cleanRel = relPath.replace(/^\/+/, '');
+      const basePath = cleanRel
+        ? `${canonicalOriginBase}${cleanRel.endsWith('/') ? cleanRel : `${cleanRel}/`}`
+        : canonicalOriginBase;
+      return pageNum && pageNum > 1 ? `${basePath}?page=${pageNum}` : basePath;
+    };
+
+    const siteName = activeStorefrontData?.siteName || 'Camellia Shop';
+    const isCombinedSubfilter =
+      (activeRoute.kind === 'category' &&
+        (selectedStoreFilter !== 'all' || selectedBrand !== 'all')) ||
+      (activeRoute.kind === 'store' &&
+        (selectedCategory !== 'All Departments (Mega Store)' || selectedBrand !== 'all')) ||
+      (activeRoute.kind === 'brand' &&
+        (selectedCategory !== 'All Departments (Mega Store)' || selectedStoreFilter !== 'all')) ||
+      (activeRoute.kind === 'home' &&
+        (selectedCategory !== 'All Departments (Mega Store)' ||
+          selectedStoreFilter !== 'all' ||
+          selectedBrand !== 'all'));
+
+    const isNoIndex = Boolean(
+      searchQuery.trim() ||
+        hasCatalogFilterModifier ||
+        isCombinedSubfilter ||
+        activeRoute.kind === 'not-found'
+    );
+
+    if (activeRoute.kind === 'category') {
+      const matching = products.filter(
+        (p) => p.category === activeRoute.category || p.department === activeRoute.category
+      );
+      const meta = buildCategorySeoMeta(activeRoute.category, matching.length);
+      const routeCanonical = makeAbsUrl(`category/${activeRoute.slug}`, currentPage);
+      const parentCanonical = makeAbsUrl(`category/${activeRoute.slug}`);
+      applyDynamicSeoMetadata({
+        siteName,
+        title: meta.title,
+        description: meta.description,
+        canonicalUrl: isNoIndex ? parentCanonical : routeCanonical,
+        searchQuery,
+        noindex: isNoIndex,
+        page: currentPage,
+        extraSchemas: [
+          {
+            id: 'camellia-breadcrumb-schema',
+            data: buildBreadcrumbListSchema([
+              { name: 'Home', url: canonicalOriginBase },
+              { name: activeRoute.category, url: parentCanonical }
+            ])
+          },
+          {
+            id: 'camellia-itemlist-schema',
+            data: buildItemListSchema({
+              name: `${activeRoute.category} Deals`,
+              url: parentCanonical,
+              items: matching.slice(0, 24).map((p) => ({
+                name: p.title,
+                url: makeAbsUrl(`product/${getProductSlug(p)}`),
+                image: p.mainImage.startsWith('http') ? p.mainImage : undefined
+              }))
+            })
+          }
+        ]
+      });
+      return;
+    }
+
+    if (activeRoute.kind === 'store') {
+      const matching = products.filter((p) => p.originStore === activeRoute.store);
+      const meta = buildStoreSeoMeta(activeRoute.store, matching.length);
+      const routeCanonical = makeAbsUrl(`store/${activeRoute.slug}`, currentPage);
+      const parentCanonical = makeAbsUrl(`store/${activeRoute.slug}`);
+      applyDynamicSeoMetadata({
+        siteName,
+        title: meta.title,
+        description: meta.description,
+        canonicalUrl: isNoIndex ? parentCanonical : routeCanonical,
+        searchQuery,
+        noindex: isNoIndex,
+        page: currentPage,
+        extraSchemas: [
+          {
+            id: 'camellia-breadcrumb-schema',
+            data: buildBreadcrumbListSchema([
+              { name: 'Home', url: canonicalOriginBase },
+              { name: activeRoute.store, url: parentCanonical }
+            ])
+          },
+          {
+            id: 'camellia-itemlist-schema',
+            data: buildItemListSchema({
+              name: `${activeRoute.store} Partner Catalog`,
+              url: parentCanonical,
+              items: matching.slice(0, 24).map((p) => ({
+                name: p.title,
+                url: makeAbsUrl(`product/${getProductSlug(p)}`),
+                image: p.mainImage.startsWith('http') ? p.mainImage : undefined
+              }))
+            })
+          }
+        ]
+      });
+      return;
+    }
+
+    if (activeRoute.kind === 'brand') {
+      const matching = products.filter(
+        (p) => p.brand.trim().toLowerCase() === activeRoute.brand.toLowerCase()
+      );
+      const meta = buildBrandSeoMeta(activeRoute.brand, matching.length);
+      const routeCanonical = makeAbsUrl(`brand/${activeRoute.slug}`, currentPage);
+      const parentCanonical = makeAbsUrl(`brand/${activeRoute.slug}`);
+      applyDynamicSeoMetadata({
+        siteName,
+        title: meta.title,
+        description: meta.description,
+        canonicalUrl: isNoIndex ? parentCanonical : routeCanonical,
+        searchQuery,
+        noindex: isNoIndex,
+        page: currentPage,
+        extraSchemas: [
+          {
+            id: 'camellia-breadcrumb-schema',
+            data: buildBreadcrumbListSchema([
+              { name: 'Home', url: canonicalOriginBase },
+              { name: activeRoute.brand, url: parentCanonical }
+            ])
+          },
+          {
+            id: 'camellia-itemlist-schema',
+            data: buildItemListSchema({
+              name: `${activeRoute.brand} Products`,
+              url: parentCanonical,
+              items: matching.slice(0, 24).map((p) => ({
+                name: p.title,
+                url: makeAbsUrl(`product/${getProductSlug(p)}`),
+                image: p.mainImage.startsWith('http') ? p.mainImage : undefined
+              }))
+            })
+          }
+        ]
+      });
+      return;
+    }
+
+    if (activeRoute.kind === 'collection') {
+      const col = COLLECTION_SEO_ENTRIES.find((c) => c.slug === activeRoute.slug);
+      const colCanonical = makeAbsUrl(`collection/${activeRoute.slug}`);
+      applyDynamicSeoMetadata({
+        siteName,
+        title: col?.seoTitle || DEFAULT_SEO_TITLE,
+        description: col?.metaDescription || storefrontCopy.seoDescription,
+        canonicalUrl: colCanonical,
+        searchQuery,
+        noindex: isNoIndex,
+        extraSchemas: [
+          {
+            id: 'camellia-breadcrumb-schema',
+            data: buildBreadcrumbListSchema([
+              { name: 'Home', url: canonicalOriginBase },
+              { name: col?.label || 'Collection', url: colCanonical }
+            ])
+          }
+        ]
+      });
+      return;
+    }
+
+    if (activeRoute.kind === 'guide') {
+      const guide = BUYING_GUIDE_ENTRIES.find((g) => g.slug === activeRoute.slug);
+      const guideCanonical = makeAbsUrl(`guide/${activeRoute.slug}`);
+      applyDynamicSeoMetadata({
+        siteName,
+        title: guide?.seoTitle || DEFAULT_SEO_TITLE,
+        description: guide?.metaDescription || storefrontCopy.seoDescription,
+        canonicalUrl: guideCanonical,
+        ogType: 'article',
+        extraSchemas: [
+          {
+            id: 'camellia-breadcrumb-schema',
+            data: buildBreadcrumbListSchema([
+              { name: 'Home', url: canonicalOriginBase },
+              { name: 'Buying Guides', url: makeAbsUrl('guides') },
+              { name: guide?.h1 || 'Guide', url: guideCanonical }
+            ])
+          }
+        ]
+      });
+      return;
+    }
+
+    if (activeRoute.kind === 'guides-index') {
+      const guidesCanonical = makeAbsUrl('guides');
+      applyDynamicSeoMetadata({
+        siteName,
+        title: 'Buying Guides & Product Comparisons | Camellia Shop',
+        description: `Browse practical buying guides for smartwatches, home offices, Bangladesh shopping in BDT, fashion, jewelry & skincare.`,
+        canonicalUrl: guidesCanonical,
+        extraSchemas: [
+          {
+            id: 'camellia-breadcrumb-schema',
+            data: buildBreadcrumbListSchema([
+              { name: 'Home', url: canonicalOriginBase },
+              { name: 'Buying Guides', url: guidesCanonical }
+            ])
+          }
+        ]
+      });
+      return;
+    }
+
+    if (activeRoute.kind === 'trust') {
+      const trust = TRUST_PAGE_ENTRIES[activeRoute.slug];
+      const trustCanonical = makeAbsUrl(activeRoute.slug);
+      const dynamicSubtitle = trust.seoTitle;
+      const dynamicDesc =
+        activeRoute.slug === 'about'
+          ? `Learn how Camellia Shop curates ${products.length.toLocaleString('en-US')}+ products across ${PARTNER_STORE_COUNT} partner stores with multi-currency comparison.`
+          : trust.metaDescription;
+      applyDynamicSeoMetadata({
+        siteName,
+        title: dynamicSubtitle,
+        description: dynamicDesc.slice(0, 155),
+        canonicalUrl: trustCanonical,
+        extraSchemas: [
+          {
+            id: 'camellia-breadcrumb-schema',
+            data: buildBreadcrumbListSchema([
+              { name: 'Home', url: canonicalOriginBase },
+              { name: trust.h1, url: trustCanonical }
+            ])
+          }
+        ]
+      });
+      return;
+    }
+
+    if (activeRoute.kind === 'product') {
+      const targetProduct =
+        products.find(
+          (p) => p.id.toLowerCase() === activeRoute.productId.toLowerCase() || getProductSlug(p) === activeRoute.slug
+        ) || products[0];
+      const prodSlug = targetProduct ? getProductSlug(targetProduct) : activeRoute.slug;
+      const prodCanonical = makeAbsUrl(`product/${prodSlug}`);
+      if (targetProduct) {
+        const meta = buildProductSeoMeta(targetProduct);
+        const catEntry = getCategorySeoEntry(targetProduct.category);
+        const stEntry = getStoreSeoEntry(targetProduct.originStore);
+        const crumbs = [{ name: 'Home', url: canonicalOriginBase }];
+        if (catEntry) {
+          crumbs.push({ name: catEntry.shortLabel, url: makeAbsUrl(`category/${catEntry.slug}`) });
+        } else if (stEntry) {
+          crumbs.push({ name: stEntry.store, url: makeAbsUrl(`store/${stEntry.slug}`) });
+        }
+        crumbs.push({ name: targetProduct.title, url: prodCanonical });
+        const absImg =
+          targetProduct.mainImage.startsWith('http')
+            ? targetProduct.mainImage
+            : targetProduct.mainImage.startsWith('./')
+            ? `${canonicalOriginBase}${targetProduct.mainImage.slice(2)}`
+            : targetProduct.mainImage.startsWith('/')
+            ? `${origin}${targetProduct.mainImage}`
+            : undefined;
+        applyDynamicSeoMetadata({
+          siteName,
+          title: meta.title,
+          description: meta.description,
+          canonicalUrl: prodCanonical,
+          ogType: 'product',
+          ogImage: absImg,
+          ogImageAlt: `${targetProduct.brand ? `${targetProduct.brand} ` : ''}${targetProduct.title}`,
+          extraSchemas: [
+            {
+              id: 'camellia-breadcrumb-schema',
+              data: buildBreadcrumbListSchema(crumbs)
+            },
+            {
+              id: 'camellia-product-schema',
+              data: buildProductSchema({
+                title: targetProduct.title,
+                description: meta.description,
+                brand: targetProduct.brand,
+                image: absImg,
+                pageUrl: prodCanonical,
+                affiliateUrl: getAffiliateBuyUrl(targetProduct),
+                price: targetProduct.price,
+                nativePrice: targetProduct.nativePrice,
+                nativeCurrency: targetProduct.nativeCurrency
+              })
+            }
+          ]
+        });
+        return;
+      }
+    }
+
+    if (activeRoute.kind === 'not-found') {
+      applyDynamicSeoMetadata({
+        siteName,
+        title: 'Page Not Found | Camellia Shop',
+        description: storefrontCopy.seoDescription,
+        canonicalUrl: canonicalOriginBase,
+        noindex: true
+      });
+      return;
+    }
+
+    // Default Homepage (or filtered homepage -> parent canonical + noindex)
+    const homeCanonical = isNoIndex
+      ? canonicalOriginBase
+      : makeAbsUrl('', currentPage);
+    const liveDescription =
+      products.length !== CATALOG_PRODUCT_COUNT
+        ? `Browse ${products.length.toLocaleString('en-US')}+ tech, watch, skincare, jewelry & fashion products from Amazon, AliExpress, Shopz BD, Star Tech and more.`.slice(
+            0,
+            155
+          )
+        : storefrontCopy.seoDescription;
+
     applyDynamicSeoMetadata({
-      siteName: activeStorefrontData?.siteName || 'Camellia Shop',
-      description: storefrontCopy.seoDescription,
-      searchQuery
+      siteName,
+      title: DEFAULT_SEO_TITLE,
+      description: liveDescription,
+      canonicalUrl: homeCanonical,
+      searchQuery,
+      noindex: isNoIndex,
+      page: currentPage,
+      extraSchemas: [
+        {
+          id: 'camellia-faq-schema',
+          data: buildFaqPageSchema(HOMEPAGE_FAQS)
+        }
+      ]
     });
-  }, [searchQuery, activeStorefrontData?.siteName, storefrontCopy.seoDescription]);
+  }, [
+    activeRoute,
+    currentPage,
+    hasCatalogFilterModifier,
+    searchQuery,
+    selectedCategory,
+    selectedStoreFilter,
+    selectedBrand,
+    products,
+    activeStorefrontData?.siteName,
+    storefrontCopy.seoDescription
+  ]);
 
   const resolvedAffiliateConfig = useMemo(
     () =>
@@ -840,6 +1421,14 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setSelectedCategory,
         selectedStoreFilter,
         setSelectedStoreFilter,
+        selectedBrand,
+        setSelectedBrand,
+        currentPage,
+        setCurrentPage,
+        activeRoute,
+        hasCatalogFilterModifier,
+        setHasCatalogFilterModifier,
+        navigateToRoute,
         searchQuery,
         setSearchQuery,
         visitorRegion,

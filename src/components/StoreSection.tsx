@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { EcomProduct, ProductCategory } from '../data/unifiedProductsData';
 import { getContextualSponsors } from '../data/sponsorsData';
-import { useProducts } from '../context/ProductsContext';
+import { useProducts, shouldHandleSpaClick } from '../context/ProductsContext';
 import { useCart } from '../context/CartContext';
 import type { PartnerStoreOrigin } from '../utils/regionProfile';
 import {
@@ -34,6 +34,15 @@ import { ProductCompareDock } from './ProductCompareDock';
 import { ResilientImage } from './ResilientImage';
 import { AliExpressEventBanner } from './AliExpressEventBanner';
 import {
+  buildProductImageAlt,
+  getProductSlug,
+  getCategorySeoEntry,
+  getStoreSeoEntry,
+  slugifySeo
+} from '../data/seoCatalogData';
+import { buildAppRouteHref } from '../utils/seoSchema';
+import { RouteHeaderBanner } from './RouteHeaderBanner';
+import {
   StoreControlWorkbench,
   type PartnerStoreLinkConfig
 } from './StoreControlWorkbench';
@@ -44,10 +53,17 @@ export const StoreSection: React.FC = () => {
     products,
     sponsors,
     storefrontCopy,
+    activeRoute,
     selectedCategory,
     setSelectedCategory,
     selectedStoreFilter: storeFilter,
     setSelectedStoreFilter: setStoreFilter,
+    selectedBrand,
+    setSelectedBrand,
+    currentPage,
+    setCurrentPage,
+    setHasCatalogFilterModifier,
+    navigateToRoute,
     searchQuery,
     setSearchQuery,
     visitorRegion,
@@ -76,14 +92,12 @@ export const StoreSection: React.FC = () => {
 
   // Complete Search & Filter Options State
   const [searchScope, setSearchScope] = useState<SearchScope>('all');
-  const [selectedBrand, setSelectedBrand] = useState<string>('all');
   const [priceStatusFilter, setPriceStatusFilter] = useState<PriceStatusFilter>('all');
   const [minPriceUsd, setMinPriceUsd] = useState<number>(0);
   const [maxPriceUsd, setMaxPriceUsd] = useState<number>(1000);
   const [sortBy, setSortBy] = useState<CatalogSortBy>('relevance');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [pageSize, setPageSize] = useState<number>(48);
-  const [visibleCount, setVisibleCount] = useState<number>(48);
 
   // Recent search terms state
   const [recentSearches, setRecentSearches] = useState<string[]>(() => loadRecentSearches());
@@ -96,20 +110,47 @@ export const StoreSection: React.FC = () => {
 
   const savedIds = useMemo(() => new Set(cart.map((c) => c.product.id)), [cart]);
 
+  const hasSubfilterModifier = Boolean(
+    searchScope !== 'all' ||
+      priceStatusFilter !== 'all' ||
+      minPriceUsd > 0 ||
+      maxPriceUsd < 1000 ||
+      sortBy !== 'relevance'
+  );
+
   useEffect(() => {
-    setVisibleCount(pageSize);
-  }, [
-    selectedCategory,
-    storeFilter,
-    searchQuery,
-    searchScope,
-    selectedBrand,
-    priceStatusFilter,
-    minPriceUsd,
-    maxPriceUsd,
-    sortBy,
-    pageSize
-  ]);
+    setHasCatalogFilterModifier(hasSubfilterModifier);
+  }, [hasSubfilterModifier, setHasCatalogFilterModifier]);
+
+  const handleChangeSearchScope = (scope: SearchScope) => {
+    setSearchScope(scope);
+    setCurrentPage(1);
+  };
+
+  const handleChangePriceStatusFilter = (status: PriceStatusFilter) => {
+    setPriceStatusFilter(status);
+    setCurrentPage(1);
+  };
+
+  const handleChangeMinPriceUsd = (val: number) => {
+    setMinPriceUsd(val);
+    setCurrentPage(1);
+  };
+
+  const handleChangeMaxPriceUsd = (val: number) => {
+    setMaxPriceUsd(val);
+    setCurrentPage(1);
+  };
+
+  const handleChangeSortBy = (nextSort: CatalogSortBy) => {
+    setSortBy(nextSort);
+    setCurrentPage(1);
+  };
+
+  const handleChangePageSize = (nextSize: number) => {
+    setPageSize(nextSize);
+    setCurrentPage(1);
+  };
 
   const categories = STORE_CATEGORIES;
 
@@ -362,10 +403,40 @@ export const StoreSection: React.FC = () => {
     toUsdAmount
   ]);
 
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / pageSize));
+  const safePage = Math.min(Math.max(1, currentPage), totalPages);
   const visibleProducts = useMemo(
-    () => filteredProducts.slice(0, visibleCount),
-    [filteredProducts, visibleCount]
+    () => filteredProducts.slice((safePage - 1) * pageSize, safePage * pageSize),
+    [filteredProducts, safePage, pageSize]
   );
+
+  const paginationRoutePath = useMemo(() => {
+    if (activeRoute.kind === 'category') return `category/${activeRoute.slug}`;
+    if (activeRoute.kind === 'store') return `store/${activeRoute.slug}`;
+    if (activeRoute.kind === 'brand') return `brand/${activeRoute.slug}`;
+    if (activeRoute.kind === 'collection') return `collection/${activeRoute.slug}`;
+    if (selectedCategory !== 'All Departments (Mega Store)' && storeFilter === 'all' && selectedBrand === 'all') {
+      const catSeo = getCategorySeoEntry(selectedCategory);
+      if (catSeo) return `category/${catSeo.slug}`;
+    }
+    if (storeFilter !== 'all' && selectedCategory === 'All Departments (Mega Store)' && selectedBrand === 'all') {
+      const storeSeo = getStoreSeoEntry(storeFilter);
+      if (storeSeo) return `store/${storeSeo.slug}`;
+    }
+    if (selectedBrand !== 'all' && selectedCategory === 'All Departments (Mega Store)' && storeFilter === 'all') {
+      return `brand/${slugifySeo(selectedBrand)}`;
+    }
+    return '';
+  }, [activeRoute, selectedCategory, storeFilter, selectedBrand]);
+
+  const pageWindow = useMemo(() => {
+    if (totalPages <= 1) return [];
+    const pages = new Set<number>([1, totalPages]);
+    for (let p = Math.max(1, safePage - 2); p <= Math.min(totalPages, safePage + 2); p += 1) {
+      pages.add(p);
+    }
+    return Array.from(pages).sort((a, b) => a - b);
+  }, [totalPages, safePage]);
 
   const hasActiveFilter =
     selectedCategory !== 'All Departments (Mega Store)' ||
@@ -410,6 +481,7 @@ export const StoreSection: React.FC = () => {
     setMinPriceUsd(0);
     setMaxPriceUsd(1000);
     setSortBy('relevance');
+    setCurrentPage(1);
   };
 
   const handleCommitSearch = (term: string) => {
@@ -532,6 +604,8 @@ export const StoreSection: React.FC = () => {
       className="pt-6 sm:pt-8 pb-12 sm:pb-16 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 scroll-mt-14 sm:scroll-mt-16 transition-colors"
     >
       <div className="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
+        <RouteHeaderBanner matchingCount={filteredProducts.length} />
+
         {/* Unified Partner Stores, Categories & Customizable Search Workbench */}
         <StoreControlWorkbench
           totalCatalogCount={products.length}
@@ -547,24 +621,24 @@ export const StoreSection: React.FC = () => {
           selectedBrand={selectedBrand}
           onSelectBrand={setSelectedBrand}
           priceStatusFilter={priceStatusFilter}
-          onChangePriceStatusFilter={setPriceStatusFilter}
+          onChangePriceStatusFilter={handleChangePriceStatusFilter}
           minPriceUsd={minPriceUsd}
           maxPriceUsd={maxPriceUsd}
-          onChangeMinPriceUsd={setMinPriceUsd}
-          onChangeMaxPriceUsd={setMaxPriceUsd}
+          onChangeMinPriceUsd={handleChangeMinPriceUsd}
+          onChangeMaxPriceUsd={handleChangeMaxPriceUsd}
           visitorRegion={visitorRegion}
           onChangeVisitorRegion={setVisitorRegion}
           sortBy={sortBy}
-          onChangeSortBy={setSortBy}
+          onChangeSortBy={handleChangeSortBy}
           pageSize={pageSize}
-          onChangePageSize={setPageSize}
+          onChangePageSize={handleChangePageSize}
           viewMode={viewMode}
           onChangeViewMode={setViewMode}
           searchQuery={searchQuery}
           onChangeSearchQuery={setSearchQuery}
           onCommitSearch={handleCommitSearch}
           searchScope={searchScope}
-          onChangeSearchScope={setSearchScope}
+          onChangeSearchScope={handleChangeSearchScope}
           searchSuggestions={searchSuggestions}
           onRemoveRecentSearch={(term) => setRecentSearches(removeRecentSearch(term))}
           onClearRecentSearches={() => setRecentSearches(clearRecentSearches())}
@@ -768,11 +842,12 @@ export const StoreSection: React.FC = () => {
           </div>
         ) : viewMode === 'grid' ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 min-[1440px]:grid-cols-6 gap-2.5 sm:gap-4 lg:gap-5 xl:gap-6 items-stretch mb-8">
-            {visibleProducts.map((product) => {
+            {visibleProducts.map((product, idx) => {
               const isCompared = comparedProducts.some((p) => p.id === product.id);
               const affiliateUrl = getAffiliateBuyUrl(product);
               const isHighlighted = product.id === highlightedProductId;
               const knownPrice = hasKnownPrice(product);
+              const productRoute = `product/${getProductSlug(product)}`;
               const nativeOrigBdt =
                 product.nativeCurrency === 'BDT' && typeof product.originalPrice === 'number'
                   ? product.nativeOriginalPrice ?? Math.round(product.originalPrice * 121.5)
@@ -802,7 +877,10 @@ export const StoreSection: React.FC = () => {
                     <ResilientImage
                       src={product.mainImage}
                       fallbackSrc={product.fallbackImage}
-                      alt={product.title}
+                      alt={buildProductImageAlt(product)}
+                      width={400}
+                      height={300}
+                      priority={idx === 0 && safePage === 1}
                       className="max-w-full max-h-full w-auto h-auto object-contain responsive-card-media"
                       referrerPolicy="no-referrer"
                     />
@@ -830,7 +908,18 @@ export const StoreSection: React.FC = () => {
                       </div>
 
                       <h3 className="text-xs sm:text-sm md:text-base font-bold text-slate-900 dark:text-white mb-1 sm:mb-1.5 leading-snug line-clamp-2 min-h-[2.125rem] sm:min-h-[2.6rem] group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                        {product.title}
+                        <a
+                          href={buildAppRouteHref(productRoute)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (!shouldHandleSpaClick(e)) return;
+                            e.preventDefault();
+                            navigateToRoute(productRoute);
+                          }}
+                          className="hover:underline"
+                        >
+                          {product.title}
+                        </a>
                       </h3>
 
                       <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-snug sm:leading-relaxed min-h-[1.875rem] sm:min-h-[2.4rem]">
@@ -865,7 +954,9 @@ export const StoreSection: React.FC = () => {
                           )}
                           {knownPrice && (
                             <span className="hidden sm:inline text-[10px] text-slate-500 dark:text-slate-400 shrink-0">
-                              {product.nativeCurrency === 'BDT' ? 'Taka (BDT)' : 'Listed Price'}
+                              {product.nativeCurrency === 'BDT'
+                                ? 'BDT · as listed by partner'
+                                : 'as listed by partner store'}
                             </span>
                           )}
                         </div>
@@ -958,10 +1049,11 @@ export const StoreSection: React.FC = () => {
         ) : (
           /* RESULTS: List View Mode */
           <div className="space-y-4 mb-8">
-            {visibleProducts.map((product) => {
+            {visibleProducts.map((product, idx) => {
               const affiliateUrl = getAffiliateBuyUrl(product);
               const isCompared = comparedProducts.some((p) => p.id === product.id);
               const knownPrice = hasKnownPrice(product);
+              const productRoute = `product/${getProductSlug(product)}`;
               const nativeOrigBdt =
                 product.nativeCurrency === 'BDT' && typeof product.originalPrice === 'number'
                   ? product.nativeOriginalPrice ?? Math.round(product.originalPrice * 121.5)
@@ -986,7 +1078,10 @@ export const StoreSection: React.FC = () => {
                     <ResilientImage
                       src={product.mainImage}
                       fallbackSrc={product.fallbackImage}
-                      alt={product.title}
+                      alt={buildProductImageAlt(product)}
+                      width={400}
+                      height={300}
+                      priority={idx === 0 && safePage === 1}
                       className="max-w-full max-h-full w-auto h-auto object-contain responsive-card-media"
                       referrerPolicy="no-referrer"
                     />
@@ -1012,7 +1107,18 @@ export const StoreSection: React.FC = () => {
                     </div>
 
                     <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2 leading-snug group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                      {product.title}
+                      <a
+                        href={buildAppRouteHref(productRoute)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (!shouldHandleSpaClick(e)) return;
+                          e.preventDefault();
+                          navigateToRoute(productRoute);
+                        }}
+                        className="hover:underline"
+                      >
+                        {product.title}
+                      </a>
                     </h3>
 
                     <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed mb-3">
@@ -1059,9 +1165,9 @@ export const StoreSection: React.FC = () => {
                       <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                         {knownPrice
                           ? product.nativeCurrency === 'BDT'
-                            ? 'Taka (BDT)'
-                            : 'Listed Price'
-                          : `Live price on ${product.originStore}`}
+                            ? 'BDT · as listed by partner'
+                            : 'as listed by partner store'
+                          : `Check price on ${product.originStore}`}
                       </div>
                     </div>
 
@@ -1111,24 +1217,100 @@ export const StoreSection: React.FC = () => {
           </div>
         )}
 
-        {/* Pagination Controls */}
-        {filteredProducts.length > visibleProducts.length && (
-          <div className="flex flex-wrap items-center justify-center gap-3 mb-8">
-            <button
-              type="button"
-              onClick={() => setVisibleCount((prev) => prev + pageSize)}
-              className="px-5 min-h-[44px] py-2.5 bg-slate-900 dark:bg-amber-400 hover:bg-slate-800 dark:hover:bg-amber-300 text-white dark:text-slate-950 font-bold text-xs rounded-xl transition-colors cursor-pointer shadow-xs"
-            >
-              Load {Math.min(pageSize, filteredProducts.length - visibleProducts.length)} More Listings
-            </button>
-            <button
-              type="button"
-              onClick={() => setVisibleCount(filteredProducts.length)}
-              className="px-4 min-h-[44px] py-2.5 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-semibold text-xs rounded-xl transition-colors cursor-pointer"
-            >
-              Show All ({filteredProducts.length})
-            </button>
-          </div>
+        {/* Crawlable Pagination Controls */}
+        {totalPages > 1 && (
+          <nav
+            aria-label="Pagination"
+            className="flex flex-wrap items-center justify-center gap-2 mb-8"
+          >
+            {safePage > 1 && (
+              <a
+                href={buildAppRouteHref(paginationRoutePath, {
+                  page: safePage - 1,
+                  query: searchQuery
+                })}
+                onClick={(e) => {
+                  if (!shouldHandleSpaClick(e)) return;
+                  e.preventDefault();
+                  navigateToRoute(paginationRoutePath, {
+                    page: safePage - 1,
+                    query: searchQuery,
+                    category: selectedCategory,
+                    store: storeFilter,
+                    brand: selectedBrand,
+                    scrollToId: 'store'
+                  });
+                }}
+                className="px-3.5 min-h-[44px] py-2 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-semibold text-xs rounded-xl transition-colors inline-flex items-center"
+              >
+                Previous
+              </a>
+            )}
+
+            {pageWindow.map((pageNum, index) => {
+              const prevNum = index > 0 ? pageWindow[index - 1] : null;
+              const isCurrent = pageNum === safePage;
+              return (
+                <React.Fragment key={pageNum}>
+                  {prevNum !== null && pageNum - prevNum > 1 && (
+                    <span className="px-1.5 text-xs text-slate-400" aria-hidden="true">
+                      ...
+                    </span>
+                  )}
+                  <a
+                    href={buildAppRouteHref(paginationRoutePath, {
+                      page: pageNum,
+                      query: searchQuery
+                    })}
+                    aria-current={isCurrent ? 'page' : undefined}
+                    onClick={(e) => {
+                      if (!shouldHandleSpaClick(e)) return;
+                      e.preventDefault();
+                      navigateToRoute(paginationRoutePath, {
+                        page: pageNum,
+                        query: searchQuery,
+                        category: selectedCategory,
+                        store: storeFilter,
+                        brand: selectedBrand,
+                        scrollToId: 'store'
+                      });
+                    }}
+                    className={`min-w-[44px] min-h-[44px] px-3 py-2 font-mono text-xs font-bold rounded-xl border transition-colors inline-flex items-center justify-center ${
+                      isCurrent
+                        ? 'bg-slate-900 dark:bg-amber-400 border-slate-900 dark:border-amber-400 text-white dark:text-slate-950 shadow-xs'
+                        : 'bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                    }`}
+                  >
+                    {pageNum}
+                  </a>
+                </React.Fragment>
+              );
+            })}
+
+            {safePage < totalPages && (
+              <a
+                href={buildAppRouteHref(paginationRoutePath, {
+                  page: safePage + 1,
+                  query: searchQuery
+                })}
+                onClick={(e) => {
+                  if (!shouldHandleSpaClick(e)) return;
+                  e.preventDefault();
+                  navigateToRoute(paginationRoutePath, {
+                    page: safePage + 1,
+                    query: searchQuery,
+                    category: selectedCategory,
+                    store: storeFilter,
+                    brand: selectedBrand,
+                    scrollToId: 'store'
+                  });
+                }}
+                className="px-3.5 min-h-[44px] py-2 bg-slate-900 dark:bg-amber-400 hover:bg-slate-800 dark:hover:bg-amber-300 text-white dark:text-slate-950 font-bold text-xs rounded-xl transition-colors inline-flex items-center shadow-xs"
+              >
+                Next
+              </a>
+            )}
+          </nav>
         )}
 
         {/* Clear Near-Catalog Affiliate Disclosure & Checkout Notice */}
@@ -1136,7 +1318,18 @@ export const StoreSection: React.FC = () => {
           <div className="flex items-start sm:items-center gap-2 min-w-0">
             <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5 sm:mt-0" />
             <span>
-              <strong>Affiliate Disclosure:</strong> As an Amazon Associate and affiliate partner with AliExpress, Shopz BD, Star Tech, TechDeal BD, Illin BD, Shop in Shop, Clothxtra, and Releva BD, {storefrontCopy.siteName} earns from qualifying purchases at no extra cost to you.
+              <strong>Affiliate Disclosure:</strong> Some links are affiliate links. We may earn a commission at no extra cost to you. Prices and availability are set by partner stores.{' '}
+              <a
+                href={buildAppRouteHref('affiliate-disclosure')}
+                onClick={(e) => {
+                  if (!shouldHandleSpaClick(e)) return;
+                  e.preventDefault();
+                  navigateToRoute('affiliate-disclosure');
+                }}
+                className="font-semibold text-amber-700 dark:text-amber-400 underline underline-offset-2 hover:text-amber-600"
+              >
+                Affiliate Disclosure
+              </a>
             </span>
           </div>
           <p className="text-[11px] text-slate-500 dark:text-slate-400 sm:pl-6">
@@ -1165,9 +1358,15 @@ export const StoreSection: React.FC = () => {
                 {regionProfile.label}
               </span>
             </div>
-            <h1 className="text-[clamp(1.3125rem,1.05rem+1.5vw,2.25rem)] font-extrabold tracking-tight text-slate-900 dark:text-white [text-wrap:balance] leading-[1.15] break-words">
-              {storefrontCopy.storeTitle}
-            </h1>
+            {activeRoute.kind === 'home' ? (
+              <h1 className="text-[clamp(1.3125rem,1.05rem+1.5vw,2.25rem)] font-extrabold tracking-tight text-slate-900 dark:text-white [text-wrap:balance] leading-[1.15] break-words">
+                {storefrontCopy.storeTitle}
+              </h1>
+            ) : (
+              <h2 className="text-[clamp(1.3125rem,1.05rem+1.5vw,2.25rem)] font-extrabold tracking-tight text-slate-900 dark:text-white [text-wrap:balance] leading-[1.15] break-words">
+                {storefrontCopy.storeTitle}
+              </h2>
+            )}
             <p className="text-[clamp(1rem,0.95rem+0.2vw,1.125rem)] text-slate-600 dark:text-slate-400 mt-2 max-w-[70ch] leading-relaxed [text-wrap:pretty]">
               {storefrontCopy.storeSubtitle}
             </p>

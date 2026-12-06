@@ -3,7 +3,9 @@ import { X, Check, ShoppingCart, ShoppingBag, ShieldCheck, Truck, ExternalLink, 
 import { EcomProduct } from '../data/unifiedProductsData';
 import { getContextualSponsors } from '../data/sponsorsData';
 import { useCart } from '../context/CartContext';
-import { useProducts } from '../context/ProductsContext';
+import { useProducts, shouldHandleSpaClick } from '../context/ProductsContext';
+import { buildProductImageAlt, getProductSlug } from '../data/seoCatalogData';
+import { buildAppRouteHref } from '../utils/seoSchema';
 import { ResilientImage } from './ResilientImage';
 
 interface ModernProductModalProps {
@@ -20,7 +22,7 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
   isCompared = false
 }) => {
   const { addToCart, formatPrice, ratesDisclaimer, cart } = useCart();
-  const { sponsors, getAffiliateBuyUrl, recordAffiliateClick } = useProducts();
+  const { sponsors, getAffiliateBuyUrl, recordAffiliateClick, navigateToRoute } = useProducts();
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [activeTab, setActiveTab] = useState<'highlights' | 'specs' | 'guarantee'>('highlights');
   const [quantity, setQuantity] = useState(1);
@@ -210,7 +212,9 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
                 <ResilientImage
                   src={currentImage}
                   fallbackSrc={product.fallbackImage}
-                  alt={product.title}
+                  alt={buildProductImageAlt(product)}
+                  width={400}
+                  height={300}
                   priority
                   className={`transition-transform duration-300 object-contain ${
                     isZoomed ? 'scale-150 sm:scale-165 cursor-zoom-out' : 'max-w-full max-h-full w-auto h-auto'
@@ -248,7 +252,7 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
                           : 'border-slate-200 dark:border-slate-700 opacity-70 hover:opacity-100'
                       }`}
                     >
-                      <ResilientImage src={img} fallbackSrc={product.fallbackImage} alt="Thumbnail view" className="w-full h-full object-contain" />
+                      <ResilientImage src={img} fallbackSrc={product.fallbackImage} alt={`${product.title} view ${idx + 1}`} width={64} height={64} className="w-full h-full object-contain" />
                     </button>
                   ))}
                 </div>
@@ -313,9 +317,9 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
                   <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                     {hasKnownPrice
                       ? product.nativeCurrency === 'BDT'
-                        ? 'Taka (BDT)'
-                        : 'Listed Price'
-                      : 'Live Partner Pricing'}
+                        ? 'BDT · as listed by partner store'
+                        : 'as listed by the partner store'
+                      : 'Check price on partner'}
                   </span>
                 </div>
                 {hasKnownPrice && (
@@ -513,6 +517,25 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
                     <Layers className="w-4 h-4" />
                   </button>
                 )}
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <a
+                  href={buildAppRouteHref(`product/${getProductSlug(product)}`)}
+                  onClick={(e) => {
+                    if (!shouldHandleSpaClick(e)) return;
+                    e.preventDefault();
+                    onClose();
+                    navigateToRoute(`product/${getProductSlug(product)}`);
+                  }}
+                  className="text-xs font-semibold text-amber-700 dark:text-amber-400 hover:underline inline-flex items-center gap-1 min-h-[36px]"
+                >
+                  <span>Open Full Product Page</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Prices set by partner store
+                </span>
               </div>
 
               <div className="grid grid-cols-3 gap-2 text-[11px] text-slate-500 dark:text-slate-400 text-center pt-2">

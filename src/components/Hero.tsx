@@ -13,10 +13,12 @@ import {
   ChevronLeft,
   ChevronRight
 } from 'lucide-react';
-import { useProducts } from '../context/ProductsContext';
+import { useProducts, shouldHandleSpaClick } from '../context/ProductsContext';
 import { useCart } from '../context/CartContext';
 import { EcomProduct } from '../data/unifiedProductsData';
 import type { PartnerStoreOrigin } from '../utils/regionProfile';
+import { buildProductImageAlt, getProductSlug, slugifySeo } from '../data/seoCatalogData';
+import { buildAppRouteHref } from '../utils/seoSchema';
 import { ModernProductModal } from './ModernProductModal';
 import { ResilientImage } from './ResilientImage';
 
@@ -66,7 +68,8 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
     storefrontCopy,
     regionProfile,
     getAffiliateBuyUrl,
-    recordAffiliateClick
+    recordAffiliateClick,
+    navigateToRoute
   } = useProducts();
   const { addToCart, formatPrice, cart } = useCart();
 
@@ -368,24 +371,32 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
 
             {/* Primary Action Buttons */}
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 mb-6">
-              <button
-                type="button"
-                onClick={handleBrowseAllProducts}
+              <a
+                href={buildAppRouteHref('')}
+                onClick={(e) => {
+                  if (!shouldHandleSpaClick(e)) return;
+                  e.preventDefault();
+                  handleBrowseAllProducts();
+                }}
                 className="min-h-[46px] px-6 py-3 text-sm font-extrabold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm whitespace-nowrap shrink-0"
               >
                 <Package className="w-4 h-4 text-slate-950" />
                 <span>Shop All {products.length} Products</span>
                 <ArrowRight className="w-4 h-4" />
-              </button>
+              </a>
 
-              <button
-                type="button"
-                onClick={handleOpenBuyingGuide}
+              <a
+                href={buildAppRouteHref('guides')}
+                onClick={(e) => {
+                  if (!shouldHandleSpaClick(e)) return;
+                  e.preventDefault();
+                  handleOpenBuyingGuide();
+                }}
                 className="min-h-[46px] px-5 py-3 text-sm font-bold text-white bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 border border-slate-900 dark:border-slate-700 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <SlidersHorizontal className="w-4 h-4 text-amber-400" />
                 <span>Match with Buying Guide</span>
-              </button>
+              </a>
             </div>
 
             {/* Direct Partner Storefront Links */}
@@ -395,9 +406,11 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {partnerButtons}
-                <button
-                  type="button"
-                  onClick={() => {
+                <a
+                  href={buildAppRouteHref('category/fashion-and-jewelry')}
+                  onClick={(e) => {
+                    if (!shouldHandleSpaClick(e)) return;
+                    e.preventDefault();
                     setSelectedStoreFilter('Amazon');
                     setSelectedCategory('Amazon Fashion & Jewelry');
                     onExploreStore();
@@ -406,7 +419,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
                 >
                   <span>Amazon Fashion &amp; Jewelry</span>
                   <ArrowRight className="w-3 h-3" />
-                </button>
+                </a>
               </div>
             </div>
 
@@ -504,7 +517,9 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
                     <ResilientImage
                       src={activeSpotlight.mainImage}
                       fallbackSrc={activeSpotlight.fallbackImage}
-                      alt={activeSpotlight.title}
+                      alt={buildProductImageAlt(activeSpotlight)}
+                      width={400}
+                      height={300}
                       priority
                       className="max-w-full max-h-full w-auto h-auto object-contain responsive-card-media"
                       referrerPolicy="no-referrer"
@@ -522,11 +537,17 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
                         </span>
                       </div>
 
-                      <h2
-                        onClick={() => setModalProduct(activeSpotlight)}
-                        className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-snug line-clamp-2 cursor-pointer hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
-                      >
-                        {activeSpotlight.title}
+                      <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-snug line-clamp-2 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
+                        <a
+                          href={buildAppRouteHref(`product/${getProductSlug(activeSpotlight)}`)}
+                          onClick={(e) => {
+                            if (!shouldHandleSpaClick(e)) return;
+                            e.preventDefault();
+                            navigateToRoute(`product/${getProductSlug(activeSpotlight)}`);
+                          }}
+                        >
+                          {activeSpotlight.title}
+                        </a>
                       </h2>
 
                       <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
@@ -643,7 +664,9 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
                           <ResilientImage
                             src={item.mainImage}
                             fallbackSrc={item.fallbackImage}
-                            alt={item.title}
+                            alt={buildProductImageAlt(item)}
+                            width={36}
+                            height={36}
                             className="w-8 h-8 sm:w-9 sm:h-9 rounded object-contain bg-white p-0.5 shrink-0 border border-slate-200 dark:border-slate-700"
                           />
                           <div className="min-w-0">
@@ -677,10 +700,14 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
               { store: 'Releva BD' as const, label: 'Releva BD', count: storeCounts['Releva BD'], sub: 'Featured picks' }
             ] as const
           ).map((entry) => (
-            <button
+            <a
               key={entry.store}
-              type="button"
-              onClick={() => handleJumpToStore(entry.store)}
+              href={buildAppRouteHref(`store/${slugifySeo(entry.store)}`)}
+              onClick={(e) => {
+                if (!shouldHandleSpaClick(e)) return;
+                e.preventDefault();
+                handleJumpToStore(entry.store);
+              }}
               className="responsive-card h-full min-w-0 min-h-[44px] text-left p-2.5 sm:p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500/60 transition-all cursor-pointer group flex flex-col justify-between"
             >
               <div className="flex items-baseline justify-between gap-2">
@@ -697,7 +724,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
                   {entry.sub}
                 </div>
               </div>
-            </button>
+            </a>
           ))}
 
           <button

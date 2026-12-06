@@ -1,0 +1,35 @@
+{
+  "name": "Camellia Shop",
+  "short_name": "Camellia Shop",
+  "description": "Curated deals on electronics, smartwatches, skincare, jewelry, fashion, and partner store products.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#183d2e",
+  "theme_color": "#183d2e",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "./favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

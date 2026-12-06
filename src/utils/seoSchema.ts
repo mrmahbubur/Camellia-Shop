@@ -1,12 +1,47 @@
-export const DEFAULT_SEO_TITLE = 'Camellia Shop | Workspace Tech, Hardware & Partner Catalog';
+import {
+  ACTIVE_CATEGORIES,
+  BUNDLED_CATALOG_RECORDS,
+  BUYING_GUIDE_ENTRIES,
+  CATALOG_PRODUCT_COUNT,
+  CATEGORY_SEO_ENTRIES,
+  COLLECTION_SEO_ENTRIES,
+  HOMEPAGE_FAQS,
+  LAST_UPDATED_ISO,
+  PARTNER_STORE_COUNT,
+  STORE_SEO_ENTRIES,
+  TRUST_PAGE_ENTRIES,
+  extractProductIdFromSlug,
+  getAllBrandSeoEntries,
+  getCategorySeoEntry,
+  getProductSlug,
+  getStoreSeoEntry,
+  type FaqItem,
+  type TrustPageSlug
+} from '../data/seoCatalogData';
+import type { PartnerStoreOrigin } from './regionProfile';
+import type { ProductCategory } from '../data/catalogRecords';
 
-export const DEFAULT_SEO_DESCRIPTION =
-  'Shop curated tech, smartwatches, skincare, fashion, jewelry, and home essentials across Amazon, AliExpress, and partner stores.';
+export const GITHUB_PAGES_ORIGIN = 'https://mrmahbubur.github.io';
+export const GITHUB_PAGES_BASE_PATH = '/Camellia-Shop/';
+export const GITHUB_PAGES_CANONICAL_BASE = 'https://mrmahbubur.github.io/Camellia-Shop/';
 
-export const DEFAULT_OG_IMAGE_PATH = 'images/camellia-og-showcase.jpg';
+export const ORGANIZATION_SAME_AS: string[] = [
+  'https://gravatar.com/mrxshahin',
+  'https://github.com/mrmahbubur/Camellia-Shop'
+];
+
+export const DEFAULT_SEO_TITLE = 'Camellia Shop | Curated Deals from Top Partner Stores';
+
+export const DEFAULT_SEO_DESCRIPTION = `Browse ${CATALOG_PRODUCT_COUNT.toLocaleString(
+  'en-US'
+)}+ tech, watch, skincare, jewelry & fashion products from Amazon, AliExpress, Shopz BD, Star Tech and more. Compare and shop smarter.`;
+
+export const DEFAULT_OG_IMAGE_PATH = 'og-image.jpg';
+export const DEFAULT_OG_IMAGE_WIDTH = '1200';
+export const DEFAULT_OG_IMAGE_HEIGHT = '630';
 
 export const DEFAULT_OG_IMAGE_ALT =
-  'Camellia Shop curated electronics, smartwatches, skincare, fashion, jewelry, and partner store catalog';
+  'Camellia Shop curated deals across tech, smartwatches, skincare, jewelry, and fashion from top partner stores';
 
 export interface OnlineStoreSchemaOptions {
   baseUrl?: string;
@@ -23,6 +58,18 @@ export interface ResolveOriginOptions {
   expressProtocol?: string;
   appUrl?: string;
 }
+
+export type ParsedAppRoute =
+  | { kind: 'home'; page: number }
+  | { kind: 'category'; slug: string; category: Exclude<ProductCategory, 'All Departments (Mega Store)'>; page: number }
+  | { kind: 'store'; slug: string; store: PartnerStoreOrigin; page: number }
+  | { kind: 'brand'; slug: string; brand: string; page: number }
+  | { kind: 'collection'; slug: string }
+  | { kind: 'guide'; slug: string }
+  | { kind: 'guides-index' }
+  | { kind: 'product'; slug: string; productId: string }
+  | { kind: 'trust'; slug: TrustPageSlug }
+  | { kind: 'not-found'; rawPath: string };
 
 function normalizeBaseUrl(raw?: string): string {
   const trimmed = (raw || '').trim();
@@ -245,9 +292,6 @@ export function resolveRequestOrigin(
 
   const requestOrigin = `${protoCandidate}://${normalizedAuthority}/`;
 
-  // When requests come over local loopback (e.g., proxy healthchecks or local dev),
-  // prefer explicitly configured APP_URL if available; for public domains/proxies,
-  // honor the validated incoming host & protocol headers.
   if (loopback && envOrigin) {
     return envOrigin;
   }
@@ -255,12 +299,213 @@ export function resolveRequestOrigin(
   return requestOrigin;
 }
 
-function resolveImageUrlForBase(baseUrl: string): string {
-  if (!baseUrl) return `./${DEFAULT_OG_IMAGE_PATH}`;
+export function resolveRuntimeBasePath(pathname?: string): string {
+  const pathToCheck =
+    pathname ??
+    (typeof window !== 'undefined' ? window.location.pathname : '');
+  if (/^\/Camellia-Shop(\/|$)/i.test(pathToCheck)) {
+    return GITHUB_PAGES_BASE_PATH;
+  }
+  const viteBase =
+    typeof import.meta !== 'undefined' &&
+    (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.BASE_URL;
+  if (viteBase && viteBase.startsWith('/') && viteBase !== './') {
+    return viteBase.endsWith('/') ? viteBase : `${viteBase}/`;
+  }
+  return '/';
+}
+
+export function buildAppRouteHref(
+  routePath: string,
+  options: { basePath?: string; page?: number; query?: string } = {}
+): string {
+  const basePath = options.basePath ?? resolveRuntimeBasePath();
+  const normalizedBase = basePath.endsWith('/') ? basePath : `${basePath}/`;
+  const cleanRoute = routePath.replace(/^\/+/, '');
+  const fullPath = cleanRoute
+    ? `${normalizedBase}${cleanRoute.endsWith('/') ? cleanRoute : `${cleanRoute}/`}`
+    : normalizedBase;
+
+  const params = new URLSearchParams();
+  if (options.page && options.page > 1) {
+    params.set('page', String(options.page));
+  }
+  if (options.query && options.query.trim()) {
+    params.set('q', options.query.trim());
+  }
+  const qs = params.toString();
+  return qs ? `${fullPath}?${qs}` : fullPath;
+}
+
+export function buildPublicAssetHref(assetPath: string, basePath?: string): string {
+  const base = basePath ?? resolveRuntimeBasePath();
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  return `${normalizedBase}${assetPath.replace(/^\.?\//, '')}`;
+}
+
+export function stripBasePath(pathname: string, explicitBase?: string): string {
+  const clean = pathname || '/';
+  const candidateBases = [explicitBase, GITHUB_PAGES_BASE_PATH, '/Camellia-Shop']
+    .filter((b): b is string => Boolean(b && b !== '/'))
+    .map((b) => b.replace(/\/+$/, ''));
+
+  for (const base of candidateBases) {
+    if (clean.toLowerCase() === base.toLowerCase()) {
+      return '/';
+    }
+    if (clean.toLowerCase().startsWith(`${base.toLowerCase()}/`)) {
+      return clean.slice(base.length) || '/';
+    }
+  }
+  return clean.startsWith('/') ? clean : `/${clean}`;
+}
+
+const BRAND_BY_SLUG_CACHE = (() => {
+  const map = new Map<string, string>();
+  for (const entry of getAllBrandSeoEntries()) {
+    map.set(entry.slug, entry.brand);
+  }
+  return map;
+})();
+
+const KNOWN_RECORD_IDS = new Set(BUNDLED_CATALOG_RECORDS.map((r) => r.id.toLowerCase()));
+
+export function parsePageNumberFromSearch(search: string): number {
+  if (!search) return 1;
   try {
-    return new URL(DEFAULT_OG_IMAGE_PATH, baseUrl).toString();
+    const params = new URLSearchParams(search.startsWith('?') ? search : `?${search}`);
+    const raw = Number(params.get('page'));
+    if (Number.isInteger(raw) && raw >= 1 && raw <= 500) {
+      return raw;
+    }
   } catch {
-    return `${baseUrl.replace(/\/+$/, '')}/${DEFAULT_OG_IMAGE_PATH}`;
+    // Ignore invalid query strings
+  }
+  return 1;
+}
+
+export function parseRouteFromLocation(
+  pathname: string,
+  search = '',
+  explicitBase?: string
+): ParsedAppRoute {
+  const stripped = stripBasePath(pathname, explicitBase)
+    .replace(/\/index\.html$/i, '')
+    .replace(/^\/+|\/+$/g, '');
+  const pageMatch = stripped.match(/^(.*?)\/page\/(\d+)$/i);
+  const pathWithoutPage = pageMatch ? pageMatch[1] : stripped;
+  const pageFromPath = pageMatch ? Math.max(1, Number(pageMatch[2]) || 1) : 1;
+  const page = Math.max(pageFromPath, parsePageNumberFromSearch(search));
+
+  if (!pathWithoutPage) {
+    return { kind: 'home', page };
+  }
+
+  const segments = pathWithoutPage.split('/').filter(Boolean);
+  if (segments.length === 1) {
+    const single = segments[0].toLowerCase();
+    if (single === 'page' && /^\d+$/.test(segments[1] || '')) {
+      return { kind: 'home', page };
+    }
+    if (
+      single === 'about' ||
+      single === 'contact' ||
+      single === 'privacy' ||
+      single === 'terms' ||
+      single === 'affiliate-disclosure'
+    ) {
+      return { kind: 'trust', slug: single as TrustPageSlug };
+    }
+    if (single === 'guides') {
+      return { kind: 'guides-index' };
+    }
+    if (single === '404' || single === '404.html') {
+      return { kind: 'not-found', rawPath: pathname };
+    }
+  }
+
+  if (segments.length >= 2) {
+    const [prefix, slugRaw] = segments;
+    const slug = slugRaw.toLowerCase();
+
+    if (prefix === 'category') {
+      const cat = getCategorySeoEntry(slug);
+      if (cat) {
+        return { kind: 'category', slug: cat.slug, category: cat.category, page };
+      }
+    }
+
+    if (prefix === 'store') {
+      const st = getStoreSeoEntry(slug);
+      if (st) {
+        return { kind: 'store', slug: st.slug, store: st.store, page };
+      }
+    }
+
+    if (prefix === 'brand') {
+      const brand = BRAND_BY_SLUG_CACHE.get(slug);
+      if (brand) {
+        return { kind: 'brand', slug, brand, page };
+      }
+    }
+
+    if (prefix === 'collection') {
+      const col = COLLECTION_SEO_ENTRIES.find((c) => c.slug === slug);
+      if (col) {
+        return { kind: 'collection', slug: col.slug };
+      }
+    }
+
+    if (prefix === 'guide') {
+      const guide = BUYING_GUIDE_ENTRIES.find((g) => g.slug === slug);
+      if (guide) {
+        return { kind: 'guide', slug: guide.slug };
+      }
+    }
+
+    if (prefix === 'product') {
+      const extractedId = extractProductIdFromSlug(slug);
+      if (KNOWN_RECORD_IDS.has(extractedId)) {
+        return { kind: 'product', slug, productId: extractedId };
+      }
+      const exactMatch = BUNDLED_CATALOG_RECORDS.find(
+        (r) => getProductSlug(r) === slug || r.id.toLowerCase() === slug
+      );
+      if (exactMatch) {
+        return { kind: 'product', slug: getProductSlug(exactMatch), productId: exactMatch.id };
+      }
+      return { kind: 'product', slug, productId: extractedId };
+    }
+  }
+
+  return { kind: 'not-found', rawPath: pathname };
+}
+
+export function restoreGitHubPagesRedirectPath(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const url = new URL(window.location.href);
+    const redirectParam = url.searchParams.get('p');
+    if (redirectParam && redirectParam.startsWith('/')) {
+      window.history.replaceState(null, '', redirectParam);
+      return;
+    }
+    const stored = window.sessionStorage?.getItem('camellia_gh_redirect');
+    if (stored && stored.startsWith('/')) {
+      window.sessionStorage.removeItem('camellia_gh_redirect');
+      window.history.replaceState(null, '', stored);
+    }
+  } catch {
+    // Ignore history/storage access restrictions
+  }
+}
+
+function resolveImageUrlForBase(baseUrl: string, imagePath = DEFAULT_OG_IMAGE_PATH): string {
+  if (!baseUrl) return `./${imagePath}`;
+  try {
+    return new URL(imagePath, baseUrl).toString();
+  } catch {
+    return `${baseUrl.replace(/\/+$/, '')}/${imagePath}`;
   }
 }
 
@@ -278,7 +523,7 @@ export function buildOnlineStoreSchema(options: OnlineStoreSchemaOptions = {}) {
     alternateName: `${name} Partner Catalog`,
     description,
     image: imageUrl,
-    currenciesAccepted: 'USD, BDT, EUR, GBP, INR, AED, SGD, AUD',
+    currenciesAccepted: 'USD, BDT, EUR, GBP, INR',
     areaServed: ['BD', 'US', 'GB', 'EU', 'IN', 'AE', 'SG', 'AU'],
     knowsAbout: [
       'Workspace Electronics',
@@ -287,7 +532,8 @@ export function buildOnlineStoreSchema(options: OnlineStoreSchemaOptions = {}) {
       'Audio Gear',
       'Skincare',
       'Jewelry & Fashion',
-      'Toys & Home Appliances'
+      'Kids & Baby Apparel',
+      'Home Appliances'
     ],
     potentialAction: {
       '@type': 'SearchAction',
@@ -305,6 +551,150 @@ export function buildOnlineStoreSchema(options: OnlineStoreSchemaOptions = {}) {
   }
 
   return schema;
+}
+
+export function buildWebSiteSchema(canonicalBaseUrl = GITHUB_PAGES_CANONICAL_BASE, name = 'Camellia Shop') {
+  const baseUrl = normalizeBaseUrl(canonicalBaseUrl) || GITHUB_PAGES_CANONICAL_BASE;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${baseUrl}#website`,
+    name,
+    url: baseUrl,
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: `${baseUrl}?q={search_term_string}`
+      },
+      'query-input': 'required name=search_term_string'
+    }
+  };
+}
+
+export function buildOrganizationSchema(
+  canonicalBaseUrl = GITHUB_PAGES_CANONICAL_BASE,
+  name = 'Camellia Shop'
+) {
+  const baseUrl = normalizeBaseUrl(canonicalBaseUrl) || GITHUB_PAGES_CANONICAL_BASE;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': `${baseUrl}#organization`,
+    name,
+    url: baseUrl,
+    logo: resolveImageUrlForBase(baseUrl, 'icon-192x192.png'),
+    sameAs: ORGANIZATION_SAME_AS
+  };
+}
+
+export function buildBreadcrumbListSchema(
+  crumbs: Array<{ name: string; url: string }>
+) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((crumb, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: crumb.name,
+      item: crumb.url
+    }))
+  };
+}
+
+export function buildItemListSchema(options: {
+  name: string;
+  url: string;
+  items: Array<{ name: string; url: string; image?: string }>;
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: options.name,
+    url: options.url,
+    numberOfItems: options.items.length,
+    itemListElement: options.items.slice(0, 24).map((entry, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: entry.name,
+      url: entry.url,
+      ...(entry.image ? { image: entry.image } : {})
+    }))
+  };
+}
+
+export function buildFaqPageSchema(faqs: FaqItem[] = HOMEPAGE_FAQS) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer
+      }
+    }))
+  };
+}
+
+export function buildProductSchema(options: {
+  title: string;
+  description?: string;
+  brand?: string;
+  image?: string;
+  pageUrl: string;
+  affiliateUrl?: string;
+  price?: number;
+  nativePrice?: number;
+  nativeCurrency?: string;
+}) {
+  const cleanDescription = (options.description || '').trim();
+  const cleanBrand = (options.brand || '').trim();
+  const cleanImage = (options.image || '').trim();
+  const hasBdt = options.nativeCurrency === 'BDT' && typeof options.nativePrice === 'number' && options.nativePrice > 0;
+  const hasUsd = typeof options.price === 'number' && options.price > 0;
+  const offerPrice = hasBdt ? options.nativePrice : hasUsd ? options.price : undefined;
+  const offerCurrency = hasBdt ? 'BDT' : hasUsd ? 'USD' : undefined;
+
+  const productSchema: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: options.title,
+    url: options.pageUrl
+  };
+
+  if (cleanImage) {
+    productSchema.image = cleanImage;
+  }
+  if (cleanDescription) {
+    productSchema.description = cleanDescription;
+  }
+  if (cleanBrand) {
+    productSchema.brand = {
+      '@type': 'Brand',
+      name: cleanBrand
+    };
+  }
+
+  // Only include Offer fields backed by real catalog data; never fabricate aggregateRating or reviews
+  if (offerPrice !== undefined && offerCurrency) {
+    productSchema.offers = {
+      '@type': 'Offer',
+      url: options.affiliateUrl || options.pageUrl,
+      price: Number(offerPrice.toFixed(2)),
+      priceCurrency: offerCurrency,
+      availability: 'https://schema.org/InStock'
+    };
+  } else if (options.affiliateUrl) {
+    productSchema.offers = {
+      '@type': 'Offer',
+      url: options.affiliateUrl
+    };
+  }
+
+  return productSchema;
 }
 
 function escapeHtmlAttr(val: string): string {
@@ -329,30 +719,80 @@ function upsertHeadMeta(
   return html.replace('</head>', `    ${tag}\n  </head>`);
 }
 
+function upsertHeadLink(
+  html: string,
+  relValue: string,
+  hrefValue: string,
+  hreflangValue?: string
+): string {
+  const attrs = hreflangValue
+    ? `rel="${relValue}" hreflang="${escapeHtmlAttr(hreflangValue)}" href="${escapeHtmlAttr(hrefValue)}"`
+    : `rel="${relValue}" href="${escapeHtmlAttr(hrefValue)}"`;
+  const tag = `<link ${attrs} />`;
+  const pattern = hreflangValue
+    ? new RegExp(
+        `<link\\b[^>]*\\brel=["']${relValue}["'][^>]*\\bhreflang=["']${hreflangValue}["'][^>]*>`,
+        'i'
+      )
+    : new RegExp(`<link\\b[^>]*\\brel=["']${relValue}["'][^>]*>`, 'i');
+  if (pattern.test(html)) {
+    return html.replace(pattern, tag);
+  }
+  return html.replace('</head>', `    ${tag}\n  </head>`);
+}
+
+function upsertHeadJsonLd(html: string, scriptId: string, schemaObject: unknown): string {
+  const schemaJson = JSON.stringify(schemaObject, null, 2)
+    .split('\n')
+    .map((line, index) => (index === 0 ? line : `      ${line}`))
+    .join('\n');
+  const scriptPattern = new RegExp(
+    `<script[^>]+id=["']${scriptId}["'][^>]*>[\\s\\S]*?<\\/script>`,
+    'i'
+  );
+  const scriptTag = `<script id="${scriptId}" type="application/ld+json">\n      ${schemaJson}\n    </script>`;
+  if (scriptPattern.test(html)) {
+    return html.replace(scriptPattern, scriptTag);
+  }
+  return html.replace('</head>', `    ${scriptTag}\n  </head>`);
+}
+
 export function injectSeoMetadataIntoHtml(
   html: string,
   canonicalBaseUrl: string,
-  options: Omit<OnlineStoreSchemaOptions, 'baseUrl'> = {}
+  options: Omit<OnlineStoreSchemaOptions, 'baseUrl'> & {
+    title?: string;
+    robots?: string;
+    siteRootUrl?: string;
+    ogImage?: string;
+    clearDynamicSchemas?: boolean;
+    extraSchemas?: Array<{ id: string; data: unknown }>;
+  } = {}
 ): string {
   const baseUrl = normalizeBaseUrl(canonicalBaseUrl);
   if (!baseUrl) return html;
+  const siteRoot = normalizeBaseUrl(options.siteRootUrl) || baseUrl;
 
-  const escapedAttr = escapeHtmlAttr(baseUrl);
-  const absoluteImageUrl = resolveImageUrlForBase(baseUrl);
+  const title = (options.title || DEFAULT_SEO_TITLE).trim() || DEFAULT_SEO_TITLE;
+  const absoluteImageUrl = (options.ogImage || '').trim() || resolveImageUrlForBase(siteRoot);
   const metaDescription = (options.description || DEFAULT_SEO_DESCRIPTION).trim() || DEFAULT_SEO_DESCRIPTION;
+  const robots = options.robots || 'index, follow, max-image-preview:large, max-snippet:-1';
 
   let updated = html;
 
-  const canonicalTag = `<link rel="canonical" href="${escapedAttr}" />`;
-  if (/<link\b[^>]*\brel=["']canonical["'][^>]*>/i.test(updated)) {
-    updated = updated.replace(/<link\b[^>]*\brel=["']canonical["'][^>]*>/i, canonicalTag);
-  } else {
-    updated = updated.replace('</head>', `    ${canonicalTag}\n  </head>`);
+  if (/<title>[\s\S]*?<\/title>/i.test(updated)) {
+    updated = updated.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtmlAttr(title)}</title>`);
   }
 
-  updated = upsertHeadMeta(updated, 'name', 'robots', 'index, follow, max-image-preview:large, max-snippet:-1');
+  updated = upsertHeadLink(updated, 'canonical', baseUrl);
+  updated = upsertHeadLink(updated, 'alternate', baseUrl, 'en');
+  updated = upsertHeadLink(updated, 'alternate', baseUrl, 'x-default');
+
+  updated = upsertHeadMeta(updated, 'name', 'robots', robots);
   updated = upsertHeadMeta(updated, 'name', 'description', metaDescription);
+  updated = upsertHeadMeta(updated, 'property', 'og:title', title);
   updated = upsertHeadMeta(updated, 'property', 'og:description', metaDescription);
+  updated = upsertHeadMeta(updated, 'name', 'twitter:title', title);
   updated = upsertHeadMeta(updated, 'name', 'twitter:description', metaDescription);
   updated = upsertHeadMeta(updated, 'property', 'og:url', baseUrl);
   updated = upsertHeadMeta(updated, 'property', 'og:image', absoluteImageUrl);
@@ -360,44 +800,64 @@ export function injectSeoMetadataIntoHtml(
     updated = upsertHeadMeta(updated, 'property', 'og:image:secure_url', absoluteImageUrl);
   }
   updated = upsertHeadMeta(updated, 'property', 'og:image:type', 'image/jpeg');
-  updated = upsertHeadMeta(updated, 'property', 'og:image:width', '1376');
-  updated = upsertHeadMeta(updated, 'property', 'og:image:height', '768');
+  updated = upsertHeadMeta(updated, 'property', 'og:image:width', DEFAULT_OG_IMAGE_WIDTH);
+  updated = upsertHeadMeta(updated, 'property', 'og:image:height', DEFAULT_OG_IMAGE_HEIGHT);
   updated = upsertHeadMeta(updated, 'property', 'og:image:alt', DEFAULT_OG_IMAGE_ALT);
   updated = upsertHeadMeta(updated, 'name', 'twitter:image', absoluteImageUrl);
   updated = upsertHeadMeta(updated, 'name', 'twitter:image:alt', DEFAULT_OG_IMAGE_ALT);
 
-  const schemaJson = JSON.stringify(
+  updated = upsertHeadJsonLd(
+    updated,
+    'camellia-onlinestore-schema',
     buildOnlineStoreSchema({
-      baseUrl,
+      baseUrl: siteRoot,
       name: options.name,
-      description: metaDescription
-    }),
-    null,
-    2
-  )
-    .split('\n')
-    .map((line, index) => (index === 0 ? line : `      ${line}`))
-    .join('\n');
+      description: options.siteRootUrl ? DEFAULT_SEO_DESCRIPTION : metaDescription
+    })
+  );
+  updated = upsertHeadJsonLd(
+    updated,
+    'camellia-website-schema',
+    buildWebSiteSchema(siteRoot, options.name || 'Camellia Shop')
+  );
+  updated = upsertHeadJsonLd(
+    updated,
+    'camellia-organization-schema',
+    buildOrganizationSchema(siteRoot, options.name || 'Camellia Shop')
+  );
 
-  const schemaScriptPattern =
-    /<script[^>]+id=["']camellia-onlinestore-schema["'][^>]*>[\s\S]*?<\/script>/i;
-  const schemaScript = `<script id="camellia-onlinestore-schema" type="application/ld+json">\n      ${schemaJson}\n    </script>`;
+  if (options.clearDynamicSchemas) {
+    const providedIds = new Set((options.extraSchemas || []).map((s) => s.id));
+    for (const dynId of [
+      'camellia-breadcrumb-schema',
+      'camellia-itemlist-schema',
+      'camellia-product-schema',
+      'camellia-faq-schema'
+    ]) {
+      if (!providedIds.has(dynId)) {
+        updated = updated.replace(
+          new RegExp(`\\s*<script[^>]+id=["']${dynId}["'][^>]*>[\\s\\S]*?<\\/script>`, 'gi'),
+          ''
+        );
+      }
+    }
+  }
 
-  if (schemaScriptPattern.test(updated)) {
-    updated = updated.replace(schemaScriptPattern, schemaScript);
-  } else {
-    updated = updated.replace('</head>', `    ${schemaScript}\n  </head>`);
+  if (options.extraSchemas) {
+    for (const extra of options.extraSchemas) {
+      updated = upsertHeadJsonLd(updated, extra.id, extra.data);
+    }
   }
 
   return updated;
 }
 
-export function buildRobotsTxt(canonicalBaseUrl?: string): string {
+export function buildRobotsTxt(canonicalBaseUrl = GITHUB_PAGES_CANONICAL_BASE): string {
   const baseUrl = normalizeBaseUrl(canonicalBaseUrl);
-  const lines = ['User-agent: *', 'Allow: /', 'Disallow: /api/'];
+  const lines = ['User-agent: *', 'Allow: /', 'Disallow: /api/', 'Disallow: /api/internal/'];
   if (baseUrl) {
     try {
-      const sitemapUrl = new URL('sitemap.xml', baseUrl).toString();
+      const sitemapUrl = new URL('sitemap.xml', baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`).toString();
       lines.push(`Sitemap: ${sitemapUrl}`);
     } catch {
       // Omit invalid sitemap URL
@@ -406,18 +866,101 @@ export function buildRobotsTxt(canonicalBaseUrl?: string): string {
   return `${lines.join('\n')}\n`;
 }
 
-export function buildSitemapXml(canonicalBaseUrl: string): string {
-  const baseUrl = normalizeBaseUrl(canonicalBaseUrl);
-  const loc = escapeHtmlAttr(baseUrl || '/');
+export interface SitemapUrlEntry {
+  loc: string;
+  lastmod: string;
+  changefreq: 'daily' | 'weekly' | 'monthly';
+  priority: string;
+}
+
+export function buildAllSitemapEntries(
+  canonicalBaseUrl = GITHUB_PAGES_CANONICAL_BASE
+): SitemapUrlEntry[] {
+  const base = normalizeBaseUrl(canonicalBaseUrl) || GITHUB_PAGES_CANONICAL_BASE;
+  const root = base.endsWith('/') ? base : `${base}/`;
+  const seen = new Set<string>();
+  const entries: SitemapUrlEntry[] = [];
+
+  const add = (
+    relativePath: string,
+    changefreq: SitemapUrlEntry['changefreq'],
+    priority: string
+  ) => {
+    const cleanRel = relativePath.replace(/^\/+/, '');
+    const fullLoc = cleanRel
+      ? `${root}${cleanRel.endsWith('/') ? cleanRel : `${cleanRel}/`}`
+      : root;
+    if (seen.has(fullLoc)) return;
+    seen.add(fullLoc);
+    entries.push({
+      loc: fullLoc,
+      lastmod: LAST_UPDATED_ISO,
+      changefreq,
+      priority
+    });
+  };
+
+  // Homepage
+  add('', 'daily', '1.0');
+
+  // Category pages
+  for (const cat of CATEGORY_SEO_ENTRIES) {
+    add(`category/${cat.slug}`, 'daily', '0.9');
+  }
+
+  // Partner store pages
+  for (const st of STORE_SEO_ENTRIES) {
+    add(`store/${st.slug}`, 'daily', '0.9');
+  }
+
+  // Collections & Guides
+  for (const col of COLLECTION_SEO_ENTRIES) {
+    add(`collection/${col.slug}`, 'weekly', '0.8');
+  }
+  add('guides', 'weekly', '0.8');
+  for (const guide of BUYING_GUIDE_ENTRIES) {
+    add(`guide/${guide.slug}`, 'weekly', '0.8');
+  }
+
+  // Brand pages
+  for (const br of getAllBrandSeoEntries()) {
+    add(`brand/${br.slug}`, 'weekly', '0.7');
+  }
+
+  // Product detail pages (all real products in catalog; excludes search/filter/sort URLs)
+  for (const record of BUNDLED_CATALOG_RECORDS) {
+    add(`product/${getProductSlug(record)}`, 'weekly', '0.6');
+  }
+
+  // Trust & disclosure pages
+  for (const trustSlug of Object.keys(TRUST_PAGE_ENTRIES) as TrustPageSlug[]) {
+    add(trustSlug, 'monthly', '0.5');
+  }
+
+  return entries;
+}
+
+export function buildSitemapXml(canonicalBaseUrl = GITHUB_PAGES_CANONICAL_BASE): string {
+  const entries = buildAllSitemapEntries(canonicalBaseUrl);
+  const urlXml = entries
+    .map((entry) =>
+      [
+        '  <url>',
+        `    <loc>${escapeHtmlAttr(entry.loc)}</loc>`,
+        `    <lastmod>${entry.lastmod}</lastmod>`,
+        `    <changefreq>${entry.changefreq}</changefreq>`,
+        `    <priority>${entry.priority}</priority>`,
+        '  </url>'
+      ].join('\n')
+    )
+    .join('\n');
+
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    '  <url>',
-    `    <loc>${loc}</loc>`,
-    '    <changefreq>daily</changefreq>',
-    '    <priority>1.0</priority>',
-    '  </url>',
-    '</urlset>'
+    urlXml,
+    '</urlset>',
+    ''
   ].join('\n');
 }
 
@@ -456,6 +999,20 @@ export function syncUrlSearchParam(query: string): void {
   }
 }
 
+export interface RouteSeoMetadataOptions {
+  siteName?: string;
+  title?: string;
+  description?: string;
+  canonicalUrl?: string;
+  searchQuery?: string;
+  noindex?: boolean;
+  page?: number;
+  ogType?: 'website' | 'product' | 'article';
+  ogImage?: string;
+  ogImageAlt?: string;
+  extraSchemas?: Array<{ id: string; data: unknown }>;
+}
+
 function upsertClientMeta(attrKey: 'name' | 'property', attrValue: string, content: string) {
   let el = document.querySelector<HTMLMetaElement>(`meta[${attrKey}="${attrValue}"]`);
   if (!el) {
@@ -466,60 +1023,167 @@ function upsertClientMeta(attrKey: 'name' | 'property', attrValue: string, conte
   el.setAttribute('content', content);
 }
 
-export function applyDynamicSeoMetadata(options: {
-  siteName?: string;
-  description?: string;
-  searchQuery?: string;
-}): void {
+function upsertClientLink(relValue: string, hrefValue: string, hreflangValue?: string) {
+  const selector = hreflangValue
+    ? `link[rel="${relValue}"][hreflang="${hreflangValue}"]`
+    : `link[rel="${relValue}"]:not([hreflang])`;
+  let el = document.querySelector<HTMLLinkElement>(selector);
+  if (!el) {
+    el = document.createElement('link');
+    el.setAttribute('rel', relValue);
+    if (hreflangValue) el.setAttribute('hreflang', hreflangValue);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('href', hrefValue);
+}
+
+function upsertClientJsonLd(scriptId: string, schemaObject: unknown | null) {
+  const existing = document.getElementById(scriptId) as HTMLScriptElement | null;
+  if (!schemaObject) {
+    if (existing) existing.remove();
+    return;
+  }
+  const serialized = JSON.stringify(schemaObject);
+  if (existing) {
+    if (existing.textContent !== serialized) {
+      existing.textContent = serialized;
+    }
+    return;
+  }
+  const el = document.createElement('script');
+  el.id = scriptId;
+  el.type = 'application/ld+json';
+  el.textContent = serialized;
+  document.head.appendChild(el);
+}
+
+export function buildCategorySeoMeta(category: string, count: number): {
+  title: string;
+  description: string;
+} {
+  const entry = getCategorySeoEntry(category);
+  const label = entry?.shortLabel || category;
+  const titleCandidate = `${label} Deals | Camellia Shop`;
+  const title = titleCandidate.length <= 60 ? titleCandidate : `${label.slice(0, 42).trim()} | Camellia Shop`;
+  const description = `Compare ${count}+ ${label.toLowerCase()} products from top partner stores. Prices in USD, EUR, GBP, BDT & INR.`;
+  return { title, description: description.slice(0, 155) };
+}
+
+export function buildBrandSeoMeta(brand: string, count: number): {
+  title: string;
+  description: string;
+} {
+  const titleCandidate = `${brand} Products & Deals | Camellia Shop`;
+  const title = titleCandidate.length <= 60 ? titleCandidate : `${brand.slice(0, 34).trim()} Deals | Camellia Shop`;
+  const description = `Browse ${count}+ curated ${brand} products across partner stores. Compare specs and prices in USD, EUR, GBP, BDT & INR.`;
+  return { title, description: description.slice(0, 155) };
+}
+
+export function buildStoreSeoMeta(store: PartnerStoreOrigin, count: number): {
+  title: string;
+  description: string;
+} {
+  const title = `${store} Picks | Camellia Shop`;
+  const description = `Compare ${count}+ curated ${store} deals and specs on Camellia Shop. Direct official ${store} partner checkout.`;
+  return { title: title.slice(0, 60), description: description.slice(0, 155) };
+}
+
+export function buildProductSeoMeta(product: {
+  title: string;
+  brand?: string;
+  originStore: PartnerStoreOrigin;
+  category: string;
+}): { title: string; description: string } {
+  const rawTitle = `${product.title} | Camellia Shop`;
+  const title =
+    rawTitle.length <= 60
+      ? rawTitle
+      : `${product.title.slice(0, 42).trim()} | Camellia Shop`;
+  const brandPrefix = product.brand ? `${product.brand} ` : '';
+  const description = `Compare ${brandPrefix}${product.title} specs in ${product.category} with direct checkout on ${product.originStore}.`.slice(
+    0,
+    155
+  );
+  return { title, description };
+}
+
+export function applyDynamicSeoMetadata(options: RouteSeoMetadataOptions): void {
   if (typeof document === 'undefined' || typeof window === 'undefined') return;
 
-  const baseUrl = `${window.location.origin}${window.location.pathname}`;
+  const basePath = resolveRuntimeBasePath(window.location.pathname);
+  const rootUrl = `${window.location.origin}${basePath}`;
+  const pathUrl = `${window.location.origin}${window.location.pathname}`;
+  const page = options.page && options.page > 1 ? options.page : 1;
+  const canonicalUrl =
+    options.canonicalUrl ||
+    (page > 1 ? `${pathUrl}?page=${page}` : pathUrl);
+
   const siteName = (options.siteName || 'Camellia Shop').trim() || 'Camellia Shop';
   const description = (options.description || DEFAULT_SEO_DESCRIPTION).trim() || DEFAULT_SEO_DESCRIPTION;
   const activeSearch = (options.searchQuery || '').trim();
-  const nextTitle = activeSearch ? `Search: ${activeSearch} | ${siteName}` : DEFAULT_SEO_TITLE;
-  const absoluteImageUrl = resolveImageUrlForBase(baseUrl);
+  const nextTitle = activeSearch
+    ? `Search: ${activeSearch} | ${siteName}`.slice(0, 60)
+    : options.title || DEFAULT_SEO_TITLE;
+
+  const absoluteImageUrl = options.ogImage || resolveImageUrlForBase(rootUrl);
+  const robotsContent =
+    options.noindex || activeSearch
+      ? 'noindex, follow, max-image-preview:large'
+      : 'index, follow, max-image-preview:large, max-snippet:-1';
 
   document.title = nextTitle;
 
-  let canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-  if (!canonicalLink) {
-    canonicalLink = document.createElement('link');
-    canonicalLink.setAttribute('rel', 'canonical');
-    document.head.appendChild(canonicalLink);
-  }
-  canonicalLink.setAttribute('href', baseUrl);
+  upsertClientLink('canonical', canonicalUrl);
+  upsertClientLink('alternate', canonicalUrl, 'en');
+  upsertClientLink('alternate', canonicalUrl, 'x-default');
 
+  upsertClientMeta('name', 'robots', robotsContent);
   upsertClientMeta('name', 'description', description);
-  upsertClientMeta('property', 'og:url', baseUrl);
+  upsertClientMeta('property', 'og:type', options.ogType || 'website');
+  upsertClientMeta('property', 'og:url', canonicalUrl);
   upsertClientMeta('property', 'og:title', nextTitle);
   upsertClientMeta('property', 'og:description', description);
   upsertClientMeta('property', 'og:image', absoluteImageUrl);
-  upsertClientMeta('property', 'og:image:alt', DEFAULT_OG_IMAGE_ALT);
+  upsertClientMeta('property', 'og:image:width', DEFAULT_OG_IMAGE_WIDTH);
+  upsertClientMeta('property', 'og:image:height', DEFAULT_OG_IMAGE_HEIGHT);
+  upsertClientMeta('property', 'og:image:alt', options.ogImageAlt || DEFAULT_OG_IMAGE_ALT);
   upsertClientMeta('name', 'twitter:title', nextTitle);
   upsertClientMeta('name', 'twitter:description', description);
   upsertClientMeta('name', 'twitter:image', absoluteImageUrl);
-  upsertClientMeta('name', 'twitter:image:alt', DEFAULT_OG_IMAGE_ALT);
+  upsertClientMeta('name', 'twitter:image:alt', options.ogImageAlt || DEFAULT_OG_IMAGE_ALT);
 
-  const schemaJson = JSON.stringify(
+  upsertClientJsonLd(
+    'camellia-onlinestore-schema',
     buildOnlineStoreSchema({
-      baseUrl,
+      baseUrl: rootUrl,
       name: siteName,
-      description
+      description: DEFAULT_SEO_DESCRIPTION
     })
   );
+  upsertClientJsonLd('camellia-website-schema', buildWebSiteSchema(rootUrl, siteName));
+  upsertClientJsonLd('camellia-organization-schema', buildOrganizationSchema(rootUrl, siteName));
 
-  let schemaScript = document.getElementById('camellia-onlinestore-schema') as HTMLScriptElement | null;
-  if (!schemaScript) {
-    schemaScript = document.querySelector<HTMLScriptElement>('script[type="application/ld+json"]');
+  const dynamicIds = [
+    'camellia-breadcrumb-schema',
+    'camellia-itemlist-schema',
+    'camellia-product-schema',
+    'camellia-faq-schema'
+  ];
+  const providedIds = new Set((options.extraSchemas || []).map((s) => s.id));
+  for (const dynId of dynamicIds) {
+    if (!providedIds.has(dynId)) {
+      upsertClientJsonLd(dynId, null);
+    }
   }
-  if (!schemaScript) {
-    schemaScript = document.createElement('script');
-    schemaScript.id = 'camellia-onlinestore-schema';
-    schemaScript.type = 'application/ld+json';
-    document.head.appendChild(schemaScript);
-  }
-  if (schemaScript.textContent !== schemaJson) {
-    schemaScript.textContent = schemaJson;
+  if (options.extraSchemas) {
+    for (const extra of options.extraSchemas) {
+      upsertClientJsonLd(extra.id, extra.data);
+    }
   }
 }
+
+export const SEO_META_CONSTANTS = {
+  catalogProductCount: CATALOG_PRODUCT_COUNT,
+  partnerStoreCount: PARTNER_STORE_COUNT,
+  activeCategoryCount: ACTIVE_CATEGORIES.length
+};

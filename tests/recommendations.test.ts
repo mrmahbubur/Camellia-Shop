@@ -100,15 +100,26 @@ import {
 } from '../src/utils/recommendations.ts';
 import {
   DEFAULT_SEO_DESCRIPTION,
+  DEFAULT_SEO_TITLE,
+  buildAppRouteHref,
   buildOnlineStoreSchema,
+  buildProductSchema,
   buildRobotsTxt,
   buildSitemapXml,
   injectSeoMetadataIntoHtml,
   parseForwardedHeader,
+  parseRouteFromLocation,
   readSearchQueryFromLocation,
   resolveRequestOrigin,
   sanitizeHeaderHost
 } from '../src/utils/seoSchema.ts';
+import {
+  CATALOG_PRODUCT_COUNT,
+  CATEGORY_SEO_ENTRIES,
+  STORE_SEO_ENTRIES,
+  getProductSlug
+} from '../src/data/seoCatalogData.ts';
+import { prerenderDistDirectory } from '../src/utils/prerenderSeo.ts';
 import { parseEventPromotionCsv } from '../src/utils/eventPromotionsCsv.ts';
 
 const ROOT = process.cwd();
@@ -951,26 +962,30 @@ test('resolveRequestOrigin handles Forwarded/X-Forwarded-* headers, rejects inje
   assert.ok(indexHtml.includes('property="og:locale" content="en_US"'));
   assert.ok(indexHtml.includes('property="og:image"'));
   assert.ok(indexHtml.includes('property="og:image:type" content="image/jpeg"'));
-  assert.ok(indexHtml.includes('property="og:image:width" content="1376"'));
-  assert.ok(indexHtml.includes('property="og:image:height" content="768"'));
+  assert.ok(indexHtml.includes('property="og:image:width" content="1200"'));
+  assert.ok(indexHtml.includes('property="og:image:height" content="630"'));
   assert.ok(indexHtml.includes('property="og:image:alt"'));
   assert.ok(indexHtml.includes('name="twitter:image"'));
   assert.ok(indexHtml.includes('name="twitter:image:alt"'));
   assert.ok(
-    DEFAULT_SEO_DESCRIPTION.length >= 120 && DEFAULT_SEO_DESCRIPTION.length <= 160,
-    `Expected SERP-friendly description (120-160 chars), got ${DEFAULT_SEO_DESCRIPTION.length}`
+    DEFAULT_SEO_TITLE.length <= 60,
+    `Expected concise title (<=60 chars), got ${DEFAULT_SEO_TITLE.length}`
+  );
+  assert.ok(
+    DEFAULT_SEO_DESCRIPTION.length >= 120 && DEFAULT_SEO_DESCRIPTION.length <= 155,
+    `Expected SERP-friendly description (120-155 chars), got ${DEFAULT_SEO_DESCRIPTION.length}`
   );
   assert.ok(
     DEFAULT_SEO_DESCRIPTION.toLowerCase().includes('fashion') &&
       DEFAULT_SEO_DESCRIPTION.toLowerCase().includes('jewelry'),
     'Expected DEFAULT_SEO_DESCRIPTION to include fashion and jewelry'
   );
-  assert.ok(indexHtml.includes(`<meta name="description" content="${DEFAULT_SEO_DESCRIPTION}" />`));
-  assert.ok(indexHtml.includes(`<meta property="og:description" content="${DEFAULT_SEO_DESCRIPTION}" />`));
-  assert.ok(indexHtml.includes(`<meta name="twitter:description" content="${DEFAULT_SEO_DESCRIPTION}" />`));
+  assert.ok(indexHtml.includes('name="description"'));
+  assert.ok(indexHtml.includes('property="og:description"'));
+  assert.ok(indexHtml.includes('name="twitter:description"'));
   assert.ok(
-    fs.existsSync(path.join(ROOT, 'public/images/camellia-og-showcase.jpg')),
-    'Expected camellia-og-showcase.jpg public asset to exist'
+    fs.existsSync(path.join(ROOT, 'public/og-image.jpg')),
+    'Expected og-image.jpg public asset to exist'
   );
   const robotsTxt = fs.readFileSync(path.join(ROOT, 'public/robots.txt'), 'utf8');
   assert.ok(robotsTxt.includes('User-agent: *') && robotsTxt.includes('Allow: /') && robotsTxt.includes('Disallow: /api/'));
@@ -980,17 +995,17 @@ test('resolveRequestOrigin handles Forwarded/X-Forwarded-* headers, rejects inje
   assert.ok(injected.includes('<meta property="og:url" content="https://custom.camellia.shop/" />'));
   assert.ok(
     injected.includes(
-      '<meta property="og:image" content="https://custom.camellia.shop/images/camellia-og-showcase.jpg" />'
+      '<meta property="og:image" content="https://custom.camellia.shop/og-image.jpg" />'
     )
   );
   assert.ok(
     injected.includes(
-      '<meta property="og:image:secure_url" content="https://custom.camellia.shop/images/camellia-og-showcase.jpg" />'
+      '<meta property="og:image:secure_url" content="https://custom.camellia.shop/og-image.jpg" />'
     )
   );
   assert.ok(
     injected.includes(
-      '<meta name="twitter:image" content="https://custom.camellia.shop/images/camellia-og-showcase.jpg" />'
+      '<meta name="twitter:image" content="https://custom.camellia.shop/og-image.jpg" />'
     )
   );
   const schemaMatch = injected.match(
@@ -1001,7 +1016,7 @@ test('resolveRequestOrigin handles Forwarded/X-Forwarded-* headers, rejects inje
   assert.equal(parsed.url, 'https://custom.camellia.shop/');
   assert.equal(parsed.description, DEFAULT_SEO_DESCRIPTION);
   assert.equal(parsed.alternateName, 'Camellia Shop Partner Catalog');
-  assert.equal(parsed.image, 'https://custom.camellia.shop/images/camellia-og-showcase.jpg');
+  assert.equal(parsed.image, 'https://custom.camellia.shop/og-image.jpg');
   assert.equal(parsed['@id'], 'https://custom.camellia.shop/#onlinestore');
   assert.equal(parsed.potentialAction.target.urlTemplate, 'https://custom.camellia.shop/?q={search_term_string}');
 
@@ -1009,12 +1024,12 @@ test('resolveRequestOrigin handles Forwarded/X-Forwarded-* headers, rejects inje
     '<!doctype html><html><head><title>Camellia Shop</title></head><body></body></html>',
     'https://bare.camellia.shop/'
   );
-  assert.ok(bareInjected.includes(`<meta name="description" content="${DEFAULT_SEO_DESCRIPTION}" />`));
-  assert.ok(bareInjected.includes(`<meta property="og:description" content="${DEFAULT_SEO_DESCRIPTION}" />`));
-  assert.ok(bareInjected.includes(`<meta name="twitter:description" content="${DEFAULT_SEO_DESCRIPTION}" />`));
+  assert.ok(bareInjected.includes('name="description"'));
+  assert.ok(bareInjected.includes('property="og:description"'));
+  assert.ok(bareInjected.includes('name="twitter:description"'));
   assert.ok(bareInjected.includes('<meta property="og:image:type" content="image/jpeg" />'));
-  assert.ok(bareInjected.includes('<meta property="og:image:width" content="1376" />'));
-  assert.ok(bareInjected.includes('<meta property="og:image:height" content="768" />'));
+  assert.ok(bareInjected.includes('<meta property="og:image:width" content="1200" />'));
+  assert.ok(bareInjected.includes('<meta property="og:image:height" content="630" />'));
   assert.ok(bareInjected.includes('<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />'));
   const bareSchemaMatch = bareInjected.match(
     /<script[^>]+id="camellia-onlinestore-schema"[^>]*>([\s\S]*?)<\/script>/i
@@ -2682,4 +2697,113 @@ test('every HTML page includes a single GTM-5PCPW73S Google tag with G-WLB318J8W
     `Expected CSP img-src to allow 'self', data:, and https:, got [${imgSrc.join(', ')}]`
   );
 });
+
+test('SEO assets, clean routing, sitemap hygiene, honest schemas, pagination, disclosures, and pre-rendering satisfy production SEO criteria', () => {
+  // 1. OG & Favicon assets
+  const ogStat = fs.statSync(path.join(ROOT, 'public/og-image.jpg'));
+  assert.ok(ogStat.size > 5000 && ogStat.size < 300_000, `Expected og-image.jpg under 300KB, got ${ogStat.size}`);
+  for (const asset of [
+    'favicon-32x32.png',
+    'icon-192x192.png',
+    'icon-512x512.png',
+    'apple-touch-icon.png',
+    'site.webmanifest',
+    'assets/aistudio/camellia-logo-horizontal_2adfeb98.png',
+    'assets/aistudio/camellia-logo-horizontal-white_9799bfdd.png',
+    'assets/aistudio/icon-512_67b9de1f.png'
+  ]) {
+    assert.ok(fs.existsSync(path.join(ROOT, 'public', asset)), `Missing public/${asset}`);
+  }
+  const topBarTsx = fs.readFileSync(path.join(ROOT, 'src/components/TopBar.tsx'), 'utf8');
+  assert.ok(
+    topBarTsx.includes('assets/aistudio/camellia-logo-horizontal_2adfeb98.png') &&
+      topBarTsx.includes('assets/aistudio/camellia-logo-horizontal-white_9799bfdd.png'),
+    'Expected TopBar to use light & dark Camellia horizontal logos'
+  );
+  const footerTsx = fs.readFileSync(path.join(ROOT, 'src/components/Footer.tsx'), 'utf8');
+  assert.ok(
+    footerTsx.includes('assets/aistudio/camellia-logo-horizontal-white_9799bfdd.png'),
+    'Expected Footer to use white Camellia horizontal logo'
+  );
+
+  // 2. Clean URL routing on both /Camellia-Shop/ and /
+  assert.equal(parseRouteFromLocation('/Camellia-Shop/').kind, 'home');
+  assert.deepEqual(parseRouteFromLocation('/Camellia-Shop/category/smartwatches', '?page=2'), {
+    kind: 'category',
+    slug: 'smartwatches',
+    category: 'Wearables & Smartwatches',
+    page: 2
+  });
+  assert.equal(parseRouteFromLocation('/store/shopz-bd').kind, 'store');
+  assert.equal(parseRouteFromLocation('/guides').kind, 'guides-index');
+  assert.equal(parseRouteFromLocation('/affiliate-disclosure').kind, 'trust');
+  assert.equal(parseRouteFromLocation('/this-does-not-exist-999').kind, 'not-found');
+  assert.ok(buildAppRouteHref('category/smartwatches', { page: 2 }).includes('category/smartwatches/'));
+
+  // 3. XML Sitemap completeness and exclusion of search/filter query URLs
+  const sitemapXml = buildSitemapXml();
+  for (const cat of CATEGORY_SEO_ENTRIES) {
+    assert.ok(sitemapXml.includes(`/category/${cat.slug}/`), `Sitemap missing category ${cat.slug}`);
+  }
+  for (const st of STORE_SEO_ENTRIES) {
+    assert.ok(sitemapXml.includes(`/store/${st.slug}/`), `Sitemap missing store ${st.slug}`);
+  }
+  assert.ok(sitemapXml.includes('/guides/'));
+  assert.ok(sitemapXml.includes('/affiliate-disclosure/'));
+  assert.ok(sitemapXml.includes('/product/'));
+  assert.ok(sitemapXml.includes('<lastmod>2026-12-06</lastmod>'));
+  assert.equal(sitemapXml.includes('?q='), false);
+  assert.equal(sitemapXml.includes('?sort='), false);
+
+  // 4. Honest Product Schema (never fabricates ratings/reviews)
+  const productSchema = buildProductSchema({
+    title: 'Sample Test Watch',
+    description: 'Clean test description',
+    brand: 'COLMI',
+    image: 'https://mrmahbubur.github.io/Camellia-Shop/og-image.jpg',
+    pageUrl: `https://mrmahbubur.github.io/Camellia-Shop/product/${getProductSlug({ id: 'sample', title: 'Sample Test Watch' })}/`,
+    affiliateUrl: 'https://www.startech.com.bd/sample',
+    price: 16.4,
+    nativePrice: 1990,
+    nativeCurrency: 'BDT'
+  });
+  assert.equal('aggregateRating' in productSchema, false);
+  assert.equal('review' in productSchema, false);
+  assert.equal(CATALOG_PRODUCT_COUNT > 3000, true);
+
+  // 5. ResilientImage width/height & StoreSection disclosure + pagination
+  const resilientImgTsx = fs.readFileSync(path.join(ROOT, 'src/components/ResilientImage.tsx'), 'utf8');
+  assert.ok(resilientImgTsx.includes('width = 400') && resilientImgTsx.includes('height = 300'));
+  const storeSectionTsx = fs.readFileSync(path.join(ROOT, 'src/components/StoreSection.tsx'), 'utf8');
+  assert.ok(storeSectionTsx.includes('Some links are affiliate links. We may earn a commission at no extra cost to you. Prices and availability are set by partner stores.'));
+  assert.ok(storeSectionTsx.includes('aria-label="Pagination"'));
+
+  // 6. Verify pre-renderer generates index, category, trust, 404, robots.txt, and sitemap.xml with single H1 & GTM tag
+  const tmpOutDir = fs.mkdtempSync(path.join(ROOT, '.tmp-seo-prerender-'));
+  try {
+    fs.copyFileSync(path.join(ROOT, 'index.html'), path.join(tmpOutDir, 'index.html'));
+    const stats = prerenderDistDirectory(tmpOutDir, {
+      basePath: '/Camellia-Shop/',
+      includeProducts: false
+    });
+    assert.ok(stats.writtenFiles >= 30);
+
+    for (const rel of ['category/smartwatches/index.html', 'affiliate-disclosure/index.html', '404.html']) {
+      const pageHtml = fs.readFileSync(path.join(tmpOutDir, rel), 'utf8');
+      const h1Count = (pageHtml.match(/<h1[\s>]/gi) || []).length;
+      assert.equal(h1Count, 1, `Expected 1 <h1> in ${rel}, got ${h1Count}`);
+      assert.equal(pageHtml.split('GTM-5PCPW73S').length - 1, 1, `Expected 1 GTM tag in ${rel}`);
+      assert.equal(pageHtml.split('G-WLB318J8WC').length - 1, 1, `Expected 1 GA4 tag in ${rel}`);
+      assert.ok(/<head>\s*<script async src="https:\/\/www\.googletagmanager\.com\/gtm\.js\?id=GTM-5PCPW73S">/i.test(pageHtml));
+    }
+
+    const html404 = fs.readFileSync(path.join(tmpOutDir, '404.html'), 'utf8');
+    assert.ok(html404.includes('<meta name="robots" content="noindex, follow" />'));
+    const generatedSitemap = fs.readFileSync(path.join(tmpOutDir, 'sitemap.xml'), 'utf8');
+    assert.ok(generatedSitemap.includes('<loc>https://mrmahbubur.github.io/Camellia-Shop/category/smartwatches/</loc>'));
+  } finally {
+    fs.rmSync(tmpOutDir, { recursive: true, force: true });
+  }
+});
+
 

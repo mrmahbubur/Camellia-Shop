@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /api/internal/
+Sitemap: https://mrmahbubur.github.io/Camellia-Shop/sitemap.xml
