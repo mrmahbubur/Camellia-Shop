@@ -757,6 +757,17 @@ function upsertHeadJsonLd(html: string, scriptId: string, schemaObject: unknown)
   return html.replace('</head>', `    ${scriptTag}\n  </head>`);
 }
 
+export function resolveGooglebotContent(robotsContent: string): string {
+  const normalized = (robotsContent || '').trim();
+  if (!normalized) {
+    return 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
+  }
+  if (/\bnoindex\b/i.test(normalized) || /\bnofollow\b/i.test(normalized)) {
+    return normalized;
+  }
+  return 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
+}
+
 export function injectSeoMetadataIntoHtml(
   html: string,
   canonicalBaseUrl: string,
@@ -788,9 +799,7 @@ export function injectSeoMetadataIntoHtml(
   updated = upsertHeadLink(updated, 'alternate', baseUrl, 'en');
   updated = upsertHeadLink(updated, 'alternate', baseUrl, 'x-default');
 
-  const googlebotContent = /^noindex\b/i.test(robots)
-    ? 'noindex, follow'
-    : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
+  const googlebotContent = resolveGooglebotContent(robots);
 
   updated = upsertHeadMeta(updated, 'name', 'robots', robots);
   updated = upsertHeadMeta(updated, 'name', 'googlebot', googlebotContent);
@@ -1142,9 +1151,7 @@ export function applyDynamicSeoMetadata(options: RouteSeoMetadataOptions): void 
   upsertClientLink('alternate', canonicalUrl, 'en');
   upsertClientLink('alternate', canonicalUrl, 'x-default');
 
-  const googlebotContent = /^noindex\b/i.test(robotsContent)
-    ? 'noindex, follow'
-    : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
+  const googlebotContent = resolveGooglebotContent(robotsContent);
 
   upsertClientMeta('name', 'robots', robotsContent);
   upsertClientMeta('name', 'googlebot', googlebotContent);

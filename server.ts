@@ -72,6 +72,7 @@ import {
   buildRobotsTxt,
   buildSitemapXml,
   injectSeoMetadataIntoHtml,
+  parseRouteFromLocation,
   resolveRequestOrigin
 } from './src/utils/seoSchema.ts';
 import { normalizeTenantId, resolveRequestTenantId } from './src/utils/apiClient.ts';
@@ -1255,7 +1256,18 @@ async function startServer() {
 
     const sendVerifiedIndex = async (_req: Request, res: Response) => {
       try {
-        let html = await fs.readFile(path.join(distDir, 'index.html'), 'utf-8');
+        const rawOriginalUrl = typeof _req.originalUrl === 'string' ? _req.originalUrl : '';
+        const queryIdx = rawOriginalUrl.indexOf('?');
+        const searchPart = queryIdx >= 0 ? rawOriginalUrl.slice(queryIdx) : '';
+        const parsedRoute = parseRouteFromLocation(_req.path || '/', searchPart);
+        const hasSearchQuery =
+          typeof _req.query.q === 'string' && _req.query.q.trim().length > 0;
+        const isNotFound = parsedRoute.kind === 'not-found';
+
+        const templateFile = isNotFound ? path.join(distDir, '404.html') : path.join(distDir, 'index.html');
+        let html = await fs
+          .readFile(templateFile, 'utf-8')
+          .catch(() => fs.readFile(path.join(distDir, 'index.html'), 'utf-8'));
         html = html.replace(oldMitgoPattern, '\n');
         if (!html.includes('370191ce-4227-4e0f-b2b1-7234b5a333b2')) {
           html = html.replace('</head>', `    ${mitgoTag}\n  </head>`);
@@ -1269,12 +1281,18 @@ async function startServer() {
         const tenantId = resolveTenantId(_req);
         const storefront = getTenantStorefront(db, tenantId);
         if (canonicalOrigin) {
+          const robotsDirective = isNotFound
+            ? 'noindex, follow'
+            : hasSearchQuery
+            ? 'noindex, follow, max-image-preview:large'
+            : undefined;
           html = injectSeoMetadataIntoHtml(html, canonicalOrigin, {
             name: storefront.siteName,
-            description: storefront.seoDescription
+            description: storefront.seoDescription,
+            robots: robotsDirective
           });
         }
-        res.type('html').send(html);
+        res.status(isNotFound ? 404 : 200).type('html').send(html);
       } catch {
         res.sendFile(path.join(distDir, 'index.html'));
       }

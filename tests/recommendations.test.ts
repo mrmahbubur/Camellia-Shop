@@ -110,6 +110,7 @@ import {
   parseForwardedHeader,
   parseRouteFromLocation,
   readSearchQueryFromLocation,
+  resolveGooglebotContent,
   resolveRequestOrigin,
   sanitizeHeaderHost
 } from '../src/utils/seoSchema.ts';
@@ -1031,6 +1032,22 @@ test('resolveRequestOrigin handles Forwarded/X-Forwarded-* headers, rejects inje
   assert.ok(bareInjected.includes('<meta property="og:image:width" content="1200" />'));
   assert.ok(bareInjected.includes('<meta property="og:image:height" content="630" />'));
   assert.ok(bareInjected.includes('<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />'));
+  assert.ok(
+    bareInjected.includes(
+      '<meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />'
+    )
+  );
+  assert.equal(resolveGooglebotContent('noindex, follow'), 'noindex, follow');
+  assert.equal(resolveGooglebotContent('noindex, nofollow'), 'noindex, nofollow');
+  assert.equal(
+    resolveGooglebotContent('noindex, follow, max-image-preview:large'),
+    'noindex, follow, max-image-preview:large'
+  );
+  const noindexInjected = injectSeoMetadataIntoHtml(indexHtml, 'https://custom.camellia.shop/search?q=watch', {
+    robots: 'noindex, nofollow'
+  });
+  assert.ok(noindexInjected.includes('<meta name="robots" content="noindex, nofollow" />'));
+  assert.ok(noindexInjected.includes('<meta name="googlebot" content="noindex, nofollow" />'));
   const bareSchemaMatch = bareInjected.match(
     /<script[^>]+id="camellia-onlinestore-schema"[^>]*>([\s\S]*?)<\/script>/i
   );
