@@ -2799,6 +2799,7 @@ test('SEO assets, clean routing, sitemap hygiene, honest schemas, pagination, di
 
     const html404 = fs.readFileSync(path.join(tmpOutDir, '404.html'), 'utf8');
     assert.ok(html404.includes('<meta name="robots" content="noindex, follow" />'));
+    assert.ok(html404.includes('<meta name="googlebot" content="noindex, follow" />'));
     const generatedSitemap = fs.readFileSync(path.join(tmpOutDir, 'sitemap.xml'), 'utf8');
     assert.ok(generatedSitemap.includes('<loc>https://mrmahbubur.github.io/Camellia-Shop/category/smartwatches/</loc>'));
   } finally {

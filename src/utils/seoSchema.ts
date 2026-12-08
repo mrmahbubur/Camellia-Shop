@@ -788,7 +788,12 @@ export function injectSeoMetadataIntoHtml(
   updated = upsertHeadLink(updated, 'alternate', baseUrl, 'en');
   updated = upsertHeadLink(updated, 'alternate', baseUrl, 'x-default');
 
+  const googlebotContent = /^noindex\b/i.test(robots)
+    ? 'noindex, follow'
+    : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
+
   updated = upsertHeadMeta(updated, 'name', 'robots', robots);
+  updated = upsertHeadMeta(updated, 'name', 'googlebot', googlebotContent);
   updated = upsertHeadMeta(updated, 'name', 'description', metaDescription);
   updated = upsertHeadMeta(updated, 'property', 'og:title', title);
   updated = upsertHeadMeta(updated, 'property', 'og:description', metaDescription);
@@ -1137,7 +1142,12 @@ export function applyDynamicSeoMetadata(options: RouteSeoMetadataOptions): void 
   upsertClientLink('alternate', canonicalUrl, 'en');
   upsertClientLink('alternate', canonicalUrl, 'x-default');
 
+  const googlebotContent = /^noindex\b/i.test(robotsContent)
+    ? 'noindex, follow'
+    : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
+
   upsertClientMeta('name', 'robots', robotsContent);
+  upsertClientMeta('name', 'googlebot', googlebotContent);
   upsertClientMeta('name', 'description', description);
   upsertClientMeta('property', 'og:type', options.ogType || 'website');
   upsertClientMeta('property', 'og:url', canonicalUrl);
