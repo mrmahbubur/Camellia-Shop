@@ -150,6 +150,13 @@ export const CATEGORY_SEO_ENTRIES: CategorySeoEntry[] = [
       'Shop kids winter fleece sets, toddler hoodies, casual co-ords, and baby outfits from Clothxtra with direct Bangladesh shopping BDT price references. Compare fabric and age-range details alongside adult fashion and jewelry before buying directly at Clothxtra.'
   },
   {
+    category: 'Fabrilife Winterwear',
+    slug: 'fabrilife-winterwear',
+    shortLabel: 'Fabrilife Winterwear',
+    introParagraph:
+      'Explore men, women, and kids winterwear including hoodies, sweatshirts, jackets, full-sleeve t-shirts, kurti sets, and palazzos from Fabrilife Bangladesh in native BDT pricing with direct tracked checkout links.'
+  },
+  {
     category: 'AliExpress Global Picks',
     slug: 'aliexpress-global-picks',
     shortLabel: 'AliExpress Global Picks',
@@ -233,6 +240,13 @@ export const STORE_SEO_ENTRIES: StoreSeoEntry[] = [
     tagline: 'Kids Winterwear, Toddler & Baby Apparel',
     description:
       'Kids fleece pullovers, hoodies, jogger sets, and seasonal baby clothing with Bangladesh shopping BDT prices directly at Clothxtra.'
+  },
+  {
+    store: 'Fabrilife',
+    slug: 'fabrilife',
+    tagline: 'Winter Hoodies, Jackets, Kurtis & Everyday Apparel',
+    description:
+      'Men, women, and kids hoodies, sweatshirts, jackets, full-sleeve tees, ethnic kurtis, and palazzos listed in BDT at Fabrilife Bangladesh.'
   },
   {
     store: 'Releva BD',
@@ -437,16 +451,17 @@ export const BUYING_GUIDE_ENTRIES: BuyingGuideEntry[] = [
     slug: 'bangladesh-bdt-shopping-guide',
     seoTitle: 'Bangladesh BDT Online Shopping Guide | Camellia Shop',
     metaDescription:
-      'Compare local BDT electronics, kids clothing, skincare, and hardware from Shopz BD, Star Tech, TechDeal BD, Illin BD & Clothxtra.',
+      'Compare local BDT electronics, apparel, skincare & hardware from Shopz BD, Star Tech, TechDeal BD, Illin BD, Clothxtra & Fabrilife.',
     h1: 'Bangladesh Shopping Guide: Comparing BDT Partner Stores',
     intro:
-      'Checking multiple Bangladeshi retailers in one place saves time when hunting for genuine tech gadgets, routers, skincare, or kids winter outfits in Bangladeshi Taka (BDT). Review how our Bangladesh partner stores complement each other.',
+      'Checking multiple Bangladeshi retailers in one place saves time when hunting for genuine tech gadgets, routers, skincare, or winterwear in Bangladeshi Taka (BDT). Review how our Bangladesh partner stores complement each other.',
     lastUpdated: LAST_UPDATED_ISO,
     relatedCategorySlugs: [
       'shopz-bd-tech-deals',
       'star-tech-bd-gadgets',
       'techdeal-bd-hardware',
-      'clothxtra-kids-and-baby'
+      'clothxtra-kids-and-baby',
+      'fabrilife-winterwear'
     ],
     sections: [
       {
@@ -456,10 +471,10 @@ export const BUYING_GUIDE_ENTRIES: BuyingGuideEntry[] = [
         categoryLabel: 'View Star Tech BD Picks'
       },
       {
-        heading: '2. Personal Care, Skincare & Kids Clothing',
-        body: 'For everyday Bangladeshi household orders, Illin BD covers bedsheets, soaps, and appliances, Shop in Shop focuses on grooming and cosmetics, and Clothxtra specializes in seasonal toddler and baby wear.',
-        categorySlug: 'clothxtra-kids-and-baby',
-        categoryLabel: 'View Clothxtra Kids & Baby'
+        heading: '2. Personal Care, Skincare, Kids Wear & Winterwear',
+        body: 'For everyday Bangladeshi household orders, Illin BD covers bedsheets, soaps, and appliances, Shop in Shop focuses on grooming and cosmetics, Clothxtra specializes in toddler and baby wear, and Fabrilife covers men, women, and kids winterwear.',
+        categorySlug: 'fabrilife-winterwear',
+        categoryLabel: 'View Fabrilife Winterwear'
       }
     ],
     featuredProductIds: [
@@ -578,11 +593,11 @@ export const HOMEPAGE_FAQS: FaqItem[] = [
   {
     question: 'Do you earn commission?',
     answer:
-      'Yes. Some links are affiliate links. As an Amazon Associate and affiliate partner with AliExpress, Shopz BD, Star Tech, TechDeal BD, Illin BD, Shop in Shop, Clothxtra, and Releva BD, we may earn a commission on qualifying purchases at no extra cost to you.'
+      'Yes. Some links are affiliate links. As an Amazon Associate and affiliate partner with AliExpress, Shopz BD, Star Tech, TechDeal BD, Illin BD, Shop in Shop, Clothxtra, Fabrilife, and Releva BD, we may earn a commission on qualifying purchases at no extra cost to you.'
   },
   {
     question: 'Which stores do you list?',
-    answer: `We currently list products from ${PARTNER_STORE_COUNT} partner retailers: Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Illin BD, Shop in Shop, Clothxtra, and Releva BD.`
+    answer: `We currently list products from ${PARTNER_STORE_COUNT} partner retailers: Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Illin BD, Shop in Shop, Clothxtra, Fabrilife, and Releva BD.`
   },
   {
     question: 'Which currencies are supported?',

@@ -84,7 +84,7 @@ export const BUYING_NEED_META: Record<
   everyday: {
     label: 'Everyday Tech & Bangladesh Retail',
     description:
-      'Daily utilities, smartwatches, Shopz BD, Star Tech, TechDeal BD, Releva BD, Illin BD, Shop in Shop, and Clothxtra picks.',
+      'Daily utilities, smartwatches, Shopz BD, Star Tech, TechDeal BD, Releva BD, Illin BD, Shop in Shop, Clothxtra, and Fabrilife picks.',
     targetCategories: [
       'Electronics & Gadgets',
       'Shopz BD Tech Deals',
@@ -93,7 +93,8 @@ export const BUYING_NEED_META: Record<
       'Releva BD Picks',
       'Illin BD Home & Tech',
       'Shop in Shop Picks',
-      'Clothxtra Kids & Baby'
+      'Clothxtra Kids & Baby',
+      'Fabrilife Winterwear'
     ],
     keywords: [
       'everyday',
@@ -110,6 +111,8 @@ export const BUYING_NEED_META: Record<
       'shop in shop',
       'shopinshop',
       'clothxtra',
+      'fabrilife',
+      'winterwear',
       'bangladesh',
       'cooler',
       'coffee',
@@ -126,12 +129,13 @@ export const BUYING_NEED_META: Record<
   beauty: {
     label: 'Skincare, Jewelry & Apparel',
     description:
-      'Skincare, grooming, fragrances, makeup, jewelry, kids apparel, dresses, and fashion across Amazon, Illin BD, Shop in Shop, Clothxtra, and AliExpress.',
+      'Skincare, grooming, fragrances, makeup, jewelry, kids apparel, winterwear, dresses, and fashion across Amazon, Illin BD, Shop in Shop, Clothxtra, Fabrilife, and AliExpress.',
     targetCategories: [
       'Amazon Fashion & Jewelry',
       'Illin BD Home & Tech',
       'Shop in Shop Picks',
       'Clothxtra Kids & Baby',
+      'Fabrilife Winterwear',
       'AliExpress Global Picks'
     ],
     keywords: [
@@ -155,8 +159,13 @@ export const BUYING_NEED_META: Record<
       'illin',
       'shop in shop',
       'clothxtra',
+      'fabrilife',
+      'winterwear',
       'hoodie',
       'sweatshirt',
+      'jacket',
+      'kurti',
+      'palazzo',
       'toddler',
       'baby',
       'kids',

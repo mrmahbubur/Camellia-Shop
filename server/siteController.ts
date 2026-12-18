@@ -91,15 +91,15 @@ export interface StorefrontConfig {
 export const DEFAULT_STOREFRONT: StorefrontConfig = {
   siteName: 'Camellia Shop',
   announcementText:
-    'Camellia Shop · Curated Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Releva BD, Illin BD, Shop in Shop & Clothxtra',
-  heroTitle: 'Curated Tech, Watches, Skincare, Kids, Fashion, Jewelry & Partner Stores.',
+    'Camellia Shop · Curated Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop & Clothxtra',
+  heroTitle: 'Curated Tech, Watches, Skincare, Winterwear, Kids, Fashion, Jewelry & Partner Stores.',
   heroSubtitle:
-    'Explore workspace electronics, networking & peripherals, COLMI smartwatches, skincare, grooming, fragrances, kids & baby clothing, fashion, jewelry, toys, home essentials, and partner offers across Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
-  storeTitle: 'Shop Workspace Gear, Smartwatches, Skincare, Kids, Fashion & Jewelry',
+    'Explore workspace electronics, networking & peripherals, COLMI smartwatches, skincare, grooming, fragrances, winterwear, kids & baby clothing, fashion, jewelry, toys, home essentials, and partner offers across Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
+  storeTitle: 'Shop Workspace Gear, Smartwatches, Skincare, Winterwear, Kids & Jewelry',
   storeSubtitle:
-    'Browse electronics, peripherals, networking hardware, smartwatches, skincare, grooming, makeup, kids & baby apparel, fashion, jewelry, toys, and home essentials across Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Releva BD, Illin BD, Shop in Shop, and Clothxtra. Every order completes directly on the partner store.',
+    'Browse electronics, peripherals, networking hardware, smartwatches, skincare, grooming, makeup, winterwear, kids & baby apparel, fashion, jewelry, toys, and home essentials across Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop, and Clothxtra. Every order completes directly on the partner store.',
   checkoutNotice:
-    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Illin BD, Releva BD, Shop in Shop, or Clothxtra.',
+    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Releva BD, Shop in Shop, or Clothxtra.',
   seoDescription: DEFAULT_SEO_DESCRIPTION,
   affiliateConfig: resolveStorefrontAffiliateConfig(),
   hiddenProductIds: [],
@@ -319,7 +319,7 @@ async function callGeminiWithRetry(
             'Rules:',
             '1. Never mention AI, models, automation, prompts, or system internals in any storefront copy.',
             '2. Keep everything strictly e-commerce focused and never fabricate live prices, discounts, reviews, or delivery guarantees.',
-            '3. Preserve approved sponsor links (https://uplcm.com/4/...) and partner store checkout URLs; never add Fabrilife or blocked ad network links.',
+            '3. Preserve approved sponsor links (https://uplcm.com/4/...) and partner store checkout URLs; never add blocked ad network links.',
             '4. Preserve existing fields unless the instruction requests modifying them.',
             `5. Allowed product categories are: ${Array.from(VALID_CATEGORIES).join(', ')}.`,
             `6. Product Category Mapping (including 'Amazon Fashion & Jewelry'): ${PRODUCT_CATEGORY_MAPPING_RULES.join(' ')}`
@@ -568,6 +568,8 @@ export async function executeBackendSiteControl(
           ? 'Shop in Shop'
           : rawProd.originStore === 'Clothxtra'
           ? 'Clothxtra'
+          : rawProd.originStore === 'Fabrilife'
+          ? 'Fabrilife'
           : rawProd.originStore === 'Illin BD' ||
             (rawProd.originStore as string) === 'Sohoj Affiliates'
           ? 'Illin BD'

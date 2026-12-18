@@ -10,11 +10,13 @@ import {
   RELEVA_HOME_URL,
   SHOPINSHOP_AFFILIATE_URL,
   CLOTHXTRA_AFFILIATE_URL,
-  TECHDEAL_AFFILIATE_URL
+  TECHDEAL_AFFILIATE_URL,
+  FABRILIFE_AFFILIATE_URL
 } from '../data/unifiedProductsData';
 import {
   buildAmazonSearchUrl,
   buildClothxtraSearchUrl,
+  buildFabrilifeSearchUrl,
   buildRelevaSearchUrl,
   buildShopInShopSearchUrl,
   buildShopzSearchUrl,
@@ -161,15 +163,15 @@ interface StorefrontResponse extends Partial<StorefrontCopyConfig> {
 const DEFAULT_STOREFRONT_COPY: StorefrontCopyConfig = {
   siteName: 'Camellia Shop',
   announcementText:
-    'Camellia Shop · Curated Tech, Networking, Watches, Skincare, Jewelry, Fashion, Kids Apparel & Partner Stores incl. Amazon & AliExpress',
-  heroTitle: 'Curated Tech, Peripherals, Watches, Skincare, Fashion, Kids & Partner Stores.',
+    'Camellia Shop · Curated Tech, Networking, Watches, Skincare, Jewelry, Winterwear, Kids Apparel & Partner Stores incl. Amazon & AliExpress',
+  heroTitle: 'Curated Tech, Peripherals, Watches, Skincare, Winterwear, Kids & Partner Stores.',
   heroSubtitle:
-    'Shop workspace electronics, routers & office gear, COLMI smartwatches, skincare, home essentials, fashion, jewelry, kids apparel, and grooming across Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
-  storeTitle: 'Shop Workspace Gear, Smartwatches, Skincare, Fashion & Jewelry',
+    'Shop workspace electronics, routers & office gear, COLMI smartwatches, skincare, home essentials, winterwear, fashion, jewelry, kids apparel, and grooming across Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
+  storeTitle: 'Shop Workspace Gear, Smartwatches, Skincare, Winterwear & Jewelry',
   storeSubtitle:
-    'Explore electronics, peripherals, networking hardware, Bluetooth calling smartwatches, authentic skincare, grooming, perfumes, makeup, fashion, jewelry, kids & baby clothing, toys, and home appliances across Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
+    'Explore electronics, peripherals, networking hardware, Bluetooth calling smartwatches, authentic skincare, grooming, perfumes, makeup, winterwear, fashion, jewelry, kids & baby clothing, toys, and home appliances across Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
   checkoutNotice:
-    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Illin BD, Releva BD, Shop in Shop, or Clothxtra.',
+    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Releva BD, Shop in Shop, or Clothxtra.',
   seoDescription: DEFAULT_SEO_DESCRIPTION
 };
 
@@ -259,6 +261,7 @@ interface ProductsContextType {
   getShopInShopSearchUrl: (query: string) => string;
   getClothxtraSearchUrl: (query: string) => string;
   getTechDealSearchUrl: (query: string) => string;
+  getFabrilifeSearchUrl: (query: string) => string;
   amazonShortUrl: string;
   amazonStoreUrl: string;
   affiliateConfig: StorefrontAffiliateConfig;
@@ -274,6 +277,7 @@ interface ProductsContextType {
   techdealStoreUrl: string;
   shopInShopStoreUrl: string;
   clothxtraStoreUrl: string;
+  fabrilifeStoreUrl: string;
   affiliateTag: string;
   recordAffiliateClick: (productId?: string, store?: PartnerStoreOrigin, category?: string) => void;
 }
@@ -866,7 +870,7 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const overrides = activeStorefrontData?.priceOverrides || {};
 
     const combined = [...extraCustom, ...mergedBase]
-      .filter((p) => !hiddenSet.has(p.id) && !p.affiliateUrl.toLowerCase().includes('fabrilife.com'))
+      .filter((p) => !hiddenSet.has(p.id))
       .map((p) => applyPriceAndBadgeOverride(p, overrides[p.id]));
 
     const featured = Array.isArray(activeStorefrontData?.featuredProductIds) ? activeStorefrontData.featuredProductIds : [];
@@ -1408,6 +1412,10 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return buildTechDealSearchUrl(query);
   };
 
+  const getFabrilifeSearchUrl = (query: string): string => {
+    return buildFabrilifeSearchUrl(query);
+  };
+
   return (
     <ProductsContext.Provider
       value={{
@@ -1456,6 +1464,7 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         getShopInShopSearchUrl,
         getClothxtraSearchUrl,
         getTechDealSearchUrl,
+        getFabrilifeSearchUrl,
         amazonShortUrl: activeAmazonShortUrl,
         amazonStoreUrl: activeAmazonStoreUrl,
         affiliateConfig: resolvedAffiliateConfig,
@@ -1471,6 +1480,7 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         techdealStoreUrl: TECHDEAL_AFFILIATE_URL,
         shopInShopStoreUrl: SHOPINSHOP_AFFILIATE_URL,
         clothxtraStoreUrl: CLOTHXTRA_AFFILIATE_URL,
+        fabrilifeStoreUrl: FABRILIFE_AFFILIATE_URL,
         affiliateTag: activeAmazonTag,
         recordAffiliateClick
       }}

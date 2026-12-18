@@ -7,7 +7,8 @@ export type PartnerStoreName =
   | 'TechDeal BD'
   | 'Illin BD'
   | 'Shop in Shop'
-  | 'Clothxtra';
+  | 'Clothxtra'
+  | 'Fabrilife';
 
 export interface Product {
   id: string;

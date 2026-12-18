@@ -56,6 +56,7 @@ export const SearchSuggestionsDropdown: React.FC<SearchSuggestionsDropdownProps>
     getClothxtraSearchUrl,
     getRelevaSearchUrl,
     getTechDealSearchUrl,
+    getFabrilifeSearchUrl,
     recordAffiliateClick
   } = useProducts();
 
@@ -403,6 +404,16 @@ export const SearchSuggestionsDropdown: React.FC<SearchSuggestionsDropdownProps>
                 className="px-3 min-h-[44px] py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs inline-flex items-center gap-1 whitespace-nowrap"
               >
                 <span>Clothxtra</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+              <a
+                href={getFabrilifeSearchUrl(cleanQuery)}
+                target="_blank"
+                rel="nofollow sponsored noopener noreferrer"
+                onMouseDown={() => recordAffiliateClick('suggest-search-fabrilife', 'Fabrilife')}
+                className="px-3 min-h-[44px] py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs inline-flex items-center gap-1 whitespace-nowrap"
+              >
+                <span>Fabrilife</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
               <a

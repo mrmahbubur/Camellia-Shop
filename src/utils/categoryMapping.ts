@@ -241,6 +241,26 @@ export const PRODUCT_CATEGORY_DEFINITIONS: readonly ProductCategoryDefinition[] 
       'Clothxtra Bangladesh toddler clothes, baby clothes, and kids winter hoodies, sweatshirts, flare pants, and outfit sets.'
   },
   {
+    category: 'Fabrilife Winterwear',
+    departmentLabel: 'Fabrilife Winterwear',
+    stores: ['Fabrilife'],
+    keywords: [
+      'fabrilife',
+      'winterwear',
+      'hoodie',
+      'sweatshirt',
+      'windbreaker',
+      'jacket',
+      'kurti',
+      'palazzo',
+      'tunic',
+      'salwar kameez',
+      'full sleeve'
+    ],
+    description:
+      'Fabrilife Bangladesh men, women, and kids winter hoodies, sweatshirts, jackets, full-sleeve tees, kurti sets, and palazzos.'
+  },
+  {
     category: 'AliExpress Global Picks',
     departmentLabel: 'AliExpress Global Picks',
     stores: ['AliExpress'],
@@ -297,6 +317,7 @@ export function mapCsvCategoryToStoreCategory(
   originStore: PartnerStoreOrigin = 'Shopz BD'
 ): ActiveProductCategory {
   if (originStore === 'Clothxtra') return 'Clothxtra Kids & Baby';
+  if (originStore === 'Fabrilife') return 'Fabrilife Winterwear';
   const cat = csvCategory.toLowerCase();
   const name = title.toLowerCase();
 
@@ -392,6 +413,7 @@ export function mapProductCategoryForStore(
   if (originStore === 'AliExpress') return 'AliExpress Global Picks';
   if (originStore === 'Releva BD') return 'Releva BD Picks';
   if (originStore === 'Clothxtra') return 'Clothxtra Kids & Baby';
+  if (originStore === 'Fabrilife') return 'Fabrilife Winterwear';
 
   const haystack = `${title} ${typeof department === 'string' ? department : ''} ${
     typeof rawCategory === 'string' ? rawCategory : ''

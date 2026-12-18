@@ -10,6 +10,8 @@ import {
   AMAZON_STORE_URL,
   CLOTHXTRA_AFFILIATE_URL,
   CLOTHXTRA_TRACKING_PARAM,
+  FABRILIFE_AFFILIATE_URL,
+  FABRILIFE_TRACKING_PARAM,
   ILLIN_AFFILIATE_URL,
   RELEVA_HOME_URL,
   SHOPINSHOP_AFFILIATE_URL,
@@ -20,6 +22,7 @@ import {
   TECHDEAL_AFFILIATE_URL,
   TECHDEAL_TRACKING_PARAM,
   ensureClothxtraTrackingUrl,
+  ensureFabrilifeTrackingUrl,
   ensureTechDealTrackingUrl,
   normalizeRelevaAffiliateUrl
 } from '../data/catalogRecords.ts';
@@ -81,7 +84,6 @@ const ALLOWED_ALIEXPRESS_HOSTS = [
 ];
 
 const BLOCKED_AFFILIATE_FRAGMENTS = [
-  'fabrilife.com',
   'rzekl.com',
   'admitad.com',
   'alitems.com',
@@ -409,6 +411,12 @@ export function buildTechDealSearchUrl(query: string): string {
   return `https://www.techdeal.com.bd/index.php?route=product/search&search=${encodeURIComponent(clean)}&tracking=${TECHDEAL_TRACKING_PARAM}`;
 }
 
+export function buildFabrilifeSearchUrl(query: string): string {
+  const clean = query.trim();
+  if (!clean) return FABRILIFE_AFFILIATE_URL;
+  return `https://fabrilife.com/shop?search=${encodeURIComponent(clean)}&ref=${FABRILIFE_TRACKING_PARAM}`;
+}
+
 export interface ResolvePartnerProductUrlParams {
   rawUrl: string;
   originStore: PartnerStoreOrigin;
@@ -442,6 +450,7 @@ export function resolvePartnerProductUrl({
     if (originStore === 'TechDeal BD') return TECHDEAL_AFFILIATE_URL;
     if (originStore === 'Shop in Shop') return SHOPINSHOP_AFFILIATE_URL;
     if (originStore === 'Clothxtra') return CLOTHXTRA_AFFILIATE_URL;
+    if (originStore === 'Fabrilife') return FABRILIFE_AFFILIATE_URL;
     if (originStore === 'Releva BD') {
       return normalizeRelevaAffiliateUrl('', urlKind);
     }
@@ -526,6 +535,9 @@ export function resolvePartnerProductUrl({
   if (originStore === 'Clothxtra' || trimmed.includes('clothxtra.com')) {
     return ensureClothxtraTrackingUrl(trimmed);
   }
+  if (originStore === 'Fabrilife' || trimmed.includes('fabrilife.com')) {
+    return ensureFabrilifeTrackingUrl(trimmed);
+  }
   if (originStore === 'TechDeal BD' || trimmed.includes('techdeal.com.bd')) {
     return ensureTechDealTrackingUrl(trimmed);
   }
@@ -558,6 +570,7 @@ export function inferPartnerStoreFromUrl(rawUrl?: string): PartnerStoreOrigin | 
   if (lower.includes('illin.com.bd') || lower.includes('sohojaffiliates.com')) return 'Illin BD';
   if (lower.includes('shopinshop.com.bd')) return 'Shop in Shop';
   if (lower.includes('clothxtra.com')) return 'Clothxtra';
+  if (lower.includes('fabrilife.com')) return 'Fabrilife';
   return undefined;
 }
 
@@ -575,6 +588,7 @@ export function normalizePartnerStoreName(
   if (clean === 'Illin BD' || clean === 'Sohoj Affiliates') return 'Illin BD';
   if (clean === 'Shop in Shop') return 'Shop in Shop';
   if (clean === 'Clothxtra') return 'Clothxtra';
+  if (clean === 'Fabrilife') return 'Fabrilife';
   return inferPartnerStoreFromUrl(fallbackUrl);
 }
 
@@ -602,6 +616,8 @@ export function resolveStorePortalUrl(
       return SHOPINSHOP_AFFILIATE_URL;
     case 'Clothxtra':
       return CLOTHXTRA_AFFILIATE_URL;
+    case 'Fabrilife':
+      return FABRILIFE_AFFILIATE_URL;
   }
 }
 

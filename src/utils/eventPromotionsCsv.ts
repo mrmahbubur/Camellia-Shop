@@ -30,7 +30,6 @@ const FORMAT_LABELS: Record<string, string> = {
 };
 
 const BLOCKED_DOMAINS = [
-  'fabrilife.com',
   'rzekl.com',
   'admitad.com',
   'alitems.com',

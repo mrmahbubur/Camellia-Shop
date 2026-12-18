@@ -14,6 +14,7 @@ const STORE_FILTER_TABS = [
   { key: 'Illin BD', label: 'Illin BD', activeClass: 'bg-cyan-400 text-slate-950' },
   { key: 'Shop in Shop', label: 'Shop in Shop', activeClass: 'bg-violet-600 text-white' },
   { key: 'Clothxtra', label: 'Clothxtra', activeClass: 'bg-indigo-600 text-white' },
+  { key: 'Fabrilife', label: 'Fabrilife', activeClass: 'bg-rose-600 text-white' },
   { key: 'Releva BD', label: 'Releva BD', activeClass: 'bg-teal-400 text-slate-950' }
 ] as const;
 
@@ -31,7 +32,8 @@ export const StoreFilterBar: React.FC = () => {
       'Star Tech': 0,
       'TechDeal BD': 0,
       'Shop in Shop': 0,
-      Clothxtra: 0
+      Clothxtra: 0,
+      Fabrilife: 0
     };
     for (const item of products) {
       if (item.originStore in counts) {

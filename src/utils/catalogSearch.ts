@@ -44,6 +44,7 @@ export const STORE_CATEGORIES: ProductCategory[] = [
   'Releva BD Picks',
   'Shop in Shop Picks',
   'Clothxtra Kids & Baby',
+  'Fabrilife Winterwear',
   'AliExpress Global Picks'
 ];
 
@@ -56,7 +57,8 @@ export const PARTNER_STORE_LIST: PartnerStoreOrigin[] = [
   'Illin BD',
   'Releva BD',
   'Shop in Shop',
-  'Clothxtra'
+  'Clothxtra',
+  'Fabrilife'
 ];
 
 export const POPULAR_SEARCH_TERMS: string[] = [
@@ -65,6 +67,7 @@ export const POPULAR_SEARCH_TERMS: string[] = [
   'Wireless Earbuds',
   'Necklace',
   'Kids Hoodie',
+  'Winterwear',
   'Router',
   'Mechanical Keyboard',
   'Perfume',

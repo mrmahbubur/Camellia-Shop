@@ -78,6 +78,7 @@ export const StoreSection: React.FC = () => {
     getClothxtraSearchUrl,
     getRelevaSearchUrl,
     getTechDealSearchUrl,
+    getFabrilifeSearchUrl,
     recordAffiliateClick,
     amazonShortUrl,
     aliexpressStoreUrl,
@@ -87,7 +88,8 @@ export const StoreSection: React.FC = () => {
     startechStoreUrl,
     techdealStoreUrl,
     shopInShopStoreUrl,
-    clothxtraStoreUrl
+    clothxtraStoreUrl,
+    fabrilifeStoreUrl
   } = useProducts();
 
   // Complete Search & Filter Options State
@@ -165,7 +167,8 @@ export const StoreSection: React.FC = () => {
       'Star Tech': 0,
       'TechDeal BD': 0,
       'Shop in Shop': 0,
-      Clothxtra: 0
+      Clothxtra: 0,
+      Fabrilife: 0
     };
     for (const item of products) {
       if (item.originStore in counts) {
@@ -230,6 +233,12 @@ export const StoreSection: React.FC = () => {
         href: clothxtraStoreUrl,
         trackingKey: 'store-header-clothxtra',
         accentTextClass: 'text-indigo-600 dark:text-indigo-400'
+      },
+      {
+        store: 'Fabrilife',
+        href: fabrilifeStoreUrl,
+        trackingKey: 'store-header-fabrilife',
+        accentTextClass: 'text-rose-600 dark:text-rose-400'
       }
     ],
     [
@@ -241,7 +250,8 @@ export const StoreSection: React.FC = () => {
       startechStoreUrl,
       techdealStoreUrl,
       shopInShopStoreUrl,
-      clothxtraStoreUrl
+      clothxtraStoreUrl,
+      fabrilifeStoreUrl
     ]
   );
 
@@ -558,6 +568,8 @@ export const StoreSection: React.FC = () => {
       ? getShopInShopSearchUrl(searchQuery)
       : targetPlatform === 'Clothxtra'
       ? getClothxtraSearchUrl(searchQuery)
+      : targetPlatform === 'Fabrilife'
+      ? getFabrilifeSearchUrl(searchQuery)
       : targetPlatform === 'Releva BD'
       ? getRelevaSearchUrl(searchQuery)
       : targetPlatform === 'Shopz BD'
@@ -573,6 +585,7 @@ export const StoreSection: React.FC = () => {
     if (store === 'TechDeal BD') return 'bg-sky-600 text-white';
     if (store === 'Shop in Shop') return 'bg-violet-600 text-white';
     if (store === 'Clothxtra') return 'bg-indigo-600 text-white';
+    if (store === 'Fabrilife') return 'bg-rose-600 text-white';
     return 'bg-amber-500 text-slate-950';
   };
 
@@ -585,6 +598,7 @@ export const StoreSection: React.FC = () => {
     if (store === 'TechDeal BD') return 'bg-sky-600 hover:bg-sky-500 text-white';
     if (store === 'Shop in Shop') return 'bg-violet-600 hover:bg-violet-500 text-white';
     if (store === 'Clothxtra') return 'bg-indigo-600 hover:bg-indigo-500 text-white';
+    if (store === 'Fabrilife') return 'bg-rose-600 hover:bg-rose-500 text-white';
     return 'bg-[#FF9900] hover:bg-[#e88b00] text-slate-950';
   };
 
@@ -814,6 +828,16 @@ export const StoreSection: React.FC = () => {
                     className="px-4 min-h-[44px] py-2 bg-indigo-600 text-white rounded-xl text-xs font-extrabold hover:bg-indigo-500 transition-colors cursor-pointer inline-flex items-center gap-1.5"
                   >
                     <span>Search &quot;{searchQuery}&quot; on Clothxtra</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                  <a
+                    href={getFabrilifeSearchUrl(searchQuery)}
+                    target="_blank"
+                    rel="nofollow sponsored noopener noreferrer"
+                    onClick={() => recordAffiliateClick('empty-search-fabrilife', 'Fabrilife')}
+                    className="px-4 min-h-[44px] py-2 bg-rose-600 text-white rounded-xl text-xs font-extrabold hover:bg-rose-500 transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                  >
+                    <span>Search &quot;{searchQuery}&quot; on Fabrilife</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                   <a

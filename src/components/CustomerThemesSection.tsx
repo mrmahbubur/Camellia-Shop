@@ -237,6 +237,7 @@ const PREFERRED_STORES: Array<{ value: PartnerStoreOrigin | 'all'; label: string
   { value: 'Illin BD', label: 'Illin BD' },
   { value: 'Shop in Shop', label: 'Shop in Shop' },
   { value: 'Clothxtra', label: 'Clothxtra' },
+  { value: 'Fabrilife', label: 'Fabrilife' },
   { value: 'Releva BD', label: 'Releva BD' }
 ];
 
@@ -266,6 +267,7 @@ export const CustomerThemesSection: React.FC = () => {
     techdealStoreUrl,
     shopInShopStoreUrl,
     clothxtraStoreUrl,
+    fabrilifeStoreUrl,
     recordAffiliateClick,
     navigateToRoute
   } = useProducts();
@@ -377,6 +379,11 @@ export const CustomerThemesSection: React.FC = () => {
     ];
     const clothxtraCategories = rawClothxtra.filter((c) => c.count > 0);
 
+    const rawFabrilife: AffiliateCategoryLink[] = [
+      { label: 'Jackets, Hoodies, Kurti & Winterwear', count: countFor('Fabrilife', 'Fabrilife Winterwear'), store: 'Fabrilife', category: 'Fabrilife Winterwear' }
+    ];
+    const fabrilifeCategories = rawFabrilife.filter((c) => c.count > 0);
+
     const rawTechdeal: AffiliateCategoryLink[] = [
       { label: 'Computers & Peripherals', count: countFor('TechDeal BD', 'Computers & Accessories'), store: 'TechDeal BD', category: 'Computers & Accessories' },
       { label: 'Office Equipment & Printers', count: countFor('TechDeal BD', 'Office & Workspace'), store: 'TechDeal BD', category: 'Office & Workspace' },
@@ -401,6 +408,7 @@ export const CustomerThemesSection: React.FC = () => {
       techdealTotal: products.filter((p) => p.originStore === 'TechDeal BD').length,
       shopInShopTotal: products.filter((p) => p.originStore === 'Shop in Shop').length,
       clothxtraTotal: products.filter((p) => p.originStore === 'Clothxtra').length,
+      fabrilifeTotal: products.filter((p) => p.originStore === 'Fabrilife').length,
       sponsorsTotal: sponsors.length,
       amazonCategories,
       aliexpressCategories,
@@ -411,6 +419,7 @@ export const CustomerThemesSection: React.FC = () => {
       techdealCategories,
       shopInShopCategories,
       clothxtraCategories,
+      fabrilifeCategories,
       sponsorGroups
     };
   }, [products, sponsors]);
@@ -486,6 +495,7 @@ export const CustomerThemesSection: React.FC = () => {
     if (store === 'TechDeal BD') return 'text-sky-600 dark:text-sky-400';
     if (store === 'Shop in Shop') return 'text-violet-600 dark:text-violet-400';
     if (store === 'Clothxtra') return 'text-indigo-600 dark:text-indigo-400';
+    if (store === 'Fabrilife') return 'text-rose-600 dark:text-rose-400';
     return 'text-amber-700 dark:text-amber-400';
   };
 
@@ -498,6 +508,7 @@ export const CustomerThemesSection: React.FC = () => {
     if (store === 'TechDeal BD') return 'bg-sky-600 hover:bg-sky-500 text-white';
     if (store === 'Shop in Shop') return 'bg-violet-600 hover:bg-violet-500 text-white';
     if (store === 'Clothxtra') return 'bg-indigo-600 hover:bg-indigo-500 text-white';
+    if (store === 'Fabrilife') return 'bg-rose-600 hover:bg-rose-500 text-white';
     return 'bg-[#FF9900] hover:bg-[#e88b00] text-slate-950';
   };
 
@@ -1588,6 +1599,68 @@ export const CustomerThemesSection: React.FC = () => {
                         className="w-full min-h-[44px] px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                       >
                         <span>Visit Clothxtra</span>
+                        <ExternalLink className="w-3 h-3 shrink-0" />
+                      </a>
+                    </div>
+                  </div>
+                );
+              }
+
+              if (storeName === 'Fabrilife') {
+                return (
+                  <div
+                    key="dir-fabrilife"
+                    className="bg-slate-50/70 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between gap-4"
+                  >
+                    <div>
+                      <div className="flex items-baseline justify-between gap-2 pb-3 mb-3 border-b border-slate-200/80 dark:border-slate-800">
+                        <div>
+                          <h4 className="text-base font-bold text-slate-900 dark:text-white">
+                            Fabrilife
+                          </h4>
+                          <p className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">
+                            Winterwear, Jackets, Hoodies &amp; Apparel
+                          </p>
+                        </div>
+                        <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                          {affiliateDirectory.fabrilifeTotal} items
+                        </span>
+                      </div>
+
+                      <ul className="space-y-1.5">
+                        {affiliateDirectory.fabrilifeCategories.map((cat) => (
+                          <li key={cat.label}>
+                            <a
+                              href={buildAppRouteHref(getDirectoryRoute(cat.store, cat.category))}
+                              onClick={(e) => {
+                                if (!shouldHandleSpaClick(e)) return;
+                                e.preventDefault();
+                                jumpToFilteredStore(cat.store, cat.category);
+                              }}
+                              className="w-full flex items-center justify-between gap-2 px-2.5 min-h-[44px] py-2 rounded-lg text-xs text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer text-left"
+                            >
+                              <span className="truncate">{cat.label}</span>
+                              <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
+                                {cat.count}
+                              </span>
+                            </a>
+                          </li>
+                        ))}
+                        <li className="px-2.5 py-1.5 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                          Mens &amp; womens jackets, fleece hoodies, sweatshirt joggers, premium kurti, palazzo &amp; kids winterwear.
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800">
+                      <a
+                        href={fabrilifeStoreUrl}
+                        target="_blank"
+                        rel="nofollow sponsored noopener noreferrer"
+                        onClick={() => recordAffiliateClick('dir-fabrilife-store', 'Fabrilife')}
+                        className="w-full min-h-[44px] px-3 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                      >
+                        <span>Visit Fabrilife</span>
                         <ExternalLink className="w-3 h-3 shrink-0" />
                       </a>
                     </div>

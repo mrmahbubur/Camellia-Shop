@@ -70,10 +70,10 @@ export const SeoContentSections: React.FC = () => {
                 <span>Bangladesh / BDT Regional Hub</span>
               </div>
               <h2 className="text-[clamp(1.25rem,2.4vw,1.625rem)] font-extrabold text-slate-900 dark:text-white">
-                Bangladesh Shopping (BDT Prices) Across Shopz BD, Releva BD &amp; Star Tech
+                Bangladesh Shopping (BDT Prices) Across Shopz BD, Fabrilife, Releva BD &amp; Star Tech
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Explore verified local Bangladeshi electronics, smartwatches, networking hardware, home essentials, and kids winter apparel listed in Bangladeshi Taka (BDT) from Shopz BD, Releva BD, Star Tech, TechDeal BD, Illin BD, Shop in Shop, and Clothxtra.
+                Explore verified local Bangladeshi electronics, smartwatches, networking hardware, home essentials, winterwear, and kids apparel listed in Bangladeshi Taka (BDT) from Shopz BD, Releva BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Shop in Shop, and Clothxtra.
               </p>
               <p lang="bn" className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 font-medium pt-0.5">
                 বাংলাদেশের ক্রেতারা শপজ বিডি, রেলিভা বিডি ও স্টার টেকসহ পার্টনার স্টোরগুলোর নির্ধারিত টাকা (BDT) মূল্য যাচাই করে সরাসরি অফিশিয়াল স্টোর থেকে পণ্য কিনতে পারবেন।
@@ -102,7 +102,8 @@ export const SeoContentSections: React.FC = () => {
               { label: 'TechDeal BD Store', route: 'store/techdeal-bd' },
               { label: 'Illin BD Store', route: 'store/illin-bd' },
               { label: 'Shop in Shop BD', route: 'store/shop-in-shop' },
-              { label: 'Clothxtra Kids BD', route: 'store/clothxtra' }
+              { label: 'Clothxtra Kids BD', route: 'store/clothxtra' },
+              { label: 'Fabrilife Store', route: 'store/fabrilife' }
             ].map((st) => (
               <a
                 key={st.route}
@@ -223,7 +224,7 @@ export const SeoContentSections: React.FC = () => {
                 idx === 0
                   ? `Camellia Shop is a curated product discovery and comparison catalog featuring ${countLabel}+ listings across ${PARTNER_STORE_COUNT} partner stores covering electronics, smartwatches, skincare, jewelry, fashion, kids apparel, and workspace gear.`
                   : idx === 3
-                  ? `We currently list products from ${PARTNER_STORE_COUNT} partner retailers: Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Illin BD, Shop in Shop, Clothxtra, and Releva BD.`
+                  ? `We currently list products from ${PARTNER_STORE_COUNT} partner retailers: Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Shop in Shop, Clothxtra, and Releva BD.`
                   : faq.answer;
 
               return (

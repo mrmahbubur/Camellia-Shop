@@ -27,6 +27,8 @@ import {
   SHOPINSHOP_AFFILIATE_URL,
   CLOTHXTRA_TRACKING_PARAM,
   CLOTHXTRA_AFFILIATE_URL,
+  FABRILIFE_TRACKING_PARAM,
+  FABRILIFE_AFFILIATE_URL,
   ALIEXPRESS_AFFILIATE_URL,
   ALIEXPRESS_JEWELRY_URL,
   ALIEXPRESS_BEAUTY_URL,
@@ -41,6 +43,7 @@ import {
   ensureShopInShopTrackingUrl,
   ensureClothxtraTrackingUrl,
   ensureTechDealTrackingUrl,
+  ensureFabrilifeTrackingUrl,
   type CatalogRecord,
   type ImageKey,
   type ProductCategory
@@ -64,6 +67,8 @@ export {
   SHOPINSHOP_AFFILIATE_URL,
   CLOTHXTRA_TRACKING_PARAM,
   CLOTHXTRA_AFFILIATE_URL,
+  FABRILIFE_TRACKING_PARAM,
+  FABRILIFE_AFFILIATE_URL,
   ALIEXPRESS_AFFILIATE_URL,
   ALIEXPRESS_JEWELRY_URL,
   ALIEXPRESS_BEAUTY_URL,
@@ -77,7 +82,8 @@ export {
   normalizeRelevaAffiliateUrl,
   ensureShopInShopTrackingUrl,
   ensureClothxtraTrackingUrl,
-  ensureTechDealTrackingUrl
+  ensureTechDealTrackingUrl,
+  ensureFabrilifeTrackingUrl
 };
 
 export const IMAGE_ASSET_MAP: Record<ImageKey, string> = {

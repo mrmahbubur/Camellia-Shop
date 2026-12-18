@@ -28,6 +28,7 @@ export const ProductCompareDock: React.FC<ProductCompareDockProps> = ({
     if (originStore === 'TechDeal BD') return 'bg-sky-600 hover:bg-sky-500 text-white';
     if (originStore === 'Shop in Shop') return 'bg-violet-600 hover:bg-violet-500 text-white';
     if (originStore === 'Clothxtra') return 'bg-indigo-600 hover:bg-indigo-500 text-white';
+    if (originStore === 'Fabrilife') return 'bg-rose-600 hover:bg-rose-500 text-white';
     if (originStore === 'Releva BD') return 'bg-teal-500 hover:bg-teal-400 text-slate-950';
     return 'bg-[#FF9900] hover:bg-[#e88b00] text-slate-950';
   };
@@ -307,6 +308,8 @@ export const ProductCompareDock: React.FC<ProductCompareDockProps> = ({
                               ? 'bg-violet-600 hover:bg-violet-500 text-white'
                               : p.originStore === 'Clothxtra'
                               ? 'bg-indigo-600 hover:bg-indigo-500 text-white'
+                              : p.originStore === 'Fabrilife'
+                              ? 'bg-rose-600 hover:bg-rose-500 text-white'
                               : p.originStore === 'Shopz BD'
                               ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
                               : p.originStore === 'Illin BD'

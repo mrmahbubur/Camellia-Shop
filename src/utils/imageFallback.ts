@@ -23,9 +23,14 @@ const SAFE_RASTER_DATA_IMAGE_RE =
 const SAFE_RELATIVE_PATH_RE =
   /^(\.\/|\/)?[a-zA-Z0-9._-]+(\/[a-zA-Z0-9._-]+)*(?:\?[a-zA-Z0-9_=&.-]+)?$/;
 
+const BLOCKED_AD_IMAGE_DOMAINS = ['rzekl.com', 'admitad.com', 'alitems.com', 'wextap.com'];
+
 function isBlockedPrivateImageHost(hostname: string): boolean {
   const host = hostname.toLowerCase().replace(/^\[|\]$/g, '');
   if (!host) return true;
+  if (BLOCKED_AD_IMAGE_DOMAINS.some((dom) => host === dom || host.endsWith(`.${dom}`))) {
+    return true;
+  }
   if (
     host === 'localhost' ||
     host === '0.0.0.0' ||
@@ -33,8 +38,7 @@ function isBlockedPrivateImageHost(hostname: string): boolean {
     host === '::1' ||
     host.endsWith('.localhost') ||
     host.endsWith('.local') ||
-    host.endsWith('.internal') ||
-    host.includes('fabrilife.com')
+    host.endsWith('.internal')
   ) {
     return true;
   }
@@ -62,7 +66,6 @@ export function sanitizeImageUrl(raw: unknown): string | undefined {
   }
 
   const lower = trimmed.toLowerCase();
-  if (lower.includes('fabrilife.com')) return undefined;
 
   if (lower.startsWith('data:')) {
     return SAFE_RASTER_DATA_IMAGE_RE.test(trimmed) ? trimmed : undefined;

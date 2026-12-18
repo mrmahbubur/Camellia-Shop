@@ -41,6 +41,7 @@ import {
 import {
   CLOTHXTRA_AFFILIATE_URL,
   CURATED_CATALOG_RECORDS,
+  FABRILIFE_AFFILIATE_URL,
   ILLIN_AFFILIATE_URL,
   RELEVA_HOME_URL,
   SHOPINSHOP_AFFILIATE_URL,
@@ -669,7 +670,8 @@ const VALID_STORES = new Set<PartnerStoreOrigin>([
   'Releva BD',
   'Illin BD',
   'Shop in Shop',
-  'Clothxtra'
+  'Clothxtra',
+  'Fabrilife'
 ]);
 
 async function startServer() {
@@ -754,7 +756,8 @@ async function startServer() {
         relevaBd: { portalUrl: RELEVA_HOME_URL },
         illinBd: { portalUrl: ILLIN_AFFILIATE_URL },
         shopInShop: { portalUrl: SHOPINSHOP_AFFILIATE_URL },
-        clothxtra: { portalUrl: CLOTHXTRA_AFFILIATE_URL }
+        clothxtra: { portalUrl: CLOTHXTRA_AFFILIATE_URL },
+        fabrilife: { portalUrl: FABRILIFE_AFFILIATE_URL }
       }
     });
   });

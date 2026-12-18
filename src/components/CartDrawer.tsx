@@ -191,6 +191,7 @@ export const CartDrawer: React.FC = () => {
               const isTechDeal = effectiveStore === 'TechDeal BD';
               const isShopInShop = effectiveStore === 'Shop in Shop';
               const isClothxtra = effectiveStore === 'Clothxtra';
+              const isFabrilife = effectiveStore === 'Fabrilife';
 
               const hasKnownPrice =
                 item.product.nativeCurrency === 'BDT'
@@ -298,6 +299,8 @@ export const CartDrawer: React.FC = () => {
                           ? 'bg-violet-600 hover:bg-violet-500 text-white'
                           : isClothxtra
                           ? 'bg-indigo-600 hover:bg-indigo-500 text-white'
+                          : isFabrilife
+                          ? 'bg-rose-600 hover:bg-rose-500 text-white'
                           : isShopz
                           ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
                           : isIllin

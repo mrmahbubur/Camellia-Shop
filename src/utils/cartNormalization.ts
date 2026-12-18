@@ -23,7 +23,8 @@ const BD_NATIVE_STORES = new Set<PartnerStoreName>([
   'Releva BD',
   'Illin BD',
   'Shop in Shop',
-  'Clothxtra'
+  'Clothxtra',
+  'Fabrilife'
 ]);
 
 const GENERIC_CART_BRANDS = new Set(['unknown', 'partner store', '']);

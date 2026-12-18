@@ -47,7 +47,8 @@ const SPOTLIGHT_PRODUCT_IDS = [
   'csv-qcy-ht05-melobuds-anc-true-wireless-earbuds',
   'sohoj-affiliate-program',
   'startech-colmi-p81',
-  'releva-bd-130'
+  'releva-bd-130',
+  'fabrilife-74566-womens-premium-palazzo-aquafern'
 ];
 
 export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
@@ -63,6 +64,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
     techdealStoreUrl,
     shopInShopStoreUrl,
     clothxtraStoreUrl,
+    fabrilifeStoreUrl,
     products,
     sponsors,
     storefrontCopy,
@@ -115,7 +117,8 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
       'Star Tech': 0,
       'TechDeal BD': 0,
       'Shop in Shop': 0,
-      Clothxtra: 0
+      Clothxtra: 0,
+      Fabrilife: 0
     };
     for (const item of products) {
       if (item.originStore in counts) {
@@ -193,6 +196,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
     if (store === 'TechDeal BD') return 'bg-sky-600 text-white';
     if (store === 'Shop in Shop') return 'bg-violet-600 text-white';
     if (store === 'Clothxtra') return 'bg-indigo-600 text-white';
+    if (store === 'Fabrilife') return 'bg-rose-600 text-white';
     return 'bg-amber-400 text-slate-950';
   };
 
@@ -314,6 +318,21 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
         >
           <span>Clothxtra</span>
           <ExternalLink className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
+        </a>
+      );
+    }
+    if (store === 'Fabrilife') {
+      return (
+        <a
+          key="fabrilife"
+          href={fabrilifeStoreUrl}
+          target="_blank"
+          rel="nofollow sponsored noopener noreferrer"
+          onClick={() => recordAffiliateClick('hero-fabrilife-store', 'Fabrilife')}
+          className="min-h-[44px] px-3 py-2 text-xs font-bold text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-500/40 hover:border-rose-400 bg-rose-50 dark:bg-rose-500/10 rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+        >
+          <span>Fabrilife</span>
+          <ExternalLink className="w-3 h-3 text-rose-600 dark:text-rose-400" />
         </a>
       );
     }
@@ -686,7 +705,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
         </div>
 
         {/* Interactive Partner Coverage Strip (Clicks Jump & Filter Real Products) */}
-        <div className="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-slate-200/90 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-3 min-[1025px]:grid-cols-5 xl:grid-cols-5 2xl:grid-cols-10 gap-2.5 sm:gap-3 lg:gap-4 items-stretch">
+        <div className="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-slate-200/90 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-3 min-[1025px]:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-11 gap-2.5 sm:gap-3 lg:gap-4 items-stretch">
           {(
             [
               { store: 'Amazon' as const, label: 'Amazon', count: storeCounts.Amazon, sub: 'Fashion, jewelry & workspace' },
@@ -697,6 +716,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
               { store: 'Illin BD' as const, label: 'Illin BD', count: storeCounts['Illin BD'], sub: 'Home, care & kitchen' },
               { store: 'Shop in Shop' as const, label: 'Shop in Shop', count: storeCounts['Shop in Shop'], sub: 'Grooming, makeup & foods' },
               { store: 'Clothxtra' as const, label: 'Clothxtra', count: storeCounts.Clothxtra, sub: 'Kids, toddler & baby apparel' },
+              { store: 'Fabrilife' as const, label: 'Fabrilife', count: storeCounts.Fabrilife, sub: 'Winterwear, hoodies & jackets' },
               { store: 'Releva BD' as const, label: 'Releva BD', count: storeCounts['Releva BD'], sub: 'Featured picks' }
             ] as const
           ).map((entry) => (

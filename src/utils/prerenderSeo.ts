@@ -223,7 +223,7 @@ function renderHomepageFallbackHtml(basePath: string): string {
     BUNDLED_CATALOG_RECORDS.slice(0, 24),
     basePath,
     0
-  )}<section><h2>Shop by Department</h2><ul>${catLinks}</ul></section><section><h2>Partner Stores</h2><ul>${storeLinks}</ul></section><section><h2>Bangladesh Shopping &amp; BDT Prices</h2><p>Compare local Bangladeshi Taka (BDT) prices across Star Tech, Shopz BD, TechDeal BD, Illin BD, Shop in Shop, Clothxtra, and Releva BD.</p><p lang="bn">বাংলাদেশের বিশ্বস্ত পার্টনার স্টোর থেকে স্মার্টওয়াচ, স্কিনকেয়ার, গ্যাজেট ও ফ্যাশন পণ্যের টাকা (BDT) মূল্য তুলনা করুন।</p></section><section><h2>Buying Guides</h2><ul>${guideLinks}</ul></section><section><h2>Frequently Asked Questions</h2><dl>${faqHtml}</dl></section></main>${renderFooterBar(
+  )}<section><h2>Shop by Department</h2><ul>${catLinks}</ul></section><section><h2>Partner Stores</h2><ul>${storeLinks}</ul></section><section><h2>Bangladesh Shopping &amp; BDT Prices</h2><p>Compare local Bangladeshi Taka (BDT) prices across Star Tech, Shopz BD, Fabrilife, TechDeal BD, Illin BD, Shop in Shop, Clothxtra, and Releva BD.</p><p lang="bn">বাংলাদেশের বিশ্বস্ত পার্টনার স্টোর থেকে স্মার্টওয়াচ, স্কিনকেয়ার, গ্যাজেট ও ফ্যাশন পণ্যের টাকা (BDT) মূল্য তুলনা করুন।</p></section><section><h2>Buying Guides</h2><ul>${guideLinks}</ul></section><section><h2>Frequently Asked Questions</h2><dl>${faqHtml}</dl></section></main>${renderFooterBar(
     basePath,
     0
   )}`;
@@ -279,7 +279,7 @@ const TRUST_BODY_COPY: Record<TrustPageSlug, Array<{ heading: string; body: stri
     },
     {
       heading: 'Supported Affiliate Programs',
-      body: 'As an Amazon Associate and affiliate partner with AliExpress, Shopz BD, Star Tech, TechDeal BD, Illin BD, Shop in Shop, Clothxtra, and Releva BD, Camellia Shop earns from qualifying purchases without inflating partner store prices.'
+      body: 'As an Amazon Associate and affiliate partner with AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Shop in Shop, Clothxtra, and Releva BD, Camellia Shop earns from qualifying purchases without inflating partner store prices.'
     }
   ]
 };

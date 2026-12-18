@@ -38,11 +38,16 @@ import {
   TECHDEAL_TRACKING_PARAM,
   TECHDEAL_AFFILIATE_URL,
   ensureTechDealTrackingUrl,
-  parseTechDealCsvRecords
+  parseTechDealCsvRecords,
+  FABRILIFE_TRACKING_PARAM,
+  FABRILIFE_AFFILIATE_URL,
+  ensureFabrilifeTrackingUrl,
+  parseFabrilifeCsvRecords
 } from '../src/data/catalogRecords.ts';
 import {
   buildAmazonSearchUrl,
   buildClothxtraSearchUrl,
+  buildFabrilifeSearchUrl,
   buildRelevaSearchUrl,
   buildShopzSearchUrl,
   buildTechDealSearchUrl,
@@ -153,11 +158,19 @@ test('index.html contains impact and current mitgo verification meta tags in <he
   );
 });
 
-test('CURATED_CATALOG_RECORDS includes requested affiliate links and zero fabrilife links', () => {
+test('CURATED_CATALOG_RECORDS includes requested affiliate links, Fabrilife ?ref=MRXSHAHIN1 links, and zero blocked ad network links', () => {
   assert.equal(
-    CURATED_CATALOG_RECORDS.some((r) => r.affiliateUrl.toLowerCase().includes('fabrilife.com')),
+    CURATED_CATALOG_RECORDS.some((r) =>
+      /(rzekl\.com|admitad\.com|alitems\.com|wextap\.com)/i.test(r.affiliateUrl)
+    ),
     false,
-    'Fabrilife links must be excluded'
+    'Blocked ad network links must be excluded'
+  );
+  const fabrilifeCurated = CURATED_CATALOG_RECORDS.filter((r) => r.originStore === 'Fabrilife');
+  assert.equal(fabrilifeCurated.length, 439, 'Expected all 439 Fabrilife products in CURATED_CATALOG_RECORDS');
+  assert.ok(
+    fabrilifeCurated.every((r) => r.affiliateUrl.endsWith('?ref=MRXSHAHIN1')),
+    'Every Fabrilife curated product link must end with ?ref=MRXSHAHIN1'
   );
 
   const expectedAsins = [
@@ -669,7 +682,7 @@ test('computeRecommendations responds to Buying Guide need and never treats unkn
   }
 });
 
-test('All 10 uplcm.com sponsored URLs, store portals, and zero fabrilife links exist across src', () => {
+test('All 10 uplcm.com sponsored URLs, store portals including Fabrilife, and zero blocked ad network links exist across src', () => {
   const sponsorsSource = fs.readFileSync(path.join(ROOT, 'src/data/sponsorsData.ts'), 'utf8');
   const expectedSponsorIds = [
     '11226634',
@@ -694,6 +707,7 @@ test('All 10 uplcm.com sponsored URLs, store portals, and zero fabrilife links e
   assert.equal(AMAZON_STORE_URL, 'https://link.amazon/B08HHSrsG');
   assert.equal(AMAZON_LINK_SHORT, 'https://link.amazon/B08HHSrsG');
   assert.equal(SHOPZ_REF_BASE, 'https://www.shopz.com.bd/?ref=mahbubur-rahman-shahin');
+  assert.equal(FABRILIFE_AFFILIATE_URL, 'https://fabrilife.com/r/MRXSHAHIN1');
   const cartDrawerSource = fs.readFileSync(path.join(ROOT, 'src/components/CartDrawer.tsx'), 'utf8');
   assert.equal(
     cartDrawerSource.includes('amazon.com/gp/aws/cart'),
@@ -702,7 +716,6 @@ test('All 10 uplcm.com sponsored URLs, store portals, and zero fabrilife links e
   );
 
   const scanDirs = [path.join(ROOT, 'src'), path.join(ROOT, 'server')];
-  const fabrilifeUrlPattern = /https?:\/\/[^"'\s]*fabrilife\.com/i;
   const admitadUrlPattern =
     /https?:\/\/[^"'\s]*(rzekl\.com|admitad\.com|alitems\.com|wextap\.com)/i;
   const checkCleanCode = (dir: string) => {
@@ -712,11 +725,6 @@ test('All 10 uplcm.com sponsored URLs, store portals, and zero fabrilife links e
         checkCleanCode(fullPath);
       } else if (/\.(ts|tsx|js|jsx|html|css|json)$/.test(entry.name)) {
         const content = fs.readFileSync(fullPath, 'utf8');
-        assert.equal(
-          fabrilifeUrlPattern.test(content),
-          false,
-          `Unexpected fabrilife.com URL in ${fullPath}`
-        );
         assert.equal(
           admitadUrlPattern.test(content),
           false,
@@ -1181,7 +1189,7 @@ test('Backend affiliate configuration is driven by StorefrontConfig for AliExpre
     categories: {
       jewelry: 'https://rzekl.com/g/bad-admitad-link',
       beauty: 'https://alitems.com/g/bad-link',
-      toys: 'https://fabrilife.com/bad',
+      toys: 'https://wextap.com/bad',
       womensClothing: 'https://s.click.aliexpress.com/e/_c3JF9Ep7'
     }
   });
@@ -1869,7 +1877,7 @@ test('resolveCartPartnerUrl prioritizes store-specific links in CartDrawer and A
   assert.equal(
     resolveCartPartnerUrl({
       itemId: 'missing-aliexpress',
-      fallbackUrl: 'https://fabrilife.com/blocked',
+      fallbackUrl: 'https://rzekl.com/blocked',
       originStore: 'AliExpress',
       catalogProducts: liveCatalog
     }),
@@ -1933,8 +1941,12 @@ test('resolveCartPartnerUrl prioritizes store-specific links in CartDrawer and A
 });
 
 test('Product category mapping definitions enrich storefront metadata and mergeProductWithOverride prioritizes brand and image metadata', () => {
-  // 1. Category definitions cover all 15 storefront categories
-  assert.equal(PRODUCT_CATEGORY_DEFINITIONS.length, 15);
+  // 1. Category definitions cover all 16 storefront categories
+  assert.equal(PRODUCT_CATEGORY_DEFINITIONS.length, 16);
+  const fabrilifeDef = PRODUCT_CATEGORY_DEFINITIONS.find(
+    (d) => d.category === 'Fabrilife Winterwear'
+  );
+  assert.ok(fabrilifeDef && fabrilifeDef.keywords.includes('palazzo'));
   const amazonFashionDef = PRODUCT_CATEGORY_DEFINITIONS.find(
     (d) => d.category === 'Amazon Fashion & Jewelry'
   );
@@ -2076,7 +2088,7 @@ test('Consolidated category mapping, image fallback resolution, and saved cart i
   assert.equal(raisedPriceOverrides.originalPrice, undefined);
 
   // 2. Standardized image fallback resolution filters blocked/unsafe URLs cleanly
-  assert.equal(sanitizeImageUrl('https://fabrilife.com/bad.jpg'), undefined);
+  assert.equal(sanitizeImageUrl('https://rzekl.com/bad.jpg'), undefined);
   assert.equal(sanitizeImageUrl('http://insecure.example.com/pic.jpg'), undefined);
   assert.equal(sanitizeImageUrl('//protocol-relative.example.com/pic.jpg'), undefined);
   assert.equal(sanitizeImageUrl('/\\protocol-relative.example.com/pic.jpg'), undefined);
@@ -2096,7 +2108,7 @@ test('Consolidated category mapping, image fallback resolution, and saved cart i
   assert.equal(sanitizeImageUrl('./images/products/amz-mx-master-3s.jpg'), './images/products/amz-mx-master-3s.jpg');
 
   const resolvedSet = resolveProductImages({
-    externalImageUrl: 'https://fabrilife.com/blocked.jpg',
+    externalImageUrl: 'https://rzekl.com/blocked.jpg',
     fallbackImage: './images/products/local-item.jpg',
     assetSecondary: './images/products/secondary.jpg',
     defaultFallback: './images/products/default.jpg'
@@ -2110,7 +2122,7 @@ test('Consolidated category mapping, image fallback resolution, and saved cart i
   ]);
 
   const savedPair = resolveSavedItemImagePair({
-    image: 'https://fabrilife.com/bad.jpg',
+    image: 'https://rzekl.com/bad.jpg',
     fallbackImage: '',
     liveMainImage: 'https://cdn.example.com/fresh.jpg',
     liveFallbackImage: './images/products/fresh-local.jpg',
@@ -2136,7 +2148,7 @@ test('Consolidated category mapping, image fallback resolution, and saved cart i
       description: '',
       highlights: ['  Soft cotton  ', ''],
       specs: [{ label: ' Fabric ', value: ' Cotton ' }, { label: '', value: 'bad' }],
-      image: 'https://fabrilife.com/stale.jpg',
+      image: 'https://rzekl.com/stale.jpg',
       fallbackImage: './images/products/illin-1.jpg',
       originStore: 'Sohoj Affiliates' as unknown as 'Illin BD',
       affiliateUrl: 'https://sohojaffiliates.com/old'
@@ -2324,8 +2336,8 @@ test('Shop in Shop CSV catalog, tracking links (?sca_ref=12884666.EPNTHAopxisE),
   const bloggerCatalog = JSON.parse(
     fs.readFileSync(path.join(ROOT, 'blogger/catalog.json'), 'utf8')
   ) as { count: number; products: Array<{ id: string; store: string; affiliateUrl: string }> };
-  assert.equal(bloggerCatalog.count, 3186);
-  assert.equal(bloggerCatalog.products.length, 3186);
+  assert.equal(bloggerCatalog.count, 3625);
+  assert.equal(bloggerCatalog.products.length, 3625);
   const bloggerShopInShop = bloggerCatalog.products.filter(
     (item) => item.store === 'Shop in Shop'
   );
@@ -2611,8 +2623,8 @@ test('TechDeal BD CSV catalog, tracking links (?tracking=3pKFuneOOho3N5ARAsBkJrF
   const bloggerCatalog = JSON.parse(
     fs.readFileSync(path.join(ROOT, 'blogger/catalog.json'), 'utf8')
   ) as { count: number; products: Array<{ id: string; store: string; affiliateUrl: string }> };
-  assert.equal(bloggerCatalog.count, 3186);
-  assert.equal(bloggerCatalog.products.length, 3186);
+  assert.equal(bloggerCatalog.count, 3625);
+  assert.equal(bloggerCatalog.products.length, 3625);
   const bloggerTechdeal = bloggerCatalog.products.filter((item) => item.store === 'TechDeal BD');
   assert.equal(bloggerTechdeal.length, 383);
   assert.ok(
@@ -2822,6 +2834,131 @@ test('SEO assets, clean routing, sitemap hygiene, honest schemas, pagination, di
   } finally {
     fs.rmSync(tmpOutDir, { recursive: true, force: true });
   }
+});
+
+test('Fabrilife CSV catalog, tracking links (?ref=MRXSHAHIN1), local images, and storefront routing verify cleanly', () => {
+  const expectedTrackingParam = 'MRXSHAHIN1';
+  assert.equal(FABRILIFE_TRACKING_PARAM, expectedTrackingParam);
+  assert.equal(FABRILIFE_AFFILIATE_URL, 'https://fabrilife.com/r/MRXSHAHIN1');
+  assert.equal(resolveStorePortalUrl('Fabrilife'), 'https://fabrilife.com/r/MRXSHAHIN1');
+
+  assert.equal(
+    ensureFabrilifeTrackingUrl('https://fabrilife.com/product/74566-womens-premium-palazzo-aquafern?utm_source=csv'),
+    'https://fabrilife.com/product/74566-womens-premium-palazzo-aquafern?ref=MRXSHAHIN1'
+  );
+  assert.equal(
+    buildFabrilifeSearchUrl('winter jacket'),
+    'https://fabrilife.com/shop?search=winter%20jacket&ref=MRXSHAHIN1'
+  );
+  assert.equal(buildFabrilifeSearchUrl('  '), 'https://fabrilife.com/r/MRXSHAHIN1');
+  assert.equal(inferPartnerStoreFromUrl('https://fabrilife.com/product/74566-womens-premium-palazzo-aquafern'), 'Fabrilife');
+
+  const csvA = fs.readFileSync(
+    path.join(
+      ROOT,
+      'public/assets/aistudio/Winterwear_-_Starting__450___Fabrilife___list_2026-12-18T13-06-30_a7642b81.csv'
+    ),
+    'utf8'
+  );
+  const csvB = fs.readFileSync(
+    path.join(
+      ROOT,
+      'public/assets/aistudio/Winterwear_-_Starting__450___Fabrilife___list_2026-12-18T12-49-29_2a9cd815.csv'
+    ),
+    'utf8'
+  );
+  const parsedMerged = new Map<string, ReturnType<typeof parseFabrilifeCsvRecords>[number]>();
+  for (const item of [...parseFabrilifeCsvRecords(csvA), ...parseFabrilifeCsvRecords(csvB)]) {
+    const canonical = item.affiliateUrl.split('?')[0].toLowerCase();
+    const prev = parsedMerged.get(canonical);
+    if (!prev || ((prev.nativePrice || 0) === 0 && (item.nativePrice || 0) > 0)) {
+      parsedMerged.set(canonical, item);
+    }
+  }
+  assert.equal(parsedMerged.size, 439, 'Expected 439 unique Fabrilife CSV products across both uploads');
+
+  const fabrilifeRecords = CURATED_CATALOG_RECORDS.filter((r) => r.originStore === 'Fabrilife');
+  assert.equal(fabrilifeRecords.length, 439, 'Expected 439 Fabrilife items in CURATED_CATALOG_RECORDS');
+
+  const imageManifest = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'src/data/productImageManifest.json'), 'utf8')
+  ) as Record<string, string>;
+
+  for (const record of fabrilifeRecords) {
+    assert.equal(record.category, 'Fabrilife Winterwear');
+    assert.equal(record.nativeCurrency, 'BDT');
+    assert.ok(
+      record.affiliateUrl.startsWith('https://fabrilife.com/product/') &&
+        record.affiliateUrl.endsWith(`?ref=${expectedTrackingParam}`),
+      `Expected Fabrilife tracking URL on ${record.id}, got ${record.affiliateUrl}`
+    );
+    if (record.nativePrice && record.nativePrice > 0) {
+      assert.equal(record.priceStatus, 'reference');
+      assert.ok(record.price > 0);
+    } else {
+      assert.equal(record.price, 0);
+      assert.equal(record.priceStatus, 'live-at-partner');
+    }
+    const fallbackImg = record.fallbackImage;
+    assert.ok(fallbackImg && fallbackImg.startsWith('./images/products/fabrilife-'));
+    const diskPath = path.join(ROOT, 'public', fallbackImg.replace(/^\.\//, ''));
+    assert.ok(fs.existsSync(diskPath), `Missing downloaded Fabrilife image on disk: ${diskPath}`);
+    assert.ok(fs.statSync(diskPath).size > 1200, `Fabrilife image too small: ${diskPath}`);
+    assert.equal(imageManifest[record.id], fallbackImg);
+
+    const schema = buildProductSchema({
+      title: record.title,
+      description: record.description,
+      brand: record.brand,
+      image: `https://mrmahbubur.github.io/Camellia-Shop/${fallbackImg.replace(/^\.\//, '')}`,
+      pageUrl: `https://mrmahbubur.github.io/Camellia-Shop/product/${getProductSlug(record)}/`,
+      affiliateUrl: record.affiliateUrl,
+      price: record.price,
+      nativePrice: record.nativePrice,
+      nativeCurrency: record.nativeCurrency
+    });
+    assert.equal('aggregateRating' in schema, false);
+    assert.equal('review' in schema, false);
+
+    const resolvedUrl = resolvePartnerProductUrl({
+      rawUrl: record.affiliateUrl,
+      originStore: 'Fabrilife',
+      productId: record.id,
+      urlKind: 'product'
+    });
+    assert.equal(resolvedUrl, record.affiliateUrl);
+  }
+
+  const bloggerCatalog = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'blogger/catalog.json'), 'utf8')
+  ) as { count: number; products: Array<{ id: string; store: string; affiliateUrl: string }> };
+  assert.equal(bloggerCatalog.count, 3625);
+  assert.equal(bloggerCatalog.products.length, 3625);
+  const bloggerFabrilife = bloggerCatalog.products.filter((item) => item.store === 'Fabrilife');
+  assert.equal(bloggerFabrilife.length, 439);
+  assert.ok(
+    bloggerFabrilife.every((item) => item.affiliateUrl.endsWith(`?ref=${expectedTrackingParam}`)),
+    `Expected every Fabrilife item in blogger/catalog.json to end with ?ref=${expectedTrackingParam}`
+  );
+
+  assert.equal(
+    resolveCartPartnerUrl({
+      itemId: 'missing-fabrilife',
+      fallbackUrl: 'https://fabrilife.com/product/sample-hoodie?utm_campaign=x',
+      originStore: 'Fabrilife',
+      catalogProducts: []
+    }),
+    `https://fabrilife.com/product/sample-hoodie?ref=${expectedTrackingParam}`
+  );
+  assert.equal(
+    resolveCartPartnerUrl({
+      itemId: 'missing-fabrilife-portal',
+      fallbackUrl: 'https://unrelated.example.com/item',
+      originStore: 'Fabrilife',
+      catalogProducts: []
+    }),
+    'https://fabrilife.com/r/MRXSHAHIN1'
+  );
 });
 
 

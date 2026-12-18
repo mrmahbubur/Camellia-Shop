@@ -181,6 +181,12 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
     handleNavClick('store');
   };
 
+  const handleFabrilifeClick = () => {
+    setSelectedStoreFilter('Fabrilife');
+    setSelectedCategory('Fabrilife Winterwear');
+    handleNavClick('store');
+  };
+
   const handleTechDealClick = () => {
     setSelectedStoreFilter('TechDeal BD');
     setSelectedCategory('TechDeal BD Hardware');
@@ -776,6 +782,17 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
                 className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-indigo-700 dark:text-indigo-400 font-semibold cursor-pointer inline-flex items-center"
               >
                 Clothxtra Kids &amp; Baby
+              </a>
+              <a
+                href={buildAppRouteHref('store/fabrilife')}
+                onClick={(e) => {
+                  if (!shouldHandleSpaClick(e)) return;
+                  e.preventDefault();
+                  handleFabrilifeClick();
+                }}
+                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-rose-700 dark:text-rose-400 font-semibold cursor-pointer inline-flex items-center"
+              >
+                Fabrilife Winterwear
               </a>
               <a
                 href={buildAppRouteHref('store/techdeal-bd')}

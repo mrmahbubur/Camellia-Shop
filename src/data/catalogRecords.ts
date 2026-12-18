@@ -12,6 +12,7 @@ import amazonCsvCatalogRaw from './amazonCsvCatalog.json' with { type: 'json' };
 import shopInShopCatalogRaw from './shopInShopCatalog.json' with { type: 'json' };
 import clothxtraCatalogRaw from './clothxtraCatalog.json' with { type: 'json' };
 import techdealCatalogRaw from './techdealCatalog.json' with { type: 'json' };
+import fabrilifeCatalogRaw from './fabrilifeCatalog.json' with { type: 'json' };
 import productImageManifestRaw from './productImageManifest.json' with { type: 'json' };
 
 const RECORD_IMAGE_MANIFEST = productImageManifestRaw as Record<string, string>;
@@ -45,6 +46,7 @@ export type ProductCategory =
   | 'TechDeal BD Hardware'
   | 'Shop in Shop Picks'
   | 'Clothxtra Kids & Baby'
+  | 'Fabrilife Winterwear'
   | 'AliExpress Global Picks';
 
 export type ImageKey =
@@ -106,6 +108,8 @@ export const SHOPINSHOP_SCA_REF = '12884666.EPNTHAopxisE';
 export const SHOPINSHOP_AFFILIATE_URL = `https://shopinshop.com.bd/?sca_ref=${SHOPINSHOP_SCA_REF}`;
 export const CLOTHXTRA_TRACKING_PARAM = '2uWlVcQBQO';
 export const CLOTHXTRA_AFFILIATE_URL = 'https://clothxtra.com/mrs';
+export const FABRILIFE_TRACKING_PARAM = 'MRXSHAHIN1';
+export const FABRILIFE_AFFILIATE_URL = 'https://fabrilife.com/r/MRXSHAHIN1';
 export const ALIEXPRESS_JEWELRY_URL = 'https://s.click.aliexpress.com/e/_c4oqIjxj';
 export const ALIEXPRESS_BEAUTY_URL = 'https://s.click.aliexpress.com/e/_c4W9fhKh';
 export const ALIEXPRESS_TOYS_URL = 'https://s.click.aliexpress.com/e/_c3Nx9xUl';
@@ -1624,7 +1628,8 @@ const RAW_CURATED_CATALOG_RECORDS: CatalogRecord[] = [
   ...(shopzScrapedCatalogRaw as CatalogRecord[]),
   ...(shopInShopCatalogRaw as CatalogRecord[]),
   ...(clothxtraCatalogRaw as CatalogRecord[]),
-  ...(techdealCatalogRaw as CatalogRecord[])
+  ...(techdealCatalogRaw as CatalogRecord[]),
+  ...(fabrilifeCatalogRaw as CatalogRecord[])
 ];
 
 export const CURATED_CATALOG_RECORDS: CatalogRecord[] = RAW_CURATED_CATALOG_RECORDS.map(
@@ -3275,5 +3280,226 @@ export function parseTechDealCsvRecords(
 
   return records;
 }
+
+export function ensureFabrilifeTrackingUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return FABRILIFE_AFFILIATE_URL;
+  try {
+    const u = new URL(trimmed);
+    const host = u.hostname.toLowerCase();
+    if (!host.includes('fabrilife.com')) {
+      return FABRILIFE_AFFILIATE_URL;
+    }
+    u.protocol = 'https:';
+    u.hostname = 'fabrilife.com';
+    u.hash = '';
+    const cleanPath = u.pathname.replace(/\/+$/, '') || '/';
+    if (cleanPath === `/r/${FABRILIFE_TRACKING_PARAM.toLowerCase()}` || cleanPath.toLowerCase() === '/r/mrxshahin1') {
+      return FABRILIFE_AFFILIATE_URL;
+    }
+    u.pathname = cleanPath;
+    u.search = '';
+    u.searchParams.set('ref', FABRILIFE_TRACKING_PARAM);
+    return u.toString();
+  } catch {
+    if (!trimmed.toLowerCase().includes('fabrilife.com')) {
+      return FABRILIFE_AFFILIATE_URL;
+    }
+    const base = trimmed.split('#')[0].split('?')[0].replace(/\/+$/, '');
+    if (/\/r\/MRXSHAHIN1$/i.test(base)) {
+      return FABRILIFE_AFFILIATE_URL;
+    }
+    return `${base}?ref=${FABRILIFE_TRACKING_PARAM}`;
+  }
+}
+
+function inferFabrilifeCollectionLabel(title: string, url: string): string {
+  const hay = `${title} ${url}`.toLowerCase();
+  if (/\b(kid|kids|kid's|boy|boys|girl|girls|baby|toddler|years)\b/.test(hay)) {
+    return 'Kids Winterwear';
+  }
+  if (/\b(women|womens|women's|kurti|salwar|kameez|tunic|palazzo|leggings|co-ord)\b/.test(hay)) {
+    return 'Womens Winter & Ethnic';
+  }
+  if (/\b(men|mens|men's)\b/.test(hay)) {
+    return 'Mens Winterwear';
+  }
+  return 'Fabrilife Winterwear';
+}
+
+function inferFabrilifeApparelType(title: string): string {
+  const lower = title.toLowerCase();
+  if (lower.includes('hoodie')) return 'Hoodie';
+  if (lower.includes('sweatshirt')) return 'Sweatshirt';
+  if (lower.includes('windbreaker') || lower.includes('jacket')) return 'Jacket';
+  if (lower.includes('full sleeve') || lower.includes('t-shirt')) return 'Full Sleeve T-Shirt';
+  if (lower.includes('kurti') || lower.includes('salwar') || lower.includes('tunic')) return 'Kurti & Ethnic';
+  if (lower.includes('palazzo') || lower.includes('pant') || lower.includes('leggings') || lower.includes('jogger')) {
+    return 'Pants & Palazzo';
+  }
+  if (lower.includes('co-ord') || lower.includes('pajama')) return 'Co-ords & Lounge';
+  return 'Winterwear';
+}
+
+export function parseFabrilifeCsvRecords(
+  csvText: string,
+  csvCollectionLabel = 'Fabrilife Winterwear',
+  defaultBdtRate = 121.5
+): CatalogRecord[] {
+  const matrix = parseCsvMatrix(csvText);
+  if (matrix.length < 2) return [];
+
+  const header = matrix[0].map((h) => h.trim().toLowerCase());
+  const iImg = header.indexOf('image');
+  const iUrl = header.indexOf('url');
+  const iPid = header.indexOf('product id');
+  const iTitle = header.indexOf('title');
+  const iSavings = header.indexOf('savings');
+  const iPrice = header.indexOf('product price');
+  const iOrigPrice = header.indexOf('review count (product price)');
+
+  if (iUrl < 0 || iTitle < 0) return [];
+
+  const safeRate = defaultBdtRate > 1 ? defaultBdtRate : 121.5;
+  const deduped = new Map<
+    string,
+    {
+      rawUrl: string;
+      pid: string;
+      title: string;
+      price: number;
+      orig: number;
+      img: string;
+    }
+  >();
+
+  for (let idx = 0; idx < matrix.length - 1; idx++) {
+    const cols = matrix[idx + 1];
+    const title = (cols[iTitle] || '').trim();
+    const rawUrl = (cols[iUrl] || '').trim();
+    if (!title || !rawUrl.toLowerCase().includes('fabrilife.com/product/')) continue;
+
+    const canonical = rawUrl.split('?')[0].replace(/\/+$/, '').toLowerCase();
+    const price = iPrice >= 0 ? parseTechDealDigits(cols[iPrice] || '') : 0;
+    const origParsed = iOrigPrice >= 0 ? parseTechDealDigits(cols[iOrigPrice] || '') : 0;
+    const savings = iSavings >= 0 ? parseTechDealDigits(cols[iSavings] || '') : 0;
+    const orig =
+      origParsed > price ? origParsed : price > 0 && savings > 0 ? price + savings : 0;
+    const img = iImg >= 0 ? (cols[iImg] || '').trim() : '';
+    const pid = iPid >= 0 ? (cols[iPid] || '').trim() : '';
+
+    const prev = deduped.get(canonical);
+    if (!prev || (prev.price === 0 && price > 0)) {
+      deduped.set(canonical, { rawUrl, pid, title, price, orig, img });
+    }
+  }
+
+  const seenIds = new Set<string>();
+  const records: CatalogRecord[] = [];
+  let idx = 0;
+
+  for (const entry of deduped.values()) {
+    const affiliateUrl = ensureFabrilifeTrackingUrl(entry.rawUrl);
+    let slug = `item-${idx}`;
+    try {
+      const seg = new URL(affiliateUrl).pathname.split('/').filter(Boolean).pop();
+      if (seg) {
+        slug = seg
+          .toLowerCase()
+          .replace(/[^a-z0-9-]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 76)
+          .replace(/-+$/, '');
+      }
+    } catch {
+      // Keep fallback slug
+    }
+    let id = `fabrilife-${slug || `item-${idx}`}`;
+    let counter = 2;
+    while (seenIds.has(id)) {
+      id = `fabrilife-${slug.slice(0, 70)}-${counter++}`;
+    }
+    seenIds.add(id);
+
+    const currentBdt = entry.price;
+    const origBdt = entry.orig > currentBdt && currentBdt > 0 ? entry.orig : 0;
+    const usdPrice = currentBdt > 0 ? Number((currentBdt / safeRate).toFixed(2)) : 0;
+    const origUsd = origBdt > currentBdt ? Number((origBdt / safeRate).toFixed(2)) : undefined;
+    const collectionLabel =
+      csvCollectionLabel && csvCollectionLabel !== 'Fabrilife Winterwear'
+        ? csvCollectionLabel
+        : inferFabrilifeCollectionLabel(entry.title, affiliateUrl);
+    const apparelType = inferFabrilifeApparelType(entry.title);
+    const discountPct =
+      origBdt > currentBdt && currentBdt > 0
+        ? Math.round(((origBdt - currentBdt) / origBdt) * 100)
+        : 0;
+
+    records.push(
+      withRecordFallbackImage({
+        id,
+        title: entry.title,
+        brand: 'Fabrilife',
+        category: 'Fabrilife Winterwear',
+        department: 'Fabrilife Winterwear',
+        csvCategory: collectionLabel,
+        sourceType: 'uploaded-csv',
+        ...(currentBdt > 0 ? { nativePrice: currentBdt } : {}),
+        nativeCurrency: 'BDT',
+        price: usdPrice,
+        ...(origUsd ? { originalPrice: origUsd, nativeOriginalPrice: origBdt } : {}),
+        priceStatus: currentBdt > 0 ? 'reference' : 'live-at-partner',
+        badge: 'Fabrilife',
+        primeEligible: false,
+        deliveryEstimate: 'Nationwide Bangladesh delivery via Fabrilife',
+        affiliateUrl,
+        urlKind: 'product',
+        imageKey: 'growthBundle',
+        secondaryImageKey: 'deskMat',
+        ...(entry.img.startsWith('https://') ? { externalImageUrl: entry.img } : {}),
+        imageIsIllustrative: false,
+        description:
+          currentBdt > 0
+            ? `${entry.title} (${collectionLabel} · ${apparelType}) listed at ৳${currentBdt.toLocaleString('en-US')}${origBdt > currentBdt ? ` (reg. ৳${origBdt.toLocaleString('en-US')})` : ''} on Fabrilife Bangladesh.`
+            : `${entry.title} (${collectionLabel} · ${apparelType}) available on Fabrilife Bangladesh.`,
+        highlights: [
+          `Collection: ${collectionLabel} · ${apparelType}`,
+          currentBdt > 0
+            ? origBdt > currentBdt
+              ? `Listed Price: ${currentBdt.toLocaleString('en-US')} BDT (reg. ${origBdt.toLocaleString('en-US')} BDT${discountPct > 0 ? ` · ${discountPct}% off` : ''})`
+              : `Listed Price: ${currentBdt.toLocaleString('en-US')} BDT on Fabrilife`
+            : 'Check live pricing and sizing on Fabrilife',
+          'Official Fabrilife Bangladesh nationwide delivery'
+        ],
+        specs: [
+          { label: 'Brand', value: 'Fabrilife' },
+          { label: 'Collection', value: collectionLabel },
+          { label: 'Apparel Type', value: apparelType },
+          ...(entry.pid ? [{ label: 'Product ID', value: entry.pid }] : []),
+          {
+            label: 'Price',
+            value: currentBdt > 0 ? `${currentBdt.toLocaleString('en-US')} BDT` : 'Live at Fabrilife'
+          },
+          { label: 'Retailer', value: 'Fabrilife BD' }
+        ],
+        originStore: 'Fabrilife',
+        tags: Array.from(
+          new Set([
+            'fabrilife',
+            'winterwear',
+            'apparel',
+            'bangladesh',
+            apparelType.toLowerCase(),
+            collectionLabel.toLowerCase()
+          ])
+        )
+      })
+    );
+    idx += 1;
+  }
+
+  return records;
+}
+
 
 
