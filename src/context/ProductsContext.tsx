@@ -430,7 +430,7 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       productId?: string;
     }) => {
       // GA4 commerce measurement is separate from the optional on-device personalization profile.
-      // The existing GA4 tag and its consent configuration remain the source of truth.
+      // Reuse the existing GA4 tag; do not install a second measurement tag.
       const analyticsEventName = {
         view_category: 'view_category',
         view_store: 'view_store',
