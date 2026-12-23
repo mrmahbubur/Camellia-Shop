@@ -10,6 +10,7 @@ import {
   FileText,
   Home,
   Mail,
+  Share2,
   Shield,
   ShieldCheck,
   ShoppingBag,
@@ -17,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useProducts, shouldHandleSpaClick } from '../context/ProductsContext';
 import { useCart } from '../context/CartContext';
+import { useLanguage } from '../context/LanguageContext';
 import {
   BUYING_GUIDE_ENTRIES,
   CATEGORY_SEO_ENTRIES,
@@ -30,6 +32,8 @@ import {
 } from '../data/seoCatalogData';
 import type { EcomProduct } from '../data/unifiedProductsData';
 import { buildAppRouteHref } from '../utils/seoSchema';
+import { shareProductLink } from '../utils/clipboard';
+import { dispatchCamelliaEvent } from '../utils/analytics';
 import { ResilientImage } from './ResilientImage';
 
 function buildUniqueProductSummary(product: EcomProduct): string {
@@ -53,7 +57,43 @@ const DedicatedRouteView: React.FC = () => {
     storefrontCopy
   } = useProducts();
   const { addToCart, formatPrice, cart } = useCart();
+  const { t } = useLanguage();
+  const [shareStatus, setShareStatus] = React.useState<'idle' | 'copied' | 'failed'>('idle');
+  const shareTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const savedIds = new Set(cart.map((c) => c.product.id));
+
+  React.useEffect(() => {
+    return () => {
+      if (shareTimerRef.current) clearTimeout(shareTimerRef.current);
+    };
+  }, []);
+
+  const currentProductForAnalytics =
+    activeRoute.kind === 'product'
+      ? products.find(
+          (p) =>
+            p.id.toLowerCase() === activeRoute.productId.toLowerCase() ||
+            getProductSlug(p) === activeRoute.slug
+        )
+      : undefined;
+
+  React.useEffect(() => {
+    if (!currentProductForAnalytics) return;
+    dispatchCamelliaEvent('view_item', {
+      product_id: currentProductForAnalytics.id,
+      item_name: currentProductForAnalytics.title,
+      item_category: currentProductForAnalytics.category,
+      merchant: currentProductForAnalytics.originStore,
+      currency: currentProductForAnalytics.nativeCurrency || 'USD',
+      value:
+        currentProductForAnalytics.nativeCurrency === 'BDT'
+          ? currentProductForAnalytics.nativePrice
+          : currentProductForAnalytics.price > 0
+          ? currentProductForAnalytics.price
+          : undefined,
+      view_surface: 'product_detail_page'
+    });
+  }, [currentProductForAnalytics?.id]);
 
   const renderBreadcrumb = (items: Array<{ label: string; route?: string }>) => (
     <nav
@@ -332,12 +372,55 @@ const DedicatedRouteView: React.FC = () => {
                     }`}
                   >
                     {isSaved ? <Check className="w-4 h-4" /> : <ShoppingBag className="w-4 h-4" />}
-                    <span>{isSaved ? 'Saved in List' : 'Save to List'}</span>
+                    <span>{isSaved ? t.savedInList : t.saveToList}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const shareUrl =
+                        typeof window !== 'undefined'
+                          ? window.location.href
+                          : buildAppRouteHref(`product/${getProductSlug(product)}`);
+                      const res = await shareProductLink({
+                        title: product.title,
+                        url: shareUrl,
+                        text: `${product.title} — ${product.originStore}`
+                      });
+                      if (res === 'shared' || res === 'copied') {
+                        dispatchCamelliaEvent('share_product', {
+                          product_id: product.id,
+                          item_name: product.title,
+                          merchant: product.originStore,
+                          share_method: res
+                        });
+                      }
+                      if (res === 'copied' || res === 'failed') {
+                        setShareStatus(res);
+                        if (shareTimerRef.current) clearTimeout(shareTimerRef.current);
+                        shareTimerRef.current = setTimeout(() => setShareStatus('idle'), 2000);
+                      }
+                    }}
+                    aria-label={t.shareProduct}
+                    className="min-h-[46px] px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    {shareStatus === 'copied' ? (
+                      <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                    ) : (
+                      <Share2 className="w-4 h-4" />
+                    )}
+                    <span>
+                      {shareStatus === 'copied'
+                        ? t.linkCopied
+                        : shareStatus === 'failed'
+                        ? t.shareFailed
+                        : t.shareProduct}
+                    </span>
                   </button>
                 </div>
 
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                  Some links are affiliate links. We may earn a commission at no extra cost to you. Prices and availability are set by partner stores.{' '}
+                  {t.affiliateDisclosureShort}{' '}
                   <a
                     href={buildAppRouteHref('affiliate-disclosure')}
                     onClick={(e) => {
@@ -347,7 +430,7 @@ const DedicatedRouteView: React.FC = () => {
                     }}
                     className="font-semibold text-amber-700 dark:text-amber-400 underline underline-offset-2"
                   >
-                    Read Affiliate Disclosure
+                    {t.affiliateDisclosureReadMore}
                   </a>
                 </p>
               </div>

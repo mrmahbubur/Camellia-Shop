@@ -2,8 +2,11 @@ import React, { useEffect } from 'react';
 import { X, Trash2, ShoppingBag, ExternalLink, Copy, Check } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useProducts } from '../context/ProductsContext';
+import { useLanguage } from '../context/LanguageContext';
 import { getContextualSponsors } from '../data/sponsorsData';
 import { resolveCartPartnerUrl } from '../utils/affiliateConfig';
+import { copyTextToClipboard } from '../utils/clipboard';
+import { getStoreCtaClasses } from '../utils/partnerStyles';
 import { resolveSavedItemImagePair } from '../utils/imageFallback';
 import { ResilientImage } from './ResilientImage';
 
@@ -29,7 +32,15 @@ export const CartDrawer: React.FC = () => {
     storefrontCopy,
     recordAffiliateClick
   } = useProducts();
+  const { t } = useLanguage();
   const [copiedLinks, setCopiedLinks] = React.useState(false);
+  const copyTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!isCartOpen) return;
@@ -78,7 +89,7 @@ export const CartDrawer: React.FC = () => {
     0
   );
 
-  const handleCopyAllLinks = () => {
+  const handleCopyAllLinks = async () => {
     const lines = cart.map((item, idx) => {
       const url = resolvePartnerUrl(
         item.product.id,
@@ -96,9 +107,12 @@ export const CartDrawer: React.FC = () => {
       );
       return `${idx + 1}. ${item.product.title} (x${item.quantity}) — ${priceLabel}\n   ${url}`;
     });
-    navigator.clipboard.writeText(lines.join('\n\n'));
-    setCopiedLinks(true);
-    setTimeout(() => setCopiedLinks(false), 2000);
+    const ok = await copyTextToClipboard(lines.join('\n\n'));
+    if (ok) {
+      setCopiedLinks(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopiedLinks(false), 2000);
+    }
   };
 
   return (
@@ -118,7 +132,7 @@ export const CartDrawer: React.FC = () => {
           <div className="flex items-center gap-2">
             <ShoppingBag className="w-5 h-5 text-slate-800 dark:text-amber-400" />
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
-              Saved Shopping List
+              {t.saved}
             </h2>
             <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
               ({cart.reduce((sum, item) => sum + item.quantity, 0)})
@@ -172,15 +186,6 @@ export const CartDrawer: React.FC = () => {
                 item.product.asin,
                 item.product.urlKind
               );
-              const isAliExpress = effectiveStore === 'AliExpress';
-              const isShopz = effectiveStore === 'Shopz BD';
-              const isReleva = effectiveStore === 'Releva BD';
-              const isIllin = effectiveStore === 'Illin BD';
-              const isStarTech = effectiveStore === 'Star Tech';
-              const isTechDeal = effectiveStore === 'TechDeal BD';
-              const isShopInShop = effectiveStore === 'Shop in Shop';
-              const isClothxtra = effectiveStore === 'Clothxtra';
-              const isFabrilife = effectiveStore === 'Fabrilife';
 
               const hasKnownPrice =
                 item.product.nativeCurrency === 'BDT'
@@ -216,7 +221,7 @@ export const CartDrawer: React.FC = () => {
                         {item.product.brand || matched?.brand ? ` · ${item.product.brand || matched?.brand}` : ''}
                       </span>
                       <span className="truncate shrink-0">
-                        {item.product.asin ? `ASIN ${item.product.asin}` : item.product.csvCategory || item.product.category}
+                        {item.product.csvCategory || item.product.category}
                       </span>
                     </div>
                     <h4 className="text-xs font-semibold text-slate-900 dark:text-white line-clamp-2">
@@ -281,31 +286,11 @@ export const CartDrawer: React.FC = () => {
                           item.product.category
                         )
                       }
-                      className={`w-full min-h-[44px] px-3 py-2 rounded-lg text-[11px] font-extrabold inline-flex items-center justify-center gap-1.5 transition-colors ${
-                        isAliExpress
-                          ? 'bg-red-600 hover:bg-red-500 text-white'
-                          : isShopInShop
-                          ? 'bg-violet-600 hover:bg-violet-500 text-white'
-                          : isClothxtra
-                          ? 'bg-indigo-600 hover:bg-indigo-500 text-white'
-                          : isFabrilife
-                          ? 'bg-rose-600 hover:bg-rose-500 text-white'
-                          : isShopz
-                          ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
-                          : isIllin
-                          ? 'bg-cyan-400 hover:bg-cyan-300 text-slate-950'
-                          : isStarTech
-                          ? 'bg-orange-600 hover:bg-orange-500 text-white'
-                          : isTechDeal
-                          ? 'bg-sky-600 hover:bg-sky-500 text-white'
-                          : isReleva
-                          ? 'bg-teal-500 hover:bg-teal-400 text-slate-950'
-                          : 'bg-slate-900 hover:bg-slate-800 text-white'
-                      }`}
+                      className={`w-full min-h-[44px] px-3 py-2 rounded-lg text-[11px] font-extrabold inline-flex items-center justify-center gap-1.5 transition-colors ${getStoreCtaClasses(
+                        effectiveStore
+                      )}`}
                     >
-                      <span>
-                        {`Open on ${effectiveStore}`}
-                      </span>
+                      <span>{`${t.viewDeal} · ${effectiveStore}`}</span>
                       <ExternalLink className="w-3 h-3" />
                     </a>
                   </div>

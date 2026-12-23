@@ -6,6 +6,17 @@ import {
   type VisitorRegionCode
 } from './regionProfile.ts';
 import type { CatalogRecord } from '../data/catalogRecords.ts';
+import { DEFAULT_EXCHANGE_RATES } from './priceFormat.ts';
+
+function matchesRecommendationKeyword(haystack: string, keyword: string): boolean {
+  const kw = keyword.trim().toLowerCase();
+  if (!kw) return false;
+  if (kw.length <= 4 && !kw.includes(' ')) {
+    const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`\\b${escaped}\\b`, 'i').test(haystack);
+  }
+  return haystack.includes(kw);
+}
 
 export type BuyingNeed =
   | 'balanced'
@@ -194,7 +205,7 @@ export function resolveApproxUsdPrice(
     Partial<Pick<CatalogRecord, 'priceStatus'>>,
   rates?: Partial<Record<CurrencyCode, number>>
 ): number | null {
-  const bdtRate = rates?.BDT && rates.BDT > 1 ? rates.BDT : 121.5;
+  const bdtRate = rates?.BDT && rates.BDT > 1 ? rates.BDT : DEFAULT_EXCHANGE_RATES.BDT;
   if (item.nativeCurrency === 'BDT' && typeof item.nativePrice === 'number') {
     return item.nativePrice > 0 ? Number((item.nativePrice / bdtRate).toFixed(2)) : null;
   }
@@ -257,7 +268,7 @@ export function computeRecommendations<T extends RecommendationCandidate>(option
     if (buyingGuide.need !== 'balanced') {
       const hay = `${item.title} ${item.category} ${item.csvCategory || ''} ${(item.tags || []).join(' ')}`.toLowerCase();
       const categoryMatch = needMeta.targetCategories.includes(item.category);
-      const keywordHits = needMeta.keywords.filter((kw) => hay.includes(kw));
+      const keywordHits = needMeta.keywords.filter((kw) => matchesRecommendationKeyword(hay, kw));
 
       if (categoryMatch) {
         score += 45;
@@ -312,6 +323,9 @@ export function computeRecommendations<T extends RecommendationCandidate>(option
       if (!reasons.some((r) => r.includes(item.originStore))) {
         reasons.push(`Matches your interest in ${item.originStore}`);
       }
+    }
+    if (interactions.recentProductIds.includes(item.id)) {
+      score += 4;
     }
 
     // Small deterministic tie-breaker based on curated vs CSV and catalog order

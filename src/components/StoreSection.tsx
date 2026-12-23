@@ -15,7 +15,11 @@ import { EcomProduct, ProductCategory } from '../data/unifiedProductsData';
 import { getContextualSponsors } from '../data/sponsorsData';
 import { useProducts, shouldHandleSpaClick } from '../context/ProductsContext';
 import { useCart } from '../context/CartContext';
+import { useLanguage } from '../context/LanguageContext';
 import type { PartnerStoreOrigin } from '../utils/regionProfile';
+import { getStoreBadgeClasses, getStoreCtaClasses } from '../utils/partnerStyles';
+import { DEFAULT_EXCHANGE_RATES } from '../utils/priceFormat';
+import { dispatchCamelliaEvent } from '../utils/analytics';
 import {
   STORE_CATEGORIES,
   SearchScope,
@@ -105,8 +109,37 @@ export const StoreSection: React.FC = () => {
   // Direct external partner search target
   const [targetPlatform, setTargetPlatform] = useState<PartnerStoreOrigin>('Shopz BD');
 
+  const { t } = useLanguage();
   const [activeQuickViewProduct, setActiveQuickViewProduct] = useState<EcomProduct | null>(null);
-  const [comparedProducts, setComparedProducts] = useState<EcomProduct[]>([]);
+  const COMPARE_STORAGE_KEY = 'camellia_compare_ids_v1';
+  const [comparedProductIds, setComparedProductIds] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem(COMPARE_STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed)
+        ? parsed.filter((id): id is string => typeof id === 'string').slice(0, 3)
+        : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(COMPARE_STORAGE_KEY, JSON.stringify(comparedProductIds));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [comparedProductIds]);
+
+  const comparedProducts = useMemo(() => {
+    if (comparedProductIds.length === 0) return [];
+    const byId = new Map(products.map((p) => [p.id, p]));
+    return comparedProductIds
+      .map((id) => byId.get(id))
+      .filter((item): item is EcomProduct => Boolean(item));
+  }, [comparedProductIds, products]);
 
   const savedIds = useMemo(() => new Set(cart.map((c) => c.product.id)), [cart]);
 
@@ -125,11 +158,13 @@ export const StoreSection: React.FC = () => {
   const handleChangeSearchScope = (scope: SearchScope) => {
     setSearchScope(scope);
     setCurrentPage(1);
+    dispatchCamelliaEvent('filter_products', { filter_type: 'search_scope', filter_value: scope });
   };
 
   const handleChangePriceStatusFilter = (status: PriceStatusFilter) => {
     setPriceStatusFilter(status);
     setCurrentPage(1);
+    dispatchCamelliaEvent('filter_products', { filter_type: 'price_status', filter_value: status });
   };
 
   const handleChangeMinPriceUsd = (val: number) => {
@@ -145,6 +180,7 @@ export const StoreSection: React.FC = () => {
   const handleChangeSortBy = (nextSort: CatalogSortBy) => {
     setSortBy(nextSort);
     setCurrentPage(1);
+    dispatchCamelliaEvent('sort_products', { sort_by: nextSort });
   };
 
   const handleChangePageSize = (nextSize: number) => {
@@ -459,17 +495,56 @@ export const StoreSection: React.FC = () => {
   ].filter(Boolean).length;
 
   const handleToggleCompare = (product: EcomProduct) => {
-    setComparedProducts((prev) => {
-      const exists = prev.find((p) => p.id === product.id);
+    setComparedProductIds((prev) => {
+      const exists = prev.includes(product.id);
       if (exists) {
-        return prev.filter((p) => p.id !== product.id);
+        dispatchCamelliaEvent('remove_from_compare', {
+          product_id: product.id,
+          item_name: product.title,
+          merchant: product.originStore
+        });
+        return prev.filter((id) => id !== product.id);
       }
+      dispatchCamelliaEvent('add_to_compare', {
+        product_id: product.id,
+        item_name: product.title,
+        merchant: product.originStore,
+        compare_count: Math.min(3, prev.length + 1)
+      });
       if (prev.length >= 3) {
-        return [...prev.slice(1), product];
+        return [...prev.slice(1), product.id];
       }
-      return [...prev, product];
+      return [...prev, product.id];
     });
   };
+
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    if (trimmed.length >= 2 && filteredProducts.length === 0) {
+      const timer = setTimeout(() => {
+        dispatchCamelliaEvent('no_result_search', {
+          search_term: trimmed.slice(0, 80),
+          store_filter: storeFilter,
+          category_filter: selectedCategory
+        });
+      }, 600);
+      return () => clearTimeout(timer);
+    }
+  }, [searchQuery, filteredProducts.length, storeFilter, selectedCategory]);
+
+  useEffect(() => {
+    if (visibleProducts.length === 0) return;
+    dispatchCamelliaEvent('view_item_list', {
+      item_list_name:
+        storeFilter !== 'all'
+          ? `store_${storeFilter}`
+          : selectedCategory !== 'All Departments (Mega Store)'
+          ? `category_${selectedCategory}`
+          : 'catalog_all',
+      result_count: filteredProducts.length,
+      page_number: safePage
+    });
+  }, [storeFilter, selectedCategory, selectedBrand, safePage, filteredProducts.length, visibleProducts.length]);
 
   const handleClearFilters = () => {
     setSelectedCategory('All Departments (Mega Store)');
@@ -564,35 +639,9 @@ export const StoreSection: React.FC = () => {
       ? getRelevaSearchUrl(searchQuery)
       : getShopzSearchAffiliateUrl(searchQuery);
 
-  const getStoreBadgeClasses = (store: PartnerStoreOrigin) => {
-    if (store === 'AliExpress') return 'bg-red-600 text-white';
-    if (store === 'Shopz BD') return 'bg-emerald-600 text-white';
-    if (store === 'Releva BD') return 'bg-teal-500 text-slate-950';
-    if (store === 'Illin BD') return 'bg-cyan-400 text-slate-950';
-    if (store === 'Star Tech') return 'bg-orange-600 text-white';
-    if (store === 'TechDeal BD') return 'bg-sky-600 text-white';
-    if (store === 'Shop in Shop') return 'bg-violet-600 text-white';
-    if (store === 'Clothxtra') return 'bg-indigo-600 text-white';
-    if (store === 'Fabrilife') return 'bg-rose-600 text-white';
-    return 'bg-slate-700 text-white';
-  };
-
-  const getStoreCtaClasses = (store: PartnerStoreOrigin) => {
-    if (store === 'AliExpress') return 'bg-red-600 hover:bg-red-500 text-white';
-    if (store === 'Shopz BD') return 'bg-emerald-500 hover:bg-emerald-400 text-slate-950';
-    if (store === 'Releva BD') return 'bg-teal-500 hover:bg-teal-400 text-slate-950';
-    if (store === 'Illin BD') return 'bg-cyan-400 hover:bg-cyan-300 text-slate-950';
-    if (store === 'Star Tech') return 'bg-orange-600 hover:bg-orange-500 text-white';
-    if (store === 'TechDeal BD') return 'bg-sky-600 hover:bg-sky-500 text-white';
-    if (store === 'Shop in Shop') return 'bg-violet-600 hover:bg-violet-500 text-white';
-    if (store === 'Clothxtra') return 'bg-indigo-600 hover:bg-indigo-500 text-white';
-    if (store === 'Fabrilife') return 'bg-rose-600 hover:bg-rose-500 text-white';
-    return 'bg-slate-900 hover:bg-slate-800 text-white';
-  };
-
   const getStoreCtaLabel = (product: EcomProduct) => {
-    if (product.urlKind === 'portal') return `Open ${product.originStore}`;
-    return `View on ${product.originStore}`;
+    if (product.urlKind === 'portal') return `${t.checkPrice} · ${product.originStore}`;
+    return `${t.viewDeal} · ${product.originStore}`;
   };
 
   const hasKnownPrice = (product: EcomProduct) =>
@@ -759,12 +808,32 @@ export const StoreSection: React.FC = () => {
           )}
         </div>
 
+        {/* Concise Affiliate Disclosure near Product Grid */}
+        <p className="mb-4 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="font-semibold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <span>{t.affiliateDisclosureTitle}:</span>
+          </span>
+          <span>{t.affiliateDisclosureShort}</span>
+          <a
+            href={buildAppRouteHref('affiliate-disclosure')}
+            onClick={(e) => {
+              if (!shouldHandleSpaClick(e)) return;
+              e.preventDefault();
+              navigateToRoute('affiliate-disclosure');
+            }}
+            className="font-semibold text-amber-700 dark:text-amber-400 underline underline-offset-2 whitespace-nowrap"
+          >
+            {t.affiliateDisclosureReadMore}
+          </a>
+        </p>
+
         {/* RESULTS */}
         {filteredProducts.length === 0 ? (
           <div className="text-center py-14 sm:py-16 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-6 sm:p-8">
             <Package className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
             <h3 className="text-base font-bold text-slate-800 dark:text-slate-100 mb-1">
-              No curated items match those search options
+              {t.noMatchingProducts}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-5">
               Try clearing one of your active filters, changing the search scope, or searching directly on a partner store.
@@ -774,7 +843,7 @@ export const StoreSection: React.FC = () => {
                 onClick={handleClearFilters}
                 className="px-4 min-h-[44px] py-2 bg-slate-900 dark:bg-slate-800 text-white rounded-xl text-xs font-bold hover:bg-slate-800 dark:hover:bg-slate-700 transition-colors cursor-pointer"
               >
-                Reset All Filters
+                {t.clearAllFilters}
               </button>
               {searchQuery.trim() && (
                 <>
@@ -852,7 +921,7 @@ export const StoreSection: React.FC = () => {
               const productRoute = `product/${getProductSlug(product)}`;
               const nativeOrigBdt =
                 product.nativeCurrency === 'BDT' && typeof product.originalPrice === 'number'
-                  ? product.nativeOriginalPrice ?? Math.round(product.originalPrice * 121.5)
+                  ? product.nativeOriginalPrice ?? Math.round(product.originalPrice * DEFAULT_EXCHANGE_RATES.BDT)
                   : undefined;
               const hasDiscount =
                 knownPrice &&
@@ -867,7 +936,16 @@ export const StoreSection: React.FC = () => {
                 <article
                   id={`product-${product.id}`}
                   key={product.id}
-                  onClick={() => setActiveQuickViewProduct(product)}
+                  onClick={() => {
+                    dispatchCamelliaEvent('select_item', {
+                      product_id: product.id,
+                      item_name: product.title,
+                      item_category: product.category,
+                      merchant: product.originStore,
+                      index: idx
+                    });
+                    setActiveQuickViewProduct(product);
+                  }}
                   className={`h-full min-w-0 responsive-card group bg-white dark:bg-slate-900 rounded-xl sm:rounded-2xl border flex flex-col justify-between overflow-hidden cursor-pointer relative ${
                     isHighlighted
                       ? 'ring-2 ring-amber-500 shadow-xl border-amber-400'
@@ -1058,7 +1136,7 @@ export const StoreSection: React.FC = () => {
               const productRoute = `product/${getProductSlug(product)}`;
               const nativeOrigBdt =
                 product.nativeCurrency === 'BDT' && typeof product.originalPrice === 'number'
-                  ? product.nativeOriginalPrice ?? Math.round(product.originalPrice * 121.5)
+                  ? product.nativeOriginalPrice ?? Math.round(product.originalPrice * DEFAULT_EXCHANGE_RATES.BDT)
                   : undefined;
               const hasDiscount =
                 knownPrice &&
@@ -1425,8 +1503,11 @@ export const StoreSection: React.FC = () => {
 
         <ProductCompareDock
           comparedProducts={comparedProducts}
-          onRemove={(id) => setComparedProducts((prev) => prev.filter((p) => p.id !== id))}
-          onClear={() => setComparedProducts([])}
+          onRemove={(id) => {
+            setComparedProductIds((prev) => prev.filter((itemId) => itemId !== id));
+            dispatchCamelliaEvent('remove_from_compare', { product_id: id });
+          }}
+          onClear={() => setComparedProductIds([])}
         />
 
         <ModernProductModal

@@ -34,7 +34,7 @@ export const DEFAULT_SEO_TITLE = 'Camellia Shop | Curated Deals from Top Partner
 
 export const DEFAULT_SEO_DESCRIPTION = `Browse ${CATALOG_PRODUCT_COUNT.toLocaleString(
   'en-US'
-)}+ tech, watch, skincare, jewelry & fashion products from AliExpress, Shopz BD, Star Tech, Fabrilife and more. Compare and shop smarter.`;
+)}+ tech, watches, skincare, winterwear, jewelry & fashion across AliExpress, Shopz BD, Star Tech, Fabrilife and 5 more partner stores.`;
 
 export const DEFAULT_OG_IMAGE_PATH = 'og-image.jpg';
 export const DEFAULT_OG_IMAGE_WIDTH = '1200';
@@ -474,7 +474,7 @@ export function parseRouteFromLocation(
       if (exactMatch) {
         return { kind: 'product', slug: getProductSlug(exactMatch), productId: exactMatch.id };
       }
-      return { kind: 'product', slug, productId: extractedId };
+      return { kind: 'not-found', rawPath: pathname };
     }
   }
 
@@ -678,14 +678,13 @@ export function buildProductSchema(options: {
     };
   }
 
-  // Only include Offer fields backed by real catalog data; never fabricate aggregateRating or reviews
+  // Only include Offer fields backed by real catalog data; never fabricate availability, aggregateRating or reviews
   if (offerPrice !== undefined && offerCurrency) {
     productSchema.offers = {
       '@type': 'Offer',
       url: options.affiliateUrl || options.pageUrl,
       price: Number(offerPrice.toFixed(2)),
-      priceCurrency: offerCurrency,
-      availability: 'https://schema.org/InStock'
+      priceCurrency: offerCurrency
     };
   } else if (options.affiliateUrl) {
     productSchema.offers = {
@@ -813,9 +812,21 @@ export function injectSeoMetadataIntoHtml(
   if (absoluteImageUrl.startsWith('https://')) {
     updated = upsertHeadMeta(updated, 'property', 'og:image:secure_url', absoluteImageUrl);
   }
-  updated = upsertHeadMeta(updated, 'property', 'og:image:type', 'image/jpeg');
-  updated = upsertHeadMeta(updated, 'property', 'og:image:width', DEFAULT_OG_IMAGE_WIDTH);
-  updated = upsertHeadMeta(updated, 'property', 'og:image:height', DEFAULT_OG_IMAGE_HEIGHT);
+  const lowerImg = absoluteImageUrl.toLowerCase().split('?')[0];
+  const detectedImageType = lowerImg.endsWith('.webp')
+    ? 'image/webp'
+    : lowerImg.endsWith('.png')
+    ? 'image/png'
+    : lowerImg.endsWith('.gif')
+    ? 'image/gif'
+    : 'image/jpeg';
+  const isDefaultOgImage = !options.ogImage || lowerImg.endsWith(`/${DEFAULT_OG_IMAGE_PATH}`);
+
+  updated = upsertHeadMeta(updated, 'property', 'og:image:type', detectedImageType);
+  if (isDefaultOgImage) {
+    updated = upsertHeadMeta(updated, 'property', 'og:image:width', DEFAULT_OG_IMAGE_WIDTH);
+    updated = upsertHeadMeta(updated, 'property', 'og:image:height', DEFAULT_OG_IMAGE_HEIGHT);
+  }
   updated = upsertHeadMeta(updated, 'property', 'og:image:alt', DEFAULT_OG_IMAGE_ALT);
   updated = upsertHeadMeta(updated, 'name', 'twitter:image', absoluteImageUrl);
   updated = upsertHeadMeta(updated, 'name', 'twitter:image:alt', DEFAULT_OG_IMAGE_ALT);

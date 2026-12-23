@@ -26,6 +26,7 @@ import {
 import { getContextualSponsors } from '../data/sponsorsData';
 import { StoreFilterOption, useProducts, shouldHandleSpaClick } from '../context/ProductsContext';
 import { useCart } from '../context/CartContext';
+import { getStoreCtaClasses } from '../utils/partnerStyles';
 import {
   REGION_ORDER,
   REGION_PROFILES,
@@ -452,18 +453,7 @@ export const CustomerThemesSection: React.FC = () => {
     return 'text-amber-700 dark:text-amber-400';
   };
 
-  const getStoreButtonClass = (store: PartnerStoreOrigin) => {
-    if (store === 'AliExpress') return 'bg-red-600 hover:bg-red-500 text-white';
-    if (store === 'Shopz BD') return 'bg-emerald-500 hover:bg-emerald-400 text-slate-950';
-    if (store === 'Releva BD') return 'bg-teal-500 hover:bg-teal-400 text-slate-950';
-    if (store === 'Illin BD') return 'bg-cyan-400 hover:bg-cyan-300 text-slate-950';
-    if (store === 'Star Tech') return 'bg-orange-600 hover:bg-orange-500 text-white';
-    if (store === 'TechDeal BD') return 'bg-sky-600 hover:bg-sky-500 text-white';
-    if (store === 'Shop in Shop') return 'bg-violet-600 hover:bg-violet-500 text-white';
-    if (store === 'Clothxtra') return 'bg-indigo-600 hover:bg-indigo-500 text-white';
-    if (store === 'Fabrilife') return 'bg-rose-600 hover:bg-rose-500 text-white';
-    return 'bg-[#FF9900] hover:bg-[#e88b00] text-slate-950';
-  };
+  const getStoreButtonClass = (store: PartnerStoreOrigin) => getStoreCtaClasses(store);
 
   return (
     <section

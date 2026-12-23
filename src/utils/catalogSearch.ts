@@ -139,10 +139,49 @@ export function clearRecentSearches(): string[] {
   return [];
 }
 
+const BANGLA_TERM_MAP: ReadonlyArray<[string, string]> = [
+  ['স্মার্টওয়াচ', 'smartwatch'],
+  ['ঘড়ি', 'watch'],
+  ['ইয়ারবাড', 'earbuds'],
+  ['হেডফোন', 'headphone'],
+  ['স্পিকার', 'speaker'],
+  ['মাইক্রোফোন', 'microphone'],
+  ['জ্যাকেট', 'jacket'],
+  ['হুডি', 'hoodie'],
+  ['সোয়াটার', 'sweater'],
+  ['শীতের পোশাক', 'winterwear'],
+  ['শীত', 'winter'],
+  ['বাচ্চা', 'kids'],
+  ['শিশু', 'baby'],
+  ['ল্যাপটপ', 'laptop'],
+  ['রাউটার', 'router'],
+  ['কিবোর্ড', 'keyboard'],
+  ['মাউস', 'mouse'],
+  ['পাওয়ার ব্যাংক', 'power bank'],
+  ['চার্জার', 'charger'],
+  ['পাখা', 'fan'],
+  ['ফ্যান', 'fan'],
+  ['পারফিউম', 'perfume'],
+  ['মেকআপ', 'makeup'],
+  ['স্কিনকেয়ার', 'skincare'],
+  ['নেকলেস', 'necklace'],
+  ['ট্রিমার', 'trimmer'],
+  ['মনিটর', 'monitor']
+];
+
+export function normalizeSearchQuery(rawQuery: string): string {
+  let normalized = rawQuery.trim().toLowerCase();
+  if (!normalized) return '';
+  for (const [bn, en] of BANGLA_TERM_MAP) {
+    if (normalized.includes(bn)) {
+      normalized = normalized.replaceAll(bn, ` ${en} `);
+    }
+  }
+  return normalized.replace(/\s+/g, ' ').trim();
+}
+
 function tokenizeQuery(query: string): string[] {
-  return query
-    .trim()
-    .toLowerCase()
+  return normalizeSearchQuery(query)
     .split(/\s+/)
     .filter((token) => token.length > 0);
 }
@@ -152,7 +191,7 @@ export function scoreProductSearchMatch(
   rawQuery: string,
   scope: SearchScope = 'all'
 ): { matched: boolean; score: number } {
-  const cleanQuery = rawQuery.trim().toLowerCase();
+  const cleanQuery = normalizeSearchQuery(rawQuery);
   if (!cleanQuery) {
     return { matched: true, score: 0 };
   }
@@ -171,7 +210,8 @@ export function scoreProductSearchMatch(
     .join(' ');
   const highlightsText = product.highlights.join(' ').toLowerCase();
   const tagsText = (product.tags || []).join(' ').toLowerCase();
-  const slugText = product.affiliateUrl ? product.affiliateUrl.toLowerCase() : '';
+  const rawAffiliateUrl = (product.affiliateUrl || '').toLowerCase();
+  const urlPathText = rawAffiliateUrl.split('?')[0].split('#')[0];
 
   let searchableHaystack = '';
   if (scope === 'title-brand') {
@@ -181,7 +221,7 @@ export function scoreProductSearchMatch(
   } else if (scope === 'category-store') {
     searchableHaystack = `${category} ${department} ${csvCat} ${store} ${brand}`;
   } else {
-    searchableHaystack = `${title} ${brand} ${asin} ${category} ${department} ${csvCat} ${store} ${specsText} ${highlightsText} ${tagsText} ${description} ${slugText}`;
+    searchableHaystack = `${title} ${brand} ${asin} ${category} ${department} ${csvCat} ${store} ${specsText} ${highlightsText} ${tagsText} ${description} ${urlPathText}`;
   }
 
   // Require every query token to appear in the chosen scope
@@ -248,7 +288,7 @@ export function buildSearchSuggestions<T extends SearchableProduct>({
   scope?: SearchScope;
   limitProducts?: number;
 }): SearchSuggestionsResult<T> {
-  const cleanQuery = query.trim().toLowerCase();
+  const cleanQuery = normalizeSearchQuery(query);
 
   // Query terms (recent + popular)
   const queryTerms: SearchSuggestionItem[] = [];

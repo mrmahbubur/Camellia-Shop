@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { Product } from '../types/product';
 import type { CurrencyCode } from '../utils/regionProfile';
 import { isStaticHostedWithoutApi, resolveApiUrl } from '../utils/apiClient';
@@ -51,7 +51,43 @@ const DEFAULT_RATES = DEFAULT_EXCHANGE_RATES;
 const DEFAULT_RATES_DISCLAIMER =
   'Displayed conversions use approximate FX rates. Partners determine final live pricing, currency, shipping, and taxes at checkout.';
 
+const FX_CACHE_KEY = 'camellia_fx_cache_v1';
+const FX_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+
 const CartContext = createContext<CartContextType | undefined>(undefined);
+
+function readCachedFxRates(): { rates: Record<Currency, number>; disclaimer?: string } | null {
+  try {
+    const raw = localStorage.getItem(FX_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as {
+      ts?: number;
+      rates?: Partial<Record<Currency, number>>;
+      disclaimer?: string;
+    };
+    if (!parsed?.ts || Date.now() - parsed.ts > FX_CACHE_TTL_MS || !parsed.rates) return null;
+    return {
+      rates: {
+        USD: 1,
+        EUR: Number(parsed.rates.EUR) || DEFAULT_RATES.EUR,
+        GBP: Number(parsed.rates.GBP) || DEFAULT_RATES.GBP,
+        BDT: Number(parsed.rates.BDT) || DEFAULT_RATES.BDT,
+        INR: Number(parsed.rates.INR) || DEFAULT_RATES.INR
+      },
+      disclaimer: typeof parsed.disclaimer === 'string' ? parsed.disclaimer : undefined
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedFxRates(rates: Record<Currency, number>, disclaimer?: string): void {
+  try {
+    localStorage.setItem(FX_CACHE_KEY, JSON.stringify({ ts: Date.now(), rates, disclaimer }));
+  } catch {
+    // Ignore storage quota/privacy restrictions
+  }
+}
 
 function normalizeSavedProduct(product: Product, bdtRate?: number): Product {
   const normalized = normalizeSavedCartProduct(product, {
@@ -90,20 +126,30 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   });
   const [activeNotification, setActiveNotification] = useState<string | null>(null);
+  const notificationTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
+    const cached = readCachedFxRates();
+    if (cached) {
+      setExchangeRates(cached.rates);
+      if (cached.disclaimer) setRatesDisclaimer(cached.disclaimer);
+      return;
+    }
+
     const loadDirectRates = () =>
       fetch('https://open.er-api.com/v6/latest/USD')
         .then((res) => (res.ok ? res.json() : null))
         .then((payload) => {
           if (payload?.result === 'success' && payload?.rates) {
-            setExchangeRates({
+            const nextRates: Record<Currency, number> = {
               USD: 1,
               EUR: Number(payload.rates.EUR) || DEFAULT_RATES.EUR,
               GBP: Number(payload.rates.GBP) || DEFAULT_RATES.GBP,
               BDT: Number(payload.rates.BDT) || DEFAULT_RATES.BDT,
               INR: Number(payload.rates.INR) || DEFAULT_RATES.INR
-            });
+            };
+            setExchangeRates(nextRates);
+            writeCachedFxRates(nextRates);
           }
         })
         .catch(() => {
@@ -119,16 +165,20 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.rates) {
-          setExchangeRates({
+          const nextRates: Record<Currency, number> = {
             USD: 1,
             EUR: Number(data.rates.EUR) || DEFAULT_RATES.EUR,
             GBP: Number(data.rates.GBP) || DEFAULT_RATES.GBP,
             BDT: Number(data.rates.BDT) || DEFAULT_RATES.BDT,
             INR: Number(data.rates.INR) || DEFAULT_RATES.INR
-          });
-          if (typeof data.disclaimer === 'string' && data.disclaimer.trim()) {
-            setRatesDisclaimer(data.disclaimer);
-          }
+          };
+          setExchangeRates(nextRates);
+          const disc =
+            typeof data.disclaimer === 'string' && data.disclaimer.trim()
+              ? data.disclaimer
+              : undefined;
+          if (disc) setRatesDisclaimer(disc);
+          writeCachedFxRates(nextRates, disc);
           return;
         }
         return loadDirectRates();
@@ -154,13 +204,31 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const showNotification = (msg: string) => {
+    if (notificationTimerRef.current !== null) {
+      window.clearTimeout(notificationTimerRef.current);
+    }
     setActiveNotification(msg);
-    setTimeout(() => {
+    notificationTimerRef.current = window.setTimeout(() => {
       setActiveNotification((prev) => (prev === msg ? null : prev));
+      notificationTimerRef.current = null;
     }, 3500);
   };
 
-  const dismissNotification = () => setActiveNotification(null);
+  useEffect(() => {
+    return () => {
+      if (notificationTimerRef.current !== null) {
+        window.clearTimeout(notificationTimerRef.current);
+      }
+    };
+  }, []);
+
+  const dismissNotification = () => {
+    if (notificationTimerRef.current !== null) {
+      window.clearTimeout(notificationTimerRef.current);
+      notificationTimerRef.current = null;
+    }
+    setActiveNotification(null);
+  };
 
   const bdtRate = exchangeRates.BDT || DEFAULT_RATES.BDT;
 

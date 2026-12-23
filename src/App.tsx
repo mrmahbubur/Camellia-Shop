@@ -16,6 +16,8 @@ import { SeoContentSections } from './components/SeoContentSections';
 import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
 import { ThemeProvider } from './context/ThemeContext';
+import { LanguageProvider } from './context/LanguageContext';
+import { dispatchCamelliaEvent } from './utils/analytics';
 import { ArrowUp, Check, X } from 'lucide-react';
 
 const DedicatedRouteView = lazy(() => import('./components/DedicatedRouteView'));
@@ -76,6 +78,14 @@ const MainLayout: React.FC = () => {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  useEffect(() => {
+    dispatchCamelliaEvent('page_view', {
+      page_path: typeof window !== 'undefined' ? window.location.pathname : '/',
+      page_title: typeof document !== 'undefined' ? document.title : 'Camellia Shop',
+      route_kind: activeRoute.kind
+    });
+  }, [activeRoute]);
 
   const handleNavigate = (sectionId: string) => {
     if (!isCatalogRoute) {
@@ -161,11 +171,13 @@ export default function App() {
   return (
     <AppErrorBoundary>
       <ThemeProvider>
-        <CartProvider>
-          <ProductsProvider>
-            <MainLayout />
-          </ProductsProvider>
-        </CartProvider>
+        <LanguageProvider>
+          <CartProvider>
+            <ProductsProvider>
+              <MainLayout />
+            </ProductsProvider>
+          </CartProvider>
+        </LanguageProvider>
       </ThemeProvider>
     </AppErrorBoundary>
   );

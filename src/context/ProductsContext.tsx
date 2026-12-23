@@ -97,6 +97,11 @@ import {
   syncUrlSearchParam
 } from '../utils/seoSchema';
 import { useCart } from './CartContext';
+import {
+  buildAffiliateClickPayload,
+  dispatchCamelliaEvent,
+  type CamelliaAnalyticsEventName
+} from '../utils/analytics';
 
 export function shouldHandleSpaClick(event: React.MouseEvent<HTMLAnchorElement>): boolean {
   return (
@@ -191,15 +196,10 @@ function getOrCreateAnonymousSessionId(): string {
 
 /** Send anonymous commerce events through the GA4 tag already installed in index.html. */
 function sendCamelliaAnalyticsEvent(
-  eventName: string,
+  eventName: CamelliaAnalyticsEventName,
   parameters: Record<string, string | number | boolean | undefined>
 ): void {
-  if (typeof window === 'undefined') return;
-  const analyticsWindow = window as Window & {
-    gtag?: (...args: unknown[]) => void;
-  };
-  if (typeof analyticsWindow.gtag !== 'function') return;
-  analyticsWindow.gtag('event', eventName, parameters);
+  dispatchCamelliaEvent(eventName, parameters);
 }
 
 interface ProductsContextType {
@@ -420,19 +420,31 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }) => {
       // GA4 commerce measurement is separate from the optional on-device personalization profile.
       // Reuse the existing GA4 tag; do not install a second measurement tag.
-      const analyticsEventName = {
+      const analyticsEventName: CamelliaAnalyticsEventName = {
         view_category: 'view_category',
         view_store: 'view_store',
-        save_item: 'save_item',
+        save_item: 'add_to_wishlist',
         outbound_click: 'affiliate_click',
         buying_guide: 'buying_guide_interaction'
-      }[params.eventType];
-      sendCamelliaAnalyticsEvent(analyticsEventName, {
-        product_id: params.productId,
-        item_category: params.category,
-        merchant: params.store,
-        interaction_type: params.eventType
-      });
+      }[params.eventType] as CamelliaAnalyticsEventName;
+      if (params.eventType === 'outbound_click') {
+        sendCamelliaAnalyticsEvent(
+          'affiliate_click',
+          buildAffiliateClickPayload({
+            productId: params.productId,
+            category: params.category,
+            merchant: params.store,
+            pageLocation: typeof window !== 'undefined' ? window.location.pathname : undefined
+          })
+        );
+      } else {
+        sendCamelliaAnalyticsEvent(analyticsEventName, {
+          product_id: params.productId,
+          item_category: params.category,
+          merchant: params.store,
+          interaction_type: params.eventType
+        });
+      }
 
       if (!personalizationEnabled) return;
 
@@ -1242,6 +1254,16 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     if (activeRoute.kind === 'trust') {
       const trust = TRUST_PAGE_ENTRIES[activeRoute.slug];
+      if (!trust) {
+        applyDynamicSeoMetadata({
+          siteName,
+          title: 'Page Not Found | Camellia Shop',
+          description: storefrontCopy.seoDescription,
+          canonicalUrl: canonicalOriginBase,
+          noindex: true
+        });
+        return;
+      }
       const trustCanonical = makeAbsUrl(activeRoute.slug);
       const dynamicSubtitle = trust.seoTitle;
       const dynamicDesc =
@@ -1267,11 +1289,20 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
 
     if (activeRoute.kind === 'product') {
-      const targetProduct =
-        products.find(
-          (p) => p.id.toLowerCase() === activeRoute.productId.toLowerCase() || getProductSlug(p) === activeRoute.slug
-        ) || products[0];
-      const prodSlug = targetProduct ? getProductSlug(targetProduct) : activeRoute.slug;
+      const targetProduct = products.find(
+        (p) => p.id.toLowerCase() === activeRoute.productId.toLowerCase() || getProductSlug(p) === activeRoute.slug
+      );
+      if (!targetProduct) {
+        applyDynamicSeoMetadata({
+          siteName,
+          title: 'Product Not Found | Camellia Shop',
+          description: storefrontCopy.seoDescription,
+          canonicalUrl: canonicalOriginBase,
+          noindex: true
+        });
+        return;
+      }
+      const prodSlug = getProductSlug(targetProduct);
       const prodCanonical = makeAbsUrl(`product/${prodSlug}`);
       if (targetProduct) {
         const meta = buildProductSeoMeta(targetProduct);

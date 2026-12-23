@@ -826,7 +826,10 @@ test('index.html and seoSchema implement OnlineStore schema and SearchAction int
   assert.equal(parsed.name, 'Camellia Shop');
   assert.equal(parsed.potentialAction?.['@type'], 'SearchAction');
   assert.equal(parsed.potentialAction?.target?.['@type'], 'EntryPoint');
-  assert.equal(parsed.potentialAction?.target?.urlTemplate, '?q={search_term_string}');
+  assert.equal(
+    parsed.potentialAction?.target?.urlTemplate,
+    'https://mrmahbubur.github.io/Camellia-Shop/?q={search_term_string}'
+  );
   assert.equal(parsed.potentialAction?.['query-input'], 'required name=search_term_string');
 
   const runtimeSchema = buildOnlineStoreSchema({
@@ -1102,10 +1105,12 @@ test('AliExpress is integrated across backend endpoints, storefront announcement
   );
 
   const compareDockTsx = fs.readFileSync(path.join(ROOT, 'src/components/ProductCompareDock.tsx'), 'utf8');
+  const partnerStylesTs = fs.readFileSync(path.join(ROOT, 'src/utils/partnerStyles.ts'), 'utf8');
   assert.ok(
     compareDockTsx.includes('storefrontCopy.checkoutNotice') &&
-      compareDockTsx.includes("originStore === 'AliExpress'"),
-    'Expected checkoutNotice and AliExpress CTA styling in ProductCompareDock.tsx'
+      compareDockTsx.includes('getStoreCtaClasses') &&
+      partnerStylesTs.includes("case 'AliExpress':"),
+    'Expected checkoutNotice and shared AliExpress CTA styling in ProductCompareDock.tsx'
   );
 
   const suggestTsx = fs.readFileSync(
@@ -1604,9 +1609,10 @@ test('Security & structure hardening matches Website Security & Structure Guide'
   assert.ok(robotsTxt.includes('Disallow: /api/internal/'));
 
   const footerTsx = fs.readFileSync(path.join(ROOT, 'src/components/Footer.tsx'), 'utf8');
-  assert.ok(footerTsx.includes('Privacy Policy'));
-  assert.ok(footerTsx.includes('Terms of Service'));
-  assert.ok(footerTsx.includes('Contact'));
+  const langCtxTsx = fs.readFileSync(path.join(ROOT, 'src/context/LanguageContext.tsx'), 'utf8');
+  assert.ok(footerTsx.includes('t.privacyLabel') && langCtxTsx.includes('Privacy Policy'));
+  assert.ok(footerTsx.includes('t.termsLabel') && langCtxTsx.includes('Terms of Service'));
+  assert.ok(footerTsx.includes('t.contactLabel') && langCtxTsx.includes('Contact'));
 });
 
 test('brand + fallbackImage schema and category mapping guide are wired end-to-end without Amazon', () => {

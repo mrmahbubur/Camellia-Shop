@@ -1,11 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { X, Check, ShoppingCart, ShoppingBag, ShieldCheck, Truck, ExternalLink, Layers, Award, Copy, ZoomIn, ZoomOut } from 'lucide-react';
+import { X, Check, ShoppingCart, ShoppingBag, ShieldCheck, Truck, ExternalLink, Layers, Award, Copy, Share2, ZoomIn, ZoomOut } from 'lucide-react';
 import { EcomProduct } from '../data/unifiedProductsData';
 import { getContextualSponsors } from '../data/sponsorsData';
 import { useCart } from '../context/CartContext';
 import { useProducts, shouldHandleSpaClick } from '../context/ProductsContext';
+import { useLanguage } from '../context/LanguageContext';
 import { buildProductImageAlt, getProductSlug } from '../data/seoCatalogData';
 import { buildAppRouteHref } from '../utils/seoSchema';
+import { getStoreBadgeClasses, getStoreCtaClasses, isStoreCtaDarkText } from '../utils/partnerStyles';
+import { DEFAULT_EXCHANGE_RATES } from '../utils/priceFormat';
+import { copyTextToClipboard, shareProductLink } from '../utils/clipboard';
+import { dispatchCamelliaEvent } from '../utils/analytics';
 import { ResilientImage } from './ResilientImage';
 
 interface ModernProductModalProps {
@@ -23,19 +28,45 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
 }) => {
   const { addToCart, formatPrice, ratesDisclaimer, cart } = useCart();
   const { sponsors, getAffiliateBuyUrl, recordAffiliateClick, navigateToRoute } = useProducts();
+  const { t } = useLanguage();
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [activeTab, setActiveTab] = useState<'highlights' | 'specs' | 'guarantee'>('highlights');
   const [quantity, setQuantity] = useState(1);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [shareFeedback, setShareFeedback] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [isZoomed, setIsZoomed] = useState(false);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const feedbackTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     setActiveImageIndex(0);
     setActiveTab('highlights');
     setQuantity(1);
     setCopiedLink(false);
+    setShareFeedback('idle');
     setIsZoomed(false);
+    if (product) {
+      dispatchCamelliaEvent('view_item', {
+        product_id: product.id,
+        item_name: product.title,
+        item_category: product.category,
+        merchant: product.originStore,
+        currency: product.nativeCurrency || 'USD',
+        value:
+          product.nativeCurrency === 'BDT'
+            ? product.nativePrice
+            : product.price > 0
+            ? product.price
+            : undefined,
+        view_surface: 'quick_view_modal'
+      });
+    }
   }, [product?.id]);
 
   useEffect(() => {
@@ -89,25 +120,45 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
     );
   };
 
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(buyUrl);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2000);
+  const handleCopyLink = async () => {
+    const ok = await copyTextToClipboard(buyUrl);
+    if (ok) {
+      setCopiedLink(true);
+      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+      feedbackTimerRef.current = setTimeout(() => setCopiedLink(false), 2000);
+    }
   };
 
-  const isShopz = product.originStore === 'Shopz BD';
+  const handleShare = async () => {
+    const productPageUrl =
+      typeof window !== 'undefined'
+        ? new URL(buildAppRouteHref(`product/${getProductSlug(product)}`), window.location.origin).toString()
+        : buildAppRouteHref(`product/${getProductSlug(product)}`);
+    const result = await shareProductLink({
+      title: product.title,
+      url: productPageUrl,
+      text: `${product.title} — ${product.originStore}`
+    });
+    if (result === 'shared' || result === 'copied') {
+      dispatchCamelliaEvent('share_product', {
+        product_id: product.id,
+        item_name: product.title,
+        merchant: product.originStore,
+        share_method: result
+      });
+    }
+    if (result === 'copied' || result === 'failed') {
+      setShareFeedback(result);
+      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+      feedbackTimerRef.current = setTimeout(() => setShareFeedback('idle'), 2000);
+    }
+  };
+
   const isAliExpress = product.originStore === 'AliExpress';
-  const isReleva = product.originStore === 'Releva BD';
-  const isIllin = product.originStore === 'Illin BD';
-  const isStarTech = product.originStore === 'Star Tech';
-  const isTechDeal = product.originStore === 'TechDeal BD';
-  const isShopInShop = product.originStore === 'Shop in Shop';
-  const isClothxtra = product.originStore === 'Clothxtra';
-  const isFabrilife = product.originStore === 'Fabrilife';
-  const isDarkCta = isStarTech || isTechDeal || isAliExpress || isShopInShop || isClothxtra || isFabrilife;
+  const usesDarkTextOnCta = isStoreCtaDarkText(product.originStore);
   const nativeOrigBdt =
     product.nativeCurrency === 'BDT' && typeof product.originalPrice === 'number'
-      ? product.nativeOriginalPrice ?? Math.round(product.originalPrice * 121.5)
+      ? product.nativeOriginalPrice ?? Math.round(product.originalPrice * DEFAULT_EXCHANGE_RATES.BDT)
       : undefined;
   const hasDiscount =
     hasKnownPrice &&
@@ -122,25 +173,7 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
       ? Math.round(((nativeOrigBdt - product.nativePrice) / nativeOrigBdt) * 100)
       : Math.round(((product.originalPrice! - product.price) / product.originalPrice!) * 100)
     : 0;
-  const badgeClasses = isStarTech
-    ? 'bg-orange-600 text-white'
-    : isTechDeal
-    ? 'bg-sky-600 text-white'
-    : isShopInShop
-    ? 'bg-violet-600 text-white'
-    : isClothxtra
-    ? 'bg-indigo-600 text-white'
-    : isFabrilife
-    ? 'bg-rose-600 text-white'
-    : isAliExpress
-    ? 'bg-red-600 text-white'
-    : isIllin
-    ? 'bg-cyan-400 text-slate-950'
-    : isShopz
-    ? 'bg-emerald-500 text-slate-950'
-    : isReleva
-    ? 'bg-teal-500 text-slate-950'
-    : 'bg-amber-500 text-slate-950';
+  const badgeClasses = getStoreBadgeClasses(product.originStore);
 
   return (
     <div
@@ -185,9 +218,9 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
                   )}
                 </div>
 
-                {product.asin && (
+                {product.asin && product.asin.trim() && (
                   <span className="text-[10px] font-mono text-slate-500 dark:text-slate-300 bg-white dark:bg-slate-800 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 shrink-0">
-                    ASIN: {product.asin}
+                    ID: {product.asin}
                   </span>
                 )}
               </div>
@@ -420,56 +453,76 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
                   target="_blank"
                   rel="nofollow sponsored noopener noreferrer"
                   onClick={() => recordAffiliateClick(product.id, product.originStore, product.category)}
-                  className={`flex-1 min-h-[46px] py-3 px-4 font-extrabold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md hover:shadow-lg whitespace-nowrap ${
-                    isAliExpress
-                      ? 'bg-red-600 hover:bg-red-500 text-white'
-                      : isShopInShop
-                      ? 'bg-violet-600 hover:bg-violet-500 text-white'
-                      : isClothxtra
-                      ? 'bg-indigo-600 hover:bg-indigo-500 text-white'
-                      : isFabrilife
-                      ? 'bg-rose-600 hover:bg-rose-500 text-white'
-                      : isShopz
-                      ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
-                      : isIllin
-                      ? 'bg-cyan-400 hover:bg-cyan-300 text-slate-950'
-                      : isStarTech
-                      ? 'bg-orange-600 hover:bg-orange-500 text-white'
-                      : isTechDeal
-                      ? 'bg-sky-600 hover:bg-sky-500 text-white'
-                      : isReleva
-                      ? 'bg-teal-500 hover:bg-teal-400 text-slate-950'
-                      : 'bg-[#FF9900] hover:bg-[#e88b00] text-slate-950'
-                  }`}
+                  className={`flex-1 min-h-[46px] py-3 px-4 font-extrabold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md hover:shadow-lg whitespace-nowrap ${getStoreCtaClasses(
+                    product.originStore
+                  )}`}
                 >
                   <ShoppingCart className="w-4 h-4 shrink-0" />
                   <span className="truncate">
                     {product.urlKind === 'portal'
-                      ? `Open ${product.originStore}`
-                      : `View on ${product.originStore}`}
+                      ? `${t.checkPrice} · ${product.originStore}`
+                      : `${t.viewDeal} · ${product.originStore}`}
                   </span>
-                  <ExternalLink className={`w-4 h-4 shrink-0 ${isDarkCta ? 'text-white' : 'text-slate-900'}`} />
+                  <ExternalLink className={`w-4 h-4 shrink-0 ${usesDarkTextOnCta ? 'text-slate-900' : 'text-white'}`} />
                 </a>
 
                 <button
                   type="button"
+                  onClick={handleShare}
+                  title={t.shareProduct}
+                  aria-label={t.shareProduct}
+                  className="min-h-[46px] py-3 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                >
+                  {shareFeedback === 'copied' ? (
+                    <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  ) : (
+                    <Share2 className="w-4 h-4" />
+                  )}
+                  <span className="hidden sm:inline">
+                    {shareFeedback === 'copied'
+                      ? t.linkCopied
+                      : shareFeedback === 'failed'
+                      ? t.shareFailed
+                      : t.shareProduct}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
                   onClick={handleCopyLink}
-                  title="Copy affiliate link"
-                  className="min-h-[46px] py-3 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                  title={t.copyLink}
+                  aria-label={t.copyLink}
+                  className="min-h-[46px] py-3 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
                 >
                   {copiedLink ? (
                     <>
                       <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                      <span className="text-emerald-700 dark:text-emerald-300">Copied</span>
+                      <span className="hidden md:inline text-emerald-700 dark:text-emerald-300">{t.linkCopied}</span>
                     </>
                   ) : (
                     <>
                       <Copy className="w-4 h-4" />
-                      <span className="hidden sm:inline">Copy Link</span>
+                      <span className="hidden md:inline">{t.copyLink}</span>
                     </>
                   )}
                 </button>
               </div>
+
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                {t.affiliateDisclosureShort}{' '}
+                <a
+                  href={buildAppRouteHref('affiliate-disclosure')}
+                  onClick={(e) => {
+                    if (!shouldHandleSpaClick(e)) return;
+                    e.preventDefault();
+                    onClose();
+                    navigateToRoute('affiliate-disclosure');
+                  }}
+                  className="font-semibold text-amber-700 dark:text-amber-400 underline underline-offset-2"
+                >
+                  {t.affiliateDisclosureReadMore}
+                </a>
+              </p>
 
               <div className="flex items-center gap-2.5 sm:gap-3">
                 <div className="flex items-center border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800">
@@ -504,7 +557,7 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
                   }`}
                 >
                   {savedCount > 0 ? <Check className="w-3.5 h-3.5" /> : <ShoppingBag className="w-3.5 h-3.5" />}
-                  <span>{savedCount > 0 ? `Saved in List (${savedCount}) · +Add` : 'Save to List'}</span>
+                  <span>{savedCount > 0 ? `${t.savedInList} (${savedCount}) · +1` : t.saveToList}</span>
                 </button>
 
                 {onToggleCompare && (
@@ -516,8 +569,8 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
                         ? 'bg-amber-100 dark:bg-amber-500/20 border-amber-300 dark:border-amber-500/40 text-amber-900 dark:text-amber-300'
                         : 'border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300'
                     }`}
-                    title={isCompared ? 'Remove from comparison' : 'Compare product'}
-                    aria-label={isCompared ? 'Remove from comparison' : 'Compare product'}
+                    title={isCompared ? t.removeLabel : t.compare}
+                    aria-label={isCompared ? t.removeLabel : t.compare}
                   >
                     <Layers className="w-4 h-4" />
                   </button>
@@ -535,11 +588,11 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
                   }}
                   className="text-xs font-semibold text-amber-700 dark:text-amber-400 hover:underline inline-flex items-center gap-1 min-h-[36px]"
                 >
-                  <span>Open Full Product Page</span>
+                  <span>{t.openFullProductPage}</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Prices set by partner store
+                  {t.priceAsListed}
                 </span>
               </div>
 

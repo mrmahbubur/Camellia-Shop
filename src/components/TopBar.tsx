@@ -8,11 +8,13 @@ import {
   Moon,
   Monitor,
   ShieldCheck,
-  Search
+  Search,
+  Globe
 } from 'lucide-react';
 import { useCart, Currency } from '../context/CartContext';
 import { useProducts, shouldHandleSpaClick } from '../context/ProductsContext';
 import { useTheme, ThemeMode } from '../context/ThemeContext';
+import { useLanguage } from '../context/LanguageContext';
 import { buildAppRouteHref, buildPublicAssetHref } from '../utils/seoSchema';
 import {
   buildSearchSuggestions,
@@ -46,6 +48,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
     navigateToRoute
   } = useProducts();
   const { themeMode, resolvedTheme, systemTheme, setThemeMode, cycleThemeMode } = useTheme();
+  const { t, toggleLanguage } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [isSuggestOpen, setIsSuggestOpen] = useState(false);
@@ -263,7 +266,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
               }}
               className="hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 hover:underline underline-offset-8 cursor-pointer font-semibold"
             >
-              Products
+              {t.products}
             </a>
 
             <a
@@ -277,7 +280,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
               }}
               className="hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 hover:underline underline-offset-8 cursor-pointer font-semibold"
             >
-              Buying Guide
+              {t.buyingGuide}
             </a>
 
             <a
@@ -291,7 +294,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
               }}
               className="hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 hover:underline underline-offset-8 cursor-pointer font-semibold"
             >
-              Collections
+              {t.collections}
             </a>
 
             <a
@@ -305,7 +308,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
               }}
               className="hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 hover:underline underline-offset-8 cursor-pointer font-semibold"
             >
-              Winterwear
+              {t.winterwear}
             </a>
 
             <a
@@ -316,7 +319,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
               }}
               className="hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 hover:underline underline-offset-8 font-semibold cursor-pointer"
             >
-              Sponsors
+              {t.sponsors}
             </a>
           </nav>
 
@@ -345,8 +348,8 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
                     setIsSuggestOpen(false);
                   }
                 }}
-                placeholder="Search products, brands, stores..."
-                aria-label="Search products with suggestions"
+                placeholder={t.searchPlaceholder}
+                aria-label={t.searchPlaceholder}
                 className="w-full min-h-[44px] pl-8 pr-9 py-1.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-slate-900 dark:focus:ring-amber-400 focus:bg-white dark:focus:bg-slate-900"
               />
               {searchQuery && (
@@ -473,6 +476,18 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
               )}
             </button>
 
+            {/* Language Switcher (EN / বাংলা) */}
+            <button
+              type="button"
+              onClick={toggleLanguage}
+              aria-label={t.langToggleAria}
+              title={t.langToggleAria}
+              className="flex items-center gap-1 px-2.5 min-h-[44px] rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-bold transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+            >
+              <Globe className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span>{t.langToggleLabel}</span>
+            </button>
+
             {/* Saved List Button */}
             <button
               type="button"
@@ -481,7 +496,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
               className="relative flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 min-h-[44px] text-xs font-semibold text-white dark:text-slate-950 bg-slate-900 dark:bg-amber-400 rounded-lg hover:bg-slate-800 dark:hover:bg-amber-300 transition-colors cursor-pointer shadow-xs whitespace-nowrap shrink-0"
             >
               <ShoppingBag className="w-4 h-4" />
-              <span className="hidden sm:inline">Saved</span>
+              <span className="hidden sm:inline">{t.saved}</span>
               {totalItems > 0 && (
                 <span className="bg-amber-500 dark:bg-slate-950 text-slate-950 dark:text-amber-400 text-[11px] font-bold px-1.5 py-0.2 rounded-full tabular-nums">
                   {totalItems}
