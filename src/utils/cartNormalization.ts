@@ -78,7 +78,7 @@ export function normalizeSavedProduct(
     typeof raw.title === 'string' && raw.title.trim() ? raw.title.trim() : 'Partner Store Item';
   const asin = typeof raw.asin === 'string' && raw.asin.trim() ? raw.asin.trim() : undefined;
 
-  const originStore = normalizePartnerStoreName(raw.originStore, raw.affiliateUrl) || 'Amazon';
+  const originStore = normalizePartnerStoreName(raw.originStore, raw.affiliateUrl) || 'Shopz BD';
 
   const rawBrand = typeof raw.brand === 'string' ? raw.brand.trim() : '';
   const brand = rawBrand && !GENERIC_CART_BRANDS.has(rawBrand.toLowerCase()) ? rawBrand : undefined;

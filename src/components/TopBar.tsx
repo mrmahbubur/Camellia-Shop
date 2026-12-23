@@ -4,7 +4,6 @@ import {
   Menu,
   X,
   ArrowUpRight,
-  Tag,
   Sun,
   Moon,
   Monitor,
@@ -41,7 +40,6 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
     setSelectedCategory,
     setSelectedStoreFilter,
     setHighlightedProductId,
-    amazonShortUrl,
     aliexpressEventUrl,
     recordAffiliateClick,
     storefrontCopy,
@@ -139,18 +137,6 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
     }, 180);
   };
 
-  const handleAmazonDealsClick = () => {
-    setSelectedStoreFilter('Amazon');
-    setSelectedCategory('All Departments (Mega Store)');
-    handleNavClick('store');
-  };
-
-  const handleAmazonFashionClick = () => {
-    setSelectedStoreFilter('Amazon');
-    setSelectedCategory('Amazon Fashion & Jewelry');
-    handleNavClick('store');
-  };
-
   const handleShopzDealsClick = () => {
     setSelectedStoreFilter('Shopz BD');
     setSelectedCategory('Shopz BD Tech Deals');
@@ -218,17 +204,6 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
               className="text-red-300 hover:text-white transition-colors font-semibold whitespace-nowrap inline-flex items-center gap-1 min-h-[32px]"
             >
               <span>AliExpress Deals</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-            <span aria-hidden="true" className="text-slate-700">|</span>
-            <a
-              href={amazonShortUrl}
-              target="_blank"
-              rel="nofollow sponsored noopener noreferrer"
-              onClick={() => recordAffiliateClick('topbar-amazon-store', 'Amazon')}
-              className="text-amber-300 hover:text-white transition-colors font-semibold whitespace-nowrap inline-flex items-center gap-1 min-h-[32px]"
-            >
-              <span>Amazon Storefront</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </a>
           </div>
@@ -320,29 +295,17 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
             </a>
 
             <a
-              href={buildAppRouteHref('category/fashion-and-jewelry')}
+              href={buildAppRouteHref('category/fabrilife-winterwear')}
               onClick={(e) => {
                 if (!shouldHandleSpaClick(e)) return;
                 e.preventDefault();
                 setMobileMenuOpen(false);
                 setIsSuggestOpen(false);
-                handleAmazonFashionClick();
+                handleFabrilifeClick();
               }}
               className="hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 hover:underline underline-offset-8 cursor-pointer font-semibold"
             >
-              Fashion &amp; Jewelry
-            </a>
-
-            <a
-              href={buildAppRouteHref('store/amazon')}
-              onClick={(e) => {
-                if (!shouldHandleSpaClick(e)) return;
-                e.preventDefault();
-                handleNavClick('amazon-products');
-              }}
-              className="hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 hover:underline underline-offset-8 font-semibold text-amber-600 dark:text-amber-400 cursor-pointer"
-            >
-              Amazon Picks
+              Winterwear
             </a>
 
             <a
@@ -657,36 +620,6 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
 
             <div className="flex flex-col gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
               <a
-                href={buildAppRouteHref('category/fashion-and-jewelry')}
-                onClick={(e) => {
-                  if (!shouldHandleSpaClick(e)) return;
-                  e.preventDefault();
-                  handleAmazonFashionClick();
-                }}
-                className="text-left px-3 min-h-[44px] py-2 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-950 dark:text-amber-200 font-bold border border-amber-200 dark:border-amber-500/30 flex items-center justify-between gap-2 cursor-pointer"
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <Tag className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-                  <span>Amazon Fashion &amp; Jewelry</span>
-                </div>
-                <span className="text-xs bg-amber-200 dark:bg-amber-500/30 text-amber-900 dark:text-amber-200 px-2 py-0.5 rounded font-mono shrink-0">
-                  Featured
-                </span>
-              </a>
-
-              <a
-                href={buildAppRouteHref('store/amazon')}
-                onClick={(e) => {
-                  if (!shouldHandleSpaClick(e)) return;
-                  e.preventDefault();
-                  handleAmazonDealsClick();
-                }}
-                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-amber-700 dark:text-amber-400 font-semibold cursor-pointer inline-flex items-center"
-              >
-                All Amazon Storefront Picks
-              </a>
-
-              <a
                 href={buildAppRouteHref('category/aliexpress-global-picks')}
                 onClick={(e) => {
                   if (!shouldHandleSpaClick(e)) return;
@@ -804,16 +737,6 @@ export const TopBar: React.FC<TopBarProps> = ({ onNavigate }) => {
                 className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-sky-700 dark:text-sky-400 font-semibold cursor-pointer inline-flex items-center"
               >
                 TechDeal BD Hardware
-              </a>
-              <a
-                href="#amazon-products"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNavClick('amazon-products');
-                }}
-                className="text-left px-3 min-h-[44px] rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 text-amber-600 dark:text-amber-400 font-semibold cursor-pointer inline-flex items-center"
-              >
-                Amazon Featured Picks
               </a>
               <a
                 href="#sponsors"

@@ -4,8 +4,6 @@ import growthBundleImg from '../assets/images/product_growth_bundle_179226285603
 import headphoneStandImg from '../assets/images/product_headphone_stand_1792314477623.jpg';
 import magsafeChargerImg from '../assets/images/product_magsafe_charger_1792314477779.jpg';
 import monitorArmImg from '../assets/images/product_monitor_arm_1792314478188.jpg';
-import mouseMxImg from '../assets/images/amazon_mouse_mx_1792276213882.jpg';
-import screenbarLightImg from '../assets/images/amazon_screenbar_light_1792276214090.jpg';
 import heroWorkspaceImg from '../assets/images/mrs_hero_workspace_1792262853659.jpg';
 import shopzCsvRaw from '../../public/assets/aistudio/my-affiliate-links-mahbubur-rahman-shahin_937a8a27.csv?raw';
 import productImageManifest from './productImageManifest.json' with { type: 'json' };
@@ -13,10 +11,6 @@ import productImageManifest from './productImageManifest.json' with { type: 'jso
 import {
   CURATED_CATALOG_RECORDS,
   parseShopzCsvRecords,
-  AMAZON_ASSOCIATE_TAG,
-  AMAZON_LINK_ID,
-  AMAZON_STORE_URL,
-  AMAZON_LINK_SHORT,
   SHOPZ_REF_BASE,
   ILLIN_AFFILIATE_URL,
   STARTECH_AFFILIATE_URL,
@@ -36,7 +30,6 @@ import {
   ALIEXPRESS_WOMENS_CLOTHING_URL,
   RELEVA_HOME_URL,
   RELEVA_TRACKING_PARAM,
-  buildAmazonAsinUrl,
   buildRelevaProductUrl,
   isRelevaSpecificProductUrl,
   normalizeRelevaAffiliateUrl,
@@ -53,10 +46,6 @@ import { resolveProductImages, sanitizeImageUrl } from '../utils/imageFallback.t
 
 export type { ProductCategory, CatalogRecord, ImageKey };
 export {
-  AMAZON_ASSOCIATE_TAG,
-  AMAZON_LINK_ID,
-  AMAZON_STORE_URL,
-  AMAZON_LINK_SHORT,
   SHOPZ_REF_BASE,
   ILLIN_AFFILIATE_URL,
   STARTECH_AFFILIATE_URL,
@@ -76,7 +65,6 @@ export {
   ALIEXPRESS_WOMENS_CLOTHING_URL,
   RELEVA_HOME_URL,
   RELEVA_TRACKING_PARAM,
-  buildAmazonAsinUrl,
   buildRelevaProductUrl,
   isRelevaSpecificProductUrl,
   normalizeRelevaAffiliateUrl,
@@ -87,8 +75,8 @@ export {
 };
 
 export const IMAGE_ASSET_MAP: Record<ImageKey, string> = {
-  mouse: mouseMxImg,
-  screenbar: screenbarLightImg,
+  mouse: deskMatImg,
+  screenbar: monitorArmImg,
   headphones: ancHeadphonesImg,
   magsafe: magsafeChargerImg,
   monitorArm: monitorArmImg,

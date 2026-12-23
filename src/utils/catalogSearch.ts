@@ -36,7 +36,6 @@ export const STORE_CATEGORIES: ProductCategory[] = [
   'Smart Home & Power',
   'Wearables & Smartwatches',
   'Office & Workspace',
-  'Amazon Fashion & Jewelry',
   'Shopz BD Tech Deals',
   'Star Tech BD Gadgets',
   'TechDeal BD Hardware',
@@ -49,7 +48,6 @@ export const STORE_CATEGORIES: ProductCategory[] = [
 ];
 
 export const PARTNER_STORE_LIST: PartnerStoreOrigin[] = [
-  'Amazon',
   'AliExpress',
   'Shopz BD',
   'Star Tech',

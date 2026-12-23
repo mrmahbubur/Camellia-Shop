@@ -6,7 +6,6 @@ import { buildAppRouteHref } from '../utils/seoSchema';
 
 const STORE_FILTER_TABS = [
   { key: 'all', label: 'All Stores', activeClass: 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white' },
-  { key: 'Amazon', label: 'Amazon', activeClass: 'bg-amber-400 text-slate-950' },
   { key: 'AliExpress', label: 'AliExpress', activeClass: 'bg-red-600 text-white' },
   { key: 'Shopz BD', label: 'Shopz BD', activeClass: 'bg-emerald-500 text-slate-950' },
   { key: 'Star Tech', label: 'Star Tech', activeClass: 'bg-orange-600 text-white' },
@@ -24,7 +23,6 @@ export const StoreFilterBar: React.FC = () => {
   const storeCounts = useMemo(() => {
     const counts: Record<'all' | PartnerStoreOrigin, number> = {
       all: products.length,
-      Amazon: 0,
       AliExpress: 0,
       'Shopz BD': 0,
       'Releva BD': 0,

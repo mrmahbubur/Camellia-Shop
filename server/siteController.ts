@@ -91,15 +91,15 @@ export interface StorefrontConfig {
 export const DEFAULT_STOREFRONT: StorefrontConfig = {
   siteName: 'Camellia Shop',
   announcementText:
-    'Camellia Shop · Curated Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop & Clothxtra',
+    'Camellia Shop · Curated AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop & Clothxtra',
   heroTitle: 'Curated Tech, Watches, Skincare, Winterwear, Kids, Fashion, Jewelry & Partner Stores.',
   heroSubtitle:
-    'Explore workspace electronics, networking & peripherals, COLMI smartwatches, skincare, grooming, fragrances, winterwear, kids & baby clothing, fashion, jewelry, toys, home essentials, and partner offers across Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
+    'Explore workspace electronics, networking & peripherals, COLMI smartwatches, skincare, grooming, fragrances, winterwear, kids & baby clothing, fashion, jewelry, toys, home essentials, and partner offers across AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
   storeTitle: 'Shop Workspace Gear, Smartwatches, Skincare, Winterwear, Kids & Jewelry',
   storeSubtitle:
-    'Browse electronics, peripherals, networking hardware, smartwatches, skincare, grooming, makeup, winterwear, kids & baby apparel, fashion, jewelry, toys, and home essentials across Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop, and Clothxtra. Every order completes directly on the partner store.',
+    'Browse electronics, peripherals, networking hardware, smartwatches, skincare, grooming, makeup, winterwear, kids & baby apparel, fashion, jewelry, toys, and home essentials across AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop, and Clothxtra. Every order completes directly on the partner store.',
   checkoutNotice:
-    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Releva BD, Shop in Shop, or Clothxtra.',
+    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Releva BD, Shop in Shop, or Clothxtra.',
   seoDescription: DEFAULT_SEO_DESCRIPTION,
   affiliateConfig: resolveStorefrontAffiliateConfig(),
   hiddenProductIds: [],
@@ -322,7 +322,7 @@ async function callGeminiWithRetry(
             '3. Preserve approved sponsor links (https://uplcm.com/4/...) and partner store checkout URLs; never add blocked ad network links.',
             '4. Preserve existing fields unless the instruction requests modifying them.',
             `5. Allowed product categories are: ${Array.from(VALID_CATEGORIES).join(', ')}.`,
-            `6. Product Category Mapping (including 'Amazon Fashion & Jewelry'): ${PRODUCT_CATEGORY_MAPPING_RULES.join(' ')}`
+            `6. Product Category Mapping: ${PRODUCT_CATEGORY_MAPPING_RULES.join(' ')}`
           ].join(' '),
           responseMimeType: 'application/json',
           responseSchema: {
@@ -356,15 +356,6 @@ async function callGeminiWithRetry(
                           womensClothing: { type: Type.STRING }
                         }
                       }
-                    }
-                  },
-                  amazon: {
-                    type: Type.OBJECT,
-                    properties: {
-                      associateTag: { type: Type.STRING },
-                      linkId: { type: Type.STRING },
-                      storeUrl: { type: Type.STRING },
-                      shortUrl: { type: Type.STRING }
                     }
                   }
                 }
@@ -510,10 +501,6 @@ export async function executeBackendSiteControl(
           ...next.affiliateConfig.aliexpress.categories,
           ...(patch.affiliateConfig.aliexpress?.categories || {})
         }
-      },
-      amazon: {
-        ...next.affiliateConfig.amazon,
-        ...(patch.affiliateConfig.amazon || {})
       }
     });
   }
@@ -573,7 +560,7 @@ export async function executeBackendSiteControl(
           : rawProd.originStore === 'Illin BD' ||
             (rawProd.originStore as string) === 'Sohoj Affiliates'
           ? 'Illin BD'
-          : 'Amazon';
+          : 'Shopz BD';
       const { category, department } = enrichProductCategoryMetadata({
         rawCategory: rawProd.category,
         title: rawProd.title,

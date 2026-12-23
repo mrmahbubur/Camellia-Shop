@@ -11,7 +11,6 @@ export type VisitorRegionCode =
   | 'GLOBAL';
 
 export type PartnerStoreOrigin =
-  | 'Amazon'
   | 'AliExpress'
   | 'Shopz BD'
   | 'Releva BD'
@@ -49,14 +48,13 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Shop in Shop',
       'Clothxtra',
       'Fabrilife',
-      'AliExpress',
-      'Amazon'
+      'AliExpress'
     ],
     preferredThemeId: 'student-home',
     prioritySummary: 'Shopz BD, Star Tech, TechDeal BD, Releva BD, Illin BD, Shop in Shop, Clothxtra & Fabrilife Prioritized for Bangladesh',
     deliverySummary: 'Local Bangladesh partners first; global delivery varies by merchant',
     availabilityNote:
-      'Shopz BD, Star Tech, TechDeal BD, Releva BD, Illin BD, Shop in Shop, Clothxtra, and Fabrilife fulfill locally within Bangladesh; international shipping from Amazon depends on item eligibility and customs at partner checkout.'
+      'Shopz BD, Star Tech, TechDeal BD, Releva BD, Illin BD, Shop in Shop, Clothxtra, and Fabrilife fulfill locally within Bangladesh; international shipping from AliExpress depends on item eligibility and customs at partner checkout.'
   },
   US: {
     code: 'US',
@@ -64,7 +62,6 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
     shortLabel: 'US · USD',
     defaultCurrency: 'USD',
     storePriority: [
-      'Amazon',
       'AliExpress',
       'Shopz BD',
       'Star Tech',
@@ -76,10 +73,10 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Fabrilife'
     ],
     preferredThemeId: 'remote-desk',
-    prioritySummary: 'Amazon US & AliExpress Prioritized',
+    prioritySummary: 'AliExpress Global & USD Display Prioritized',
     deliverySummary: 'Direct partner checkout; live US shipping verified on retailer site',
     availabilityNote:
-      'Amazon US listings target US delivery addresses; Bangladesh retailers (Shopz BD, Star Tech, TechDeal BD, Releva BD, Illin BD, Shop in Shop, Clothxtra, Fabrilife) primarily deliver inside Bangladesh.'
+      'AliExpress ships globally to US addresses; Bangladesh retailers (Shopz BD, Star Tech, TechDeal BD, Releva BD, Illin BD, Shop in Shop, Clothxtra, Fabrilife) primarily deliver inside Bangladesh.'
   },
   GB: {
     code: 'GB',
@@ -87,7 +84,6 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
     shortLabel: 'UK · GBP',
     defaultCurrency: 'GBP',
     storePriority: [
-      'Amazon',
       'AliExpress',
       'Shopz BD',
       'Star Tech',
@@ -99,7 +95,7 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Fabrilife'
     ],
     preferredThemeId: 'remote-desk',
-    prioritySummary: 'Amazon, AliExpress & GBP Display Prioritized',
+    prioritySummary: 'AliExpress & GBP Display Prioritized',
     deliverySummary: 'Partner-set UK shipping, VAT & import terms at destination checkout',
     availabilityNote:
       'Displayed GBP values are approximate conversions for reference only; verify UK dispatch eligibility and final GBP price on the partner checkout.'
@@ -110,7 +106,6 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
     shortLabel: 'EU · EUR',
     defaultCurrency: 'EUR',
     storePriority: [
-      'Amazon',
       'AliExpress',
       'Shopz BD',
       'Star Tech',
@@ -122,7 +117,7 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Fabrilife'
     ],
     preferredThemeId: 'creator-studio',
-    prioritySummary: 'Amazon, AliExpress & EUR Display Prioritized',
+    prioritySummary: 'AliExpress & EUR Display Prioritized',
     deliverySummary: 'EU VAT, shipping rates & availability verified on partner store',
     availabilityNote:
       'Displayed EUR values are approximate conversions for reference only; verify EU regional availability and import terms on the retailer checkout.'
@@ -133,7 +128,6 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
     shortLabel: 'IN · INR',
     defaultCurrency: 'INR',
     storePriority: [
-      'Amazon',
       'AliExpress',
       'Shopz BD',
       'Star Tech',
@@ -156,7 +150,6 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
     shortLabel: 'APAC · USD',
     defaultCurrency: 'USD',
     storePriority: [
-      'Amazon',
       'AliExpress',
       'Shopz BD',
       'Star Tech',
@@ -168,7 +161,7 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Fabrilife'
     ],
     preferredThemeId: 'mobile-commuter',
-    prioritySummary: 'Amazon & AliExpress APAC Picks Prioritized',
+    prioritySummary: 'AliExpress APAC Picks Prioritized',
     deliverySummary: 'Regional dispatch & currency converted at partner checkout',
     availabilityNote:
       'Partner stores set regional delivery coverage and shipping fees individually; local Bangladesh stores do not typically ship internationally.'
@@ -179,7 +172,6 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
     shortLabel: 'MENA · USD',
     defaultCurrency: 'USD',
     storePriority: [
-      'Amazon',
       'AliExpress',
       'Shopz BD',
       'Star Tech',
@@ -191,7 +183,7 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
       'Fabrilife'
     ],
     preferredThemeId: 'mobile-commuter',
-    prioritySummary: 'Amazon & AliExpress Global Partners Prioritized',
+    prioritySummary: 'AliExpress Global Partner Prioritized',
     deliverySummary: 'Destination shipping & customs terms confirmed at partner checkout',
     availabilityNote:
       'Cross-border delivery eligibility varies by country and product; verify shipping before ordering on the partner site.'
@@ -202,7 +194,6 @@ export const REGION_PROFILES: Record<VisitorRegionCode, RegionProfile> = {
     shortLabel: 'Global · USD',
     defaultCurrency: 'USD',
     storePriority: [
-      'Amazon',
       'AliExpress',
       'Shopz BD',
       'Star Tech',

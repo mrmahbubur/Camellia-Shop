@@ -63,21 +63,21 @@ export const CATEGORY_SEO_ENTRIES: CategorySeoEntry[] = [
     slug: 'computers-and-accessories',
     shortLabel: 'Computers & Accessories',
     introParagraph:
-      'Explore laptops, desktop builds, monitors, mechanical keyboards, ergonomic mice, SSDs, and networking routers curated for developers, students, and gamers. Compare specs and listed pricing in USD, EUR, GBP, BDT, and INR across Amazon, Star Tech, and TechDeal BD for transparent Bangladesh shopping and global hardware orders.'
+      'Explore laptops, desktop builds, monitors, mechanical keyboards, ergonomic mice, SSDs, and networking routers curated for developers, students, and gamers. Compare specs and listed pricing in USD, EUR, GBP, BDT, and INR across Star Tech, Shopz BD, and TechDeal BD for transparent Bangladesh shopping and global hardware orders.'
   },
   {
     category: 'Audio & Headphones',
     slug: 'audio-and-headphones',
     shortLabel: 'Audio & Headphones',
     introParagraph:
-      'Shop active noise-cancelling headphones, true wireless earbuds, studio microphones, and compact speakers suited for calls, editing, and commutes. Browse online shopping deals alongside tech gadgets and smartwatches, with clear partner links for Amazon, Shopz BD, Star Tech, and TechDeal BD.'
+      'Shop active noise-cancelling headphones, true wireless earbuds, studio microphones, and compact speakers suited for calls, editing, and commutes. Browse online shopping deals alongside tech gadgets and smartwatches, with clear partner links for Shopz BD, Star Tech, and TechDeal BD.'
   },
   {
     category: 'Smart Home & Power',
     slug: 'smart-home-and-power',
     shortLabel: 'Smart Home & Power',
     introParagraph:
-      'Upgrade daily power reliability with Qi2 wireless chargers, high-capacity GaN adapters, portable power stations, desk lamps, air fryers, and cooling fans. Compare specs and Bangladesh shopping BDT prices alongside global Amazon, AliExpress, Illin BD, and Star Tech deals.'
+      'Upgrade daily power reliability with Qi2 wireless chargers, high-capacity GaN adapters, portable power stations, desk lamps, air fryers, and cooling fans. Compare specs and Bangladesh shopping BDT prices alongside global AliExpress, Illin BD, and Star Tech deals.'
   },
   {
     category: 'Wearables & Smartwatches',
@@ -92,13 +92,6 @@ export const CATEGORY_SEO_ENTRIES: CategorySeoEntry[] = [
     shortLabel: 'Office & Workspace',
     introParagraph:
       'Build an ergonomic desk setup with monitor arms, task light bars, Thunderbolt docks, laptop stands, printers, and scanner hardware. Compare global workspace staples and local Bangladesh shopping BDT prices before checking out directly at the listed partner retailer.'
-  },
-  {
-    category: 'Amazon Fashion & Jewelry',
-    slug: 'fashion-and-jewelry',
-    shortLabel: 'Fashion & Jewelry',
-    introParagraph:
-      'Browse seasonal dresses, cozy knitwear sweaters, sterling silver rings, personalized necklaces, and everyday footwear from Amazon alongside global style picks. Discover curated online shopping deals spanning fashion, jewelry, skincare, smartwatches, and tech gadgets in one organized catalog.'
   },
   {
     category: 'Shopz BD Tech Deals',
@@ -185,13 +178,6 @@ export interface StoreSeoEntry {
 }
 
 export const STORE_SEO_ENTRIES: StoreSeoEntry[] = [
-  {
-    store: 'Amazon',
-    slug: 'amazon',
-    tagline: 'Fashion, Jewelry, Tech & Workspace',
-    description:
-      'Curated Amazon storefront picks covering dresses, knitwear, sterling silver jewelry, ergonomic mice, docking stations, microphones, and displays.'
-  },
   {
     store: 'AliExpress',
     slug: 'aliexpress',
@@ -280,7 +266,7 @@ export const COLLECTION_SEO_ENTRIES: CollectionSeoEntry[] = [
     label: 'Remote Desk & Pro',
     seoTitle: 'Remote Desk & Ergonomic Workspace Collection | Camellia Shop',
     metaDescription:
-      'Compare monitor arms, screenbar lights, ergonomic mice, and USB-C docks across Amazon, Shopz BD, and Star Tech.',
+      'Compare monitor arms, desk lamps, ergonomic mice, and USB-C docks across Shopz BD, Star Tech, and TechDeal BD.',
     headline: 'Ergonomic Workstation Hardware & Dual-Screen Productivity',
     summary:
       'Built for remote engineers, analysts, and home office setups looking for tactile mice, task lighting, USB-C docking, and display mounting.',
@@ -345,25 +331,12 @@ export const COLLECTION_SEO_ENTRIES: CollectionSeoEntry[] = [
     label: 'Global Finds',
     seoTitle: 'Global Jewelry, Beauty & Tech Finds | Camellia Shop',
     metaDescription:
-      'Compare curated AliExpress and Amazon global selections spanning jewelry, skincare beauty, toys, and fashion.',
+      'Compare curated AliExpress global selections spanning jewelry, skincare beauty, toys, and fashion.',
     headline: "AliExpress Jewelry, Beauty, Toys & Women's Apparel Picks",
     summary:
       "Curated global category showcases across Jewelry & Accessories, Beauty & Health, Toys & Games, and Women's Clothing directly on AliExpress.",
     targetCategory: 'AliExpress Global Picks',
     targetStore: 'AliExpress'
-  },
-  {
-    slug: 'amazon-fashion',
-    themeId: 'amazon-fashion',
-    label: 'Amazon Fashion',
-    seoTitle: 'Amazon Fashion, Dresses & Jewelry Collection | Camellia Shop',
-    metaDescription:
-      'Explore occasion dresses, sweaters, sterling silver rings, personalized necklaces, and boots listed on Amazon.',
-    headline: 'Dresses, Sweaters, Necklaces, Rings & Jewelry from Amazon',
-    summary:
-      'Curated Amazon Fashion & Jewelry selections spanning occasion dresses, winter sweaters, sterling silver rings, personalized necklaces, and boots.',
-    targetCategory: 'Amazon Fashion & Jewelry',
-    targetStore: 'Amazon'
   }
 ];
 
@@ -423,7 +396,7 @@ export const BUYING_GUIDE_ENTRIES: BuyingGuideEntry[] = [
       'Plan a neck-friendly desk setup with monitor arms, task lights, mice, and USB-C docks across partner stores.',
     h1: 'Ergonomic Home Office & Workspace Hardware Buying Guide',
     intro:
-      'A thoughtful desk upgrade improves posture, glare comfort, and cable clarity. This guide highlights practical peripherals, docks, and lighting sourced from Amazon, TechDeal BD, and Shopz BD.',
+      'A thoughtful desk upgrade improves posture, glare comfort, and cable clarity. This guide highlights practical peripherals, docks, and lighting sourced from Star Tech, TechDeal BD, and Shopz BD.',
     lastUpdated: LAST_UPDATED_ISO,
     relatedCategorySlugs: ['office-and-workspace', 'computers-and-accessories', 'audio-and-headphones'],
     sections: [
@@ -441,10 +414,8 @@ export const BUYING_GUIDE_ENTRIES: BuyingGuideEntry[] = [
       }
     ],
     featuredProductIds: [
-      'amz-mx-master-3s',
-      'amz-huanuo-monitor-arm',
-      'amz-benq-screenbar',
-      'amz-caldigit-ts4-dock'
+      'startech-anker-solix-c1000-gen-2-portable-power-station',
+      'csv-qcy-ht05-melobuds-anc-true-wireless-earbuds'
     ]
   },
   {
@@ -488,18 +459,18 @@ export const BUYING_GUIDE_ENTRIES: BuyingGuideEntry[] = [
     slug: 'fashion-jewelry-skincare-guide',
     seoTitle: 'Fashion, Jewelry & Skincare Gift Guide | Camellia Shop',
     metaDescription:
-      'Find dresses, sweaters, sterling silver jewelry, and skincare deals across Amazon, AliExpress, and Shop in Shop.',
-    h1: 'Fashion, Sterling Silver Jewelry & Skincare Gift Guide',
+      'Find seasonal apparel, jewelry, and skincare deals across AliExpress, Fabrilife, Clothxtra, and Shop in Shop.',
+    h1: 'Fashion, Jewelry & Skincare Gift Guide',
     intro:
-      'Whether shopping for seasonal wardrobe staples or thoughtful anniversary gifts, comparing size notes, metal finishes, and skincare ingredients ensures better value before opening the partner checkout.',
+      'Whether shopping for seasonal wardrobe staples or thoughtful anniversary gifts, comparing size notes, fabric details, and skincare ingredients ensures better value before opening the partner checkout.',
     lastUpdated: LAST_UPDATED_ISO,
-    relatedCategorySlugs: ['fashion-and-jewelry', 'aliexpress-global-picks', 'shop-in-shop-picks'],
+    relatedCategorySlugs: ['aliexpress-global-picks', 'fabrilife-winterwear', 'shop-in-shop-picks'],
     sections: [
       {
-        heading: '1. Dresses, Knitwear & Timeless Jewelry on Amazon',
-        body: 'Explore mock-neck sweaters, occasion dresses, sterling silver rings, and personalized necklaces with fast partner shipping and giftable packaging options.',
-        categorySlug: 'fashion-and-jewelry',
-        categoryLabel: 'Browse Fashion & Jewelry'
+        heading: '1. Seasonal Winterwear & Everyday Apparel',
+        body: 'Explore hoodies, jackets, full-sleeve tees, ethnic kurtis, and kids fleece sets across Fabrilife and Clothxtra with direct Bangladesh BDT pricing.',
+        categorySlug: 'fabrilife-winterwear',
+        categoryLabel: 'Browse Fabrilife Winterwear'
       },
       {
         heading: '2. Skincare, Fragrances & Global Beauty Categories',
@@ -509,8 +480,6 @@ export const BUYING_GUIDE_ENTRIES: BuyingGuideEntry[] = [
       }
     ],
     featuredProductIds: [
-      'amz-csv-sterling-silver-hug-ring-for-women-teen-girls-ad',
-      'amz-csv-grecerelle-2026-womens-fall-winter-mock-neck-min',
       'aliexpress-jewelry-accessories',
       'aliexpress-beauty-health'
     ]
@@ -593,11 +562,11 @@ export const HOMEPAGE_FAQS: FaqItem[] = [
   {
     question: 'Do you earn commission?',
     answer:
-      'Yes. Some links are affiliate links. As an Amazon Associate and affiliate partner with AliExpress, Shopz BD, Star Tech, TechDeal BD, Illin BD, Shop in Shop, Clothxtra, Fabrilife, and Releva BD, we may earn a commission on qualifying purchases at no extra cost to you.'
+      'Yes. Some links are affiliate links. As an affiliate partner with AliExpress, Shopz BD, Star Tech, TechDeal BD, Illin BD, Shop in Shop, Clothxtra, Fabrilife, and Releva BD, we may earn a commission on qualifying purchases at no extra cost to you.'
   },
   {
     question: 'Which stores do you list?',
-    answer: `We currently list products from ${PARTNER_STORE_COUNT} partner retailers: Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Illin BD, Shop in Shop, Clothxtra, Fabrilife, and Releva BD.`
+    answer: `We currently list products from ${PARTNER_STORE_COUNT} partner retailers: AliExpress, Shopz BD, Star Tech, TechDeal BD, Illin BD, Shop in Shop, Clothxtra, Fabrilife, and Releva BD.`
   },
   {
     question: 'Which currencies are supported?',

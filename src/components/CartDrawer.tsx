@@ -24,7 +24,6 @@ export const CartDrawer: React.FC = () => {
   const {
     sponsors,
     products,
-    amazonShortUrl,
     aliexpressEventUrl,
     affiliateConfig,
     storefrontCopy,
@@ -60,16 +59,6 @@ export const CartDrawer: React.FC = () => {
       affiliateConfig
     });
   };
-
-  const amazonAsinItems = cart
-    .map((item) => {
-      const matched = products.find((p) => p.id === item.product.id);
-      const store = matched?.originStore || item.product.originStore;
-      return store === 'Amazon' ? { quantity: item.quantity } : null;
-    })
-    .filter((entry): entry is { quantity: number } => entry !== null);
-
-  const amazonCartCheckoutUrl = amazonAsinItems.length > 0 ? amazonShortUrl : null;
 
   const aliexpressSavedCount = cart.reduce(
     (sum, item) => sum + (item.product.originStore === 'AliExpress' ? item.quantity : 0),
@@ -175,7 +164,7 @@ export const CartDrawer: React.FC = () => {
           ) : (
             cart.map((item) => {
               const matched = products.find((p) => p.id === item.product.id);
-              const effectiveStore = matched?.originStore || item.product.originStore || 'Amazon';
+              const effectiveStore = matched?.originStore || item.product.originStore || 'Shopz BD';
               const partnerUrl = resolvePartnerUrl(
                 item.product.id,
                 item.product.affiliateUrl,
@@ -311,7 +300,7 @@ export const CartDrawer: React.FC = () => {
                           ? 'bg-sky-600 hover:bg-sky-500 text-white'
                           : isReleva
                           ? 'bg-teal-500 hover:bg-teal-400 text-slate-950'
-                          : 'bg-[#FF9900] hover:bg-[#e88b00] text-slate-950'
+                          : 'bg-slate-900 hover:bg-slate-800 text-white'
                       }`}
                     >
                       <span>
@@ -361,7 +350,7 @@ export const CartDrawer: React.FC = () => {
 
             <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
               {unpricedSavedItemsCount > 0
-                ? `${unpricedSavedItemsCount} saved item(s) use live partner pricing (Amazon, AliExpress, or regional partners). ${ratesDisclaimer}`
+                ? `${unpricedSavedItemsCount} saved item(s) use live partner pricing (AliExpress or regional partners). ${ratesDisclaimer}`
                 : ratesDisclaimer}
             </p>
 
@@ -374,19 +363,6 @@ export const CartDrawer: React.FC = () => {
                 className="w-full min-h-[44px] px-4 py-2.5 bg-red-600 hover:bg-red-500 text-white font-extrabold rounded-xl text-xs flex items-center justify-center gap-2 transition-colors shadow-xs whitespace-nowrap"
               >
                 <span>Open AliExpress Event &amp; Checkout ({aliexpressSavedCount})</span>
-                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-              </a>
-            )}
-
-            {amazonCartCheckoutUrl && (
-              <a
-                href={amazonCartCheckoutUrl}
-                target="_blank"
-                rel="nofollow sponsored noopener noreferrer"
-                onClick={() => recordAffiliateClick('amazon-cart-checkout', 'Amazon')}
-                className="w-full min-h-[44px] px-4 py-2.5 bg-[#FF9900] hover:bg-[#e88b00] text-slate-950 font-extrabold rounded-xl text-xs flex items-center justify-center gap-2 transition-colors shadow-xs whitespace-nowrap"
-              >
-                <span>Open Amazon Items on Amazon ({amazonAsinItems.reduce((sum, i) => sum + i.quantity, 0)})</span>
                 <ExternalLink className="w-3.5 h-3.5 shrink-0" />
               </a>
             )}

@@ -418,14 +418,6 @@ export const affiliateConfigUpdateSchema = z.object({
             })
             .optional()
         })
-        .optional(),
-      amazon: z
-        .object({
-          associateTag: z.string().trim().max(64).optional(),
-          linkId: z.string().trim().max(64).optional(),
-          storeUrl: z.string().trim().max(512).optional(),
-          shortUrl: z.string().trim().max(512).optional()
-        })
         .optional()
     })
     .passthrough()

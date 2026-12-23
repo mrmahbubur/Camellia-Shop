@@ -662,7 +662,6 @@ function isValidNeed(value: unknown): value is BuyingNeed {
 }
 
 const VALID_STORES = new Set<PartnerStoreOrigin>([
-  'Amazon',
   'AliExpress',
   'Shopz BD',
   'Star Tech',
@@ -745,11 +744,9 @@ async function startServer() {
     res.json({
       tenantId,
       aliexpress: resolved.aliexpress,
-      amazon: resolved.amazon,
       promotionsCount: promos.length,
       partnerStores: {
         aliexpress: resolved.aliexpress,
-        amazon: resolved.amazon,
         shopzBd: { portalUrl: SHOPZ_REF_BASE },
         starTech: { portalUrl: STARTECH_AFFILIATE_URL },
         techDealBd: { portalUrl: TECHDEAL_AFFILIATE_URL },
@@ -1164,10 +1161,6 @@ async function startServer() {
               ...base.affiliateConfig.aliexpress.categories,
               ...(incomingAffiliate.aliexpress?.categories || {})
             }
-          },
-          amazon: {
-            ...base.affiliateConfig.amazon,
-            ...(incomingAffiliate.amazon || {})
           }
         }),
         updatedAt: new Date().toISOString()
@@ -1252,10 +1245,6 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.join(ROOT_DIR, 'dist');
-    const mitgoTag =
-      '<meta name="mitgo-verification" content="370191ce-4227-4e0f-b2b1-7234b5a333b2" />';
-    const oldMitgoPattern =
-      /\s*<meta\b[^>]*name=["']mitgo-verification["'][^>]*892bc51b-d387-45a2-baab-fa37e8d8e069[^>]*>\s*/gi;
 
     const sendVerifiedIndex = async (_req: Request, res: Response) => {
       try {
@@ -1271,10 +1260,6 @@ async function startServer() {
         let html = await fs
           .readFile(templateFile, 'utf-8')
           .catch(() => fs.readFile(path.join(distDir, 'index.html'), 'utf-8'));
-        html = html.replace(oldMitgoPattern, '\n');
-        if (!html.includes('370191ce-4227-4e0f-b2b1-7234b5a333b2')) {
-          html = html.replace('</head>', `    ${mitgoTag}\n  </head>`);
-        }
         const canonicalOrigin = resolveRequestOrigin(_req.headers, {
           encrypted: Boolean((_req.socket as { encrypted?: boolean } | undefined)?.encrypted),
           expressProtocol: _req.protocol,

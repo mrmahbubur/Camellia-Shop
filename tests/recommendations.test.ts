@@ -10,10 +10,6 @@ import {
   buildRelevaProductUrl,
   isRelevaSpecificProductUrl,
   normalizeRelevaAffiliateUrl,
-  AMAZON_ASSOCIATE_TAG,
-  AMAZON_LINK_ID,
-  AMAZON_STORE_URL,
-  AMAZON_LINK_SHORT,
   SHOPZ_REF_BASE,
   SHOPZ_PRODUCTS_REF_URL,
   ILLIN_AFFILIATE_URL,
@@ -45,7 +41,6 @@ import {
   parseFabrilifeCsvRecords
 } from '../src/data/catalogRecords.ts';
 import {
-  buildAmazonSearchUrl,
   buildClothxtraSearchUrl,
   buildFabrilifeSearchUrl,
   buildRelevaSearchUrl,
@@ -57,8 +52,7 @@ import {
   resolvePartnerProductUrl,
   resolveStorePortalUrl,
   resolveStorefrontAffiliateConfig,
-  sanitizeAliExpressAffiliateUrl,
-  sanitizeAmazonAffiliateUrl
+  sanitizeAliExpressAffiliateUrl
 } from '../src/utils/affiliateConfig.ts';
 import {
   buildTenantHeaders,
@@ -122,6 +116,7 @@ import {
 import {
   CATALOG_PRODUCT_COUNT,
   CATEGORY_SEO_ENTRIES,
+  PARTNER_STORE_COUNT,
   STORE_SEO_ENTRIES,
   getProductSlug
 } from '../src/data/seoCatalogData.ts';
@@ -137,7 +132,7 @@ test('.gitignore ignores /data/ at root without hiding src/data', () => {
   assert.ok(!lines.includes('data/'), 'Unanchored data/ rule must not exist in .gitignore');
 });
 
-test('index.html contains impact and current mitgo verification meta tags in <head>', () => {
+test('index.html contains impact verification meta tag and excludes removed mitgo verification tags', () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const headMatch = html.match(/<head>([\s\S]*?)<\/head>/i);
   assert.ok(headMatch, 'Missing <head> block in index.html');
@@ -148,13 +143,19 @@ test('index.html contains impact and current mitgo verification meta tags in <he
     'Missing impact-site-verification meta tag'
   );
   assert.equal(
+    html.includes('mitgo-verification'),
+    false,
+    'mitgo-verification meta tag must be removed'
+  );
+  assert.equal(
     html.includes('892bc51b-d387-45a2-baab-fa37e8d8e069'),
     false,
-    'Old mitgo-verification meta tag (892bc51b-...) must be removed'
+    'Old mitgo-verification ID (892bc51b-...) must be removed'
   );
-  assert.ok(
-    head.includes('name="mitgo-verification" content="370191ce-4227-4e0f-b2b1-7234b5a333b2"'),
-    'Missing mitgo-verification meta tag (370191ce-4227-4e0f-b2b1-7234b5a333b2)'
+  assert.equal(
+    html.includes('370191ce-4227-4e0f-b2b1-7234b5a333b2'),
+    false,
+    'mitgo-verification ID (370191ce-...) must be removed'
   );
 });
 
@@ -173,55 +174,13 @@ test('CURATED_CATALOG_RECORDS includes requested affiliate links, Fabrilife ?ref
     'Every Fabrilife curated product link must end with ?ref=MRXSHAHIN1'
   );
 
-  const expectedAsins = [
-    'B09HM94VDS',
-    'B08WT889V3',
-    'B09XS7JWHH',
-    'B0CFPHZZYT',
-    'B088F7SY6S',
-    'B08FB7WFCT',
-    'B09VLHR4JC',
-    'B09DV85M6Y',
-    'B0BYP2F3SG',
-    'B08G7RG9ML'
-  ];
-  const amazonTechRecords = CURATED_CATALOG_RECORDS.filter(
-    (r) => r.originStore === 'Amazon' && Boolean(r.asin)
+  assert.equal(
+    CURATED_CATALOG_RECORDS.some((r) => (r.originStore as string) === 'Amazon'),
+    false,
+    'Amazon partner listings must be completely removed from CURATED_CATALOG_RECORDS'
   );
-  assert.equal(amazonTechRecords.length, expectedAsins.length);
-  for (const asin of expectedAsins) {
-    const rec = amazonTechRecords.find((r) => r.asin === asin);
-    assert.ok(rec, `Missing Amazon ASIN ${asin}`);
-    assert.equal(rec.affiliateUrl, 'https://link.amazon/B08HHSrsG');
-    assert.equal(rec.price, 0);
-    assert.equal(rec.priceStatus, 'live-at-partner');
-  }
-
-  assert.ok(
-    amazonTechRecords.every((r) => r.specs.some((s) => s.label !== 'ASIN' && s.label !== 'Price')),
-    'Expected hardware specs on every Amazon ASIN listing'
-  );
-
-  const amazonCsvRecords = CURATED_CATALOG_RECORDS.filter(
-    (r) => r.originStore === 'Amazon' && r.id.startsWith('amz-csv-')
-  );
-  assert.equal(amazonCsvRecords.length, 213, 'Expected all 213 unique Amazon CSV products');
-  for (const rec of amazonCsvRecords) {
-    assert.equal(rec.affiliateUrl, 'https://link.amazon/B08HHSrsG');
-    assert.equal(rec.category, 'Amazon Fashion & Jewelry');
-    assert.ok(rec.price > 0, `Expected positive price on ${rec.id}`);
-    assert.equal(rec.nativeCurrency, 'USD');
-    assert.equal(rec.imageIsIllustrative, false);
-    assert.ok(
-      typeof rec.externalImageUrl === 'string' && rec.externalImageUrl.startsWith('https://m.media-amazon.com/'),
-      `Expected authentic Amazon image URL on ${rec.id}`
-    );
-  }
-  const allAmazonRecords = CURATED_CATALOG_RECORDS.filter((r) => r.originStore === 'Amazon');
-  assert.ok(
-    allAmazonRecords.every((r) => r.affiliateUrl === 'https://link.amazon/B08HHSrsG'),
-    'Every Amazon catalog record must use https://link.amazon/B08HHSrsG'
-  );
+  assert.equal(CATALOG_PRODUCT_COUNT, 3440, 'Expected 3,440 total products across 9 partner stores');
+  assert.equal(PARTNER_STORE_COUNT, 9, 'Expected 9 active partner stores after Amazon removal');
 
   assert.equal(RELEVA_HOME_URL, 'https://releva.com.bd/');
   assert.equal(RELEVA_HOME_URL.includes('tracking='), false);
@@ -634,8 +593,8 @@ test('Region profiles cover all 8 regions and rank partner stores deterministica
     assert.ok(REGION_PROFILES[code].storePriority.includes('Releva BD'));
     assert.ok(REGION_PROFILES[code].storePriority.includes('AliExpress'));
   }
-  assert.ok(getStorePriorityRank('Shopz BD', 'BD') < getStorePriorityRank('Amazon', 'BD'));
-  assert.ok(getStorePriorityRank('Amazon', 'US') < getStorePriorityRank('Shopz BD', 'US'));
+  assert.ok(getStorePriorityRank('Shopz BD', 'BD') < getStorePriorityRank('AliExpress', 'BD'));
+  assert.ok(getStorePriorityRank('AliExpress', 'US') < getStorePriorityRank('Shopz BD', 'US'));
 });
 
 test('computeRecommendations responds to Buying Guide need and never treats unknown prices as within budget', () => {
@@ -661,8 +620,8 @@ test('computeRecommendations responds to Buying Guide need and never treats unkn
     limit: 5
   });
   assert.ok(
-    beautyRecs.some((r) => r.item.originStore === 'Illin BD' || r.item.originStore === 'Amazon'),
-    'Beauty & home goal should surface Illin BD and Amazon listings'
+    beautyRecs.some((r) => r.item.originStore === 'Illin BD' || r.item.originStore === 'AliExpress'),
+    'Beauty & home goal should surface Illin BD and AliExpress listings'
   );
 
   // Strict budget check: every item returned under a $15 budget must have a real resolved price <= $15
@@ -704,15 +663,13 @@ test('All 10 uplcm.com sponsored URLs, store portals including Fabrilife, and ze
     );
   }
 
-  assert.equal(AMAZON_STORE_URL, 'https://link.amazon/B08HHSrsG');
-  assert.equal(AMAZON_LINK_SHORT, 'https://link.amazon/B08HHSrsG');
   assert.equal(SHOPZ_REF_BASE, 'https://www.shopz.com.bd/?ref=mahbubur-rahman-shahin');
   assert.equal(FABRILIFE_AFFILIATE_URL, 'https://fabrilife.com/r/MRXSHAHIN1');
   const cartDrawerSource = fs.readFileSync(path.join(ROOT, 'src/components/CartDrawer.tsx'), 'utf8');
   assert.equal(
     cartDrawerSource.includes('amazon.com/gp/aws/cart'),
     false,
-    'CartDrawer must route Amazon checkout via amazonShortUrl (https://link.amazon/B08HHSrsG)'
+    'CartDrawer must not contain Amazon cart checkout URLs'
   );
 
   const scanDirs = [path.join(ROOT, 'src'), path.join(ROOT, 'server')];
@@ -1173,7 +1130,7 @@ test('AliExpress is integrated across backend endpoints, storefront announcement
   );
 });
 
-test('Backend affiliate configuration is driven by StorefrontConfig for AliExpress and Amazon without global env vars', () => {
+test('Backend affiliate configuration is driven by StorefrontConfig for AliExpress without global env vars', () => {
   const defaults = resolveAliExpressAffiliateConfig();
   assert.equal(defaults.partner, 'AliExpress');
   assert.equal(defaults.enabled, true);
@@ -1182,7 +1139,7 @@ test('Backend affiliate configuration is driven by StorefrontConfig for AliExpre
   assert.equal(defaults.categories.toys, ALIEXPRESS_TOYS_URL);
   assert.equal(defaults.categories.womensClothing, ALIEXPRESS_WOMENS_CLOTHING_URL);
 
-  // Per-store storefront overrides customize AliExpress and Amazon while rejecting Admitad/Fabrilife
+  // Per-store storefront overrides customize AliExpress while rejecting Admitad/blocked networks
   const configuredAli = resolveAliExpressAffiliateConfig({
     enabled: false,
     portalUrl: 'https://s.click.aliexpress.com/e/_c3JF9Ep7',
@@ -1208,7 +1165,7 @@ test('Backend affiliate configuration is driven by StorefrontConfig for AliExpre
     'https://s.click.aliexpress.com/e/_c3Nx9xUl'
   );
 
-  // Dynamic storefront schema includes validated AliExpress and Amazon affiliateConfig
+  // Dynamic storefront schema includes validated AliExpress affiliateConfig and excludes Amazon
   const storefrontResolved = sanitizeStorefrontConfig({
     seoDescription: 'Missing categories',
     affiliateConfig: {
@@ -1225,12 +1182,6 @@ test('Backend affiliate configuration is driven by StorefrontConfig for AliExpre
           toys: ALIEXPRESS_TOYS_URL,
           womensClothing: ALIEXPRESS_WOMENS_CLOTHING_URL
         }
-      },
-      amazon: {
-        associateTag: 'customstore-20',
-        linkId: 'customlinkid1234',
-        storeUrl: 'https://www.amazon.com/b?node=123456',
-        shortUrl: 'https://amzn.to/custom123'
       }
     }
   });
@@ -1244,23 +1195,7 @@ test('Backend affiliate configuration is driven by StorefrontConfig for AliExpre
     storefrontResolved.affiliateConfig.aliexpress.categories.jewelry,
     ALIEXPRESS_JEWELRY_URL
   );
-  assert.equal(storefrontResolved.affiliateConfig.amazon.associateTag, 'customstore-20');
-  assert.equal(storefrontResolved.affiliateConfig.amazon.linkId, 'customlinkid1234');
-  assert.equal(
-    sanitizeAmazonAffiliateUrl('https://www.amazon.com/dp/B0BSHF7WHW', 'B0BSHF7WHW'),
-    'https://link.amazon/B08HHSrsG'
-  );
-  assert.equal(
-    sanitizeAmazonAffiliateUrl('https://link.amazon/B03AhRq7X'),
-    'https://link.amazon/B08HHSrsG'
-  );
-  assert.equal(
-    sanitizeAmazonAffiliateUrl('https://www.amazon.com/dp/B0BSHF7WHW', 'B0BSHF7WHW', {
-      associateTag: 'customstore-20',
-      linkId: 'customlinkid1234'
-    }),
-    'https://www.amazon.com/dp/B0BSHF7WHW?tag=customstore-20&linkCode=ll2&linkId=customlinkid1234'
-  );
+  assert.equal('amazon' in storefrontResolved.affiliateConfig, false);
 
   const combinedResolved = resolveStorefrontAffiliateConfig({
     aliexpress: {
@@ -1269,10 +1204,6 @@ test('Backend affiliate configuration is driven by StorefrontConfig for AliExpre
       categories: {
         jewelry: 'https://s.click.aliexpress.com/e/_c3JF9Ep7'
       }
-    },
-    amazon: {
-      associateTag: 'storefront-20',
-      linkId: 'tenantlink123456'
     }
   });
   assert.equal(combinedResolved.aliexpress.enabled, false);
@@ -1280,7 +1211,6 @@ test('Backend affiliate configuration is driven by StorefrontConfig for AliExpre
     combinedResolved.aliexpress.portalUrl,
     'https://s.click.aliexpress.com/e/_c4W9fhKh'
   );
-  assert.equal(combinedResolved.amazon.associateTag, 'storefront-20');
   assert.equal(
     resolvePartnerProductUrl({
       rawUrl: ALIEXPRESS_JEWELRY_URL,
@@ -1289,15 +1219,6 @@ test('Backend affiliate configuration is driven by StorefrontConfig for AliExpre
       affiliateConfig: combinedResolved
     }),
     'https://s.click.aliexpress.com/e/_c3JF9Ep7'
-  );
-  assert.equal(
-    resolvePartnerProductUrl({
-      rawUrl: 'https://www.amazon.com/dp/B0BSHF7WHW',
-      originStore: 'Amazon',
-      asin: 'B0BSHF7WHW',
-      affiliateConfig: combinedResolved
-    }),
-    'https://www.amazon.com/dp/B0BSHF7WHW?tag=storefront-20&linkCode=ll2&linkId=tenantlink123456'
   );
 
   const envExample = fs.readFileSync(path.join(ROOT, '.env.example'), 'utf8');
@@ -1322,19 +1243,17 @@ test('Backend affiliate configuration is driven by StorefrontConfig for AliExpre
   assert.ok(
     productsCtx.includes('storefrontCopy.seoDescription') &&
       productsCtx.includes('resolveCartPartnerUrl') &&
-      productsCtx.includes('resolveTenantApiUrl') &&
-      productsCtx.includes('affiliateConfig?.amazon'),
-    'Expected ProductsContext.tsx to use centralized resolveCartPartnerUrl, tenant URLs, and DB-driven affiliateConfig'
+      productsCtx.includes('resolveTenantApiUrl'),
+    'Expected ProductsContext.tsx to use centralized resolveCartPartnerUrl and tenant URLs'
+  );
+  assert.equal(
+    productsCtx.includes('affiliateConfig?.amazon'),
+    false,
+    'Expected ProductsContext.tsx to exclude removed Amazon affiliate config'
   );
 });
 
 test('Shared search helpers and multi-tenant API routing behave deterministically across client and server', () => {
-  assert.equal(buildAmazonSearchUrl(''), 'https://link.amazon/B08HHSrsG');
-  assert.equal(buildAmazonSearchUrl('sweater'), 'https://link.amazon/B08HHSrsG');
-  assert.equal(
-    buildAmazonSearchUrl('usb hub', { associateTag: 'tenant-20', linkId: 'tenantlink1234' }),
-    'https://www.amazon.com/s?k=usb%20hub&tag=tenant-20&linkCode=ll2&linkId=tenantlink1234'
-  );
   assert.equal(buildShopzSearchUrl(''), SHOPZ_REF_BASE);
   assert.equal(
     buildShopzSearchUrl('smart watch'),
@@ -1362,24 +1281,24 @@ test('Shared search helpers and multi-tenant API routing behave deterministicall
   assert.equal(resolveTenantApiUrl('/api/storefront', 'default'), '/api/storefront');
   assert.equal(resolveTenantApiUrl('/api/storefront', 'qa_tenant'), '/api/storefront?tenant=qa_tenant');
   assert.equal(
-    resolveTenantApiUrl('/api/catalog?store=Amazon', 'qa_tenant'),
-    '/api/catalog?store=Amazon&tenant=qa_tenant'
+    resolveTenantApiUrl('/api/catalog?store=Shopz%20BD', 'qa_tenant'),
+    '/api/catalog?store=Shopz+BD&tenant=qa_tenant'
   );
   assert.equal(
-    resolveTenantApiUrl('/api/catalog?store=Amazon&storefrontId=Embedded_Shop'),
-    '/api/catalog?store=Amazon&tenant=embedded_shop'
+    resolveTenantApiUrl('/api/catalog?store=Shopz%20BD&storefrontId=Embedded_Shop'),
+    '/api/catalog?store=Shopz+BD&tenant=embedded_shop'
   );
   assert.equal(
-    resolveTenantApiUrl('/api/catalog?store=Amazon&tenant=&storefrontId=Embedded_Fallback'),
-    '/api/catalog?store=Amazon&tenant=embedded_fallback'
+    resolveTenantApiUrl('/api/catalog?store=Shopz%20BD&tenant=&storefrontId=Embedded_Fallback'),
+    '/api/catalog?store=Shopz+BD&tenant=embedded_fallback'
   );
   assert.equal(
-    resolveTenantApiUrl('/api/catalog?store=Amazon&tenant=stale', 'qa_tenant'),
-    '/api/catalog?store=Amazon&tenant=qa_tenant'
+    resolveTenantApiUrl('/api/catalog?store=Shopz%20BD&tenant=stale', 'qa_tenant'),
+    '/api/catalog?store=Shopz+BD&tenant=qa_tenant'
   );
   assert.equal(
-    resolveTenantApiUrl('/api/catalog?store=Amazon&tenant=stale', 'default'),
-    '/api/catalog?store=Amazon'
+    resolveTenantApiUrl('/api/catalog?store=Shopz%20BD&tenant=stale', 'default'),
+    '/api/catalog?store=Shopz+BD'
   );
   assert.equal(normalizeTenantId('QA-Store_01'), 'qa-store_01');
   assert.equal(normalizeTenantId('../bad'), 'default');
@@ -1479,7 +1398,6 @@ test('Product grids enforce 2-col mobile, 3-col tablet, 5-col laptop (1024-1439p
     'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 min-[1440px]:grid-cols-6 gap-2.5 sm:gap-4 lg:gap-5 xl:gap-6 items-stretch';
   const filesWithProductGrids = [
     'src/components/StoreSection.tsx',
-    'src/components/AmazonShowcaseSection.tsx',
     'src/components/CustomerThemesSection.tsx',
     'src/components/SponsorsSection.tsx'
   ];
@@ -1691,98 +1609,25 @@ test('Security & structure hardening matches Website Security & Structure Guide'
   assert.ok(footerTsx.includes('Contact'));
 });
 
-test('Amazon Fashion & Jewelry category, streamlined short URLs, and brand + fallbackImage schema are wired end-to-end', () => {
-  // 1. Category registration in catalogRecords, STORE_CATEGORIES, siteController, and UI navigation
-  assert.equal(AMAZON_STORE_URL, 'https://link.amazon/B08HHSrsG');
-  assert.equal(AMAZON_LINK_SHORT, 'https://link.amazon/B08HHSrsG');
-
-  const amazonFashionRecords = CURATED_CATALOG_RECORDS.filter(
-    (r) => r.originStore === 'Amazon' && r.category === 'Amazon Fashion & Jewelry'
-  );
-  assert.ok(
-    amazonFashionRecords.length >= 200,
-    `Expected imported Amazon Fashion & Jewelry CSV records, got ${amazonFashionRecords.length}`
-  );
-  assert.ok(
-    amazonFashionRecords.every((r) => Boolean(r.brand && r.brand.trim().length > 0)),
-    'Expected every Amazon Fashion & Jewelry record to have a non-empty brand'
-  );
-
+test('brand + fallbackImage schema and category mapping guide are wired end-to-end without Amazon', () => {
   const siteControllerTs = fs.readFileSync(path.join(ROOT, 'server/siteController.ts'), 'utf8');
   assert.ok(
-    siteControllerTs.includes("'Amazon Fashion & Jewelry'") &&
-      siteControllerTs.includes('fallbackImage?: string;') &&
+    siteControllerTs.includes('fallbackImage?: string;') &&
       siteControllerTs.includes('PRODUCT_CATEGORY_MAPPING_RULES') &&
       siteControllerTs.includes('mapProductCategoryForStore'),
-    'Expected server/siteController.ts to support Amazon Fashion & Jewelry category, category mapping guide, and fallbackImage schema'
-  );
-
-  for (const relPath of [
-    'src/components/TopBar.tsx',
-    'src/components/Hero.tsx',
-    'src/components/CustomerThemesSection.tsx',
-    'src/components/StoreControlWorkbench.tsx',
-    'src/components/Footer.tsx'
-  ]) {
-    const content = fs.readFileSync(path.join(ROOT, relPath), 'utf8');
-    assert.ok(
-      content.includes('Amazon Fashion & Jewelry'),
-      `Expected ${relPath} to reference Amazon Fashion & Jewelry`
-    );
-  }
-
-  // 2. Streamlined Amazon short URL routing and custom shortUrl overrides
-  assert.equal(
-    sanitizeAmazonAffiliateUrl('https://www.amazon.com/dp/B0B7CPSN2K'),
-    'https://link.amazon/B08HHSrsG'
-  );
-  const customShortConfig = resolveStorefrontAffiliateConfig({
-    amazon: { shortUrl: 'https://link.amazon/custom99' }
-  });
-  assert.equal(
-    sanitizeAmazonAffiliateUrl(
-      'https://www.amazon.com/dp/B0B7CPSN2K',
-      undefined,
-      customShortConfig.amazon
-    ),
-    'https://link.amazon/custom99'
+    'Expected server/siteController.ts to support category mapping guide and fallbackImage schema'
   );
   assert.equal(
-    buildAmazonSearchUrl('sweater dress', customShortConfig.amazon),
-    'https://link.amazon/custom99'
+    siteControllerTs.includes("'Amazon Fashion & Jewelry'"),
+    false,
+    'Amazon Fashion & Jewelry must be removed from server/siteController.ts'
   );
 
-  for (const relPath of [
-    'src/components/CartDrawer.tsx',
-    'src/components/TopBar.tsx',
-    'src/components/Hero.tsx',
-    'src/components/CustomerThemesSection.tsx',
-    'src/components/AmazonShowcaseSection.tsx',
-    'src/components/StoreSection.tsx'
-  ]) {
-    const content = fs.readFileSync(path.join(ROOT, relPath), 'utf8');
-    assert.ok(
-      content.includes('amazonShortUrl'),
-      `Expected ${relPath} to use streamlined amazonShortUrl`
-    );
-    assert.equal(
-      content.includes('amazonStoreUrl'),
-      false,
-      `Expected ${relPath} to replace duplicate amazonStoreUrl with streamlined amazonShortUrl`
-    );
-  }
-
-  // 3. brand & fallbackImage schema support across types, hydration, showcase, context, and addToCart consumers
+  // brand & fallbackImage schema support across types, hydration, context, and addToCart consumers
   const productTypesTs = fs.readFileSync(path.join(ROOT, 'src/types/product.ts'), 'utf8');
   assert.ok(
     productTypesTs.includes('brand?: string;') && productTypesTs.includes('fallbackImage?: string;'),
     'Expected Product interface to include brand and fallbackImage'
-  );
-
-  const amazonShowcaseTs = fs.readFileSync(path.join(ROOT, 'src/data/amazonProductsData.ts'), 'utf8');
-  assert.ok(
-    amazonShowcaseTs.includes('brand: string;') && amazonShowcaseTs.includes('fallbackImage: string;'),
-    'Expected AmazonShowcaseProduct to include brand and fallbackImage'
   );
 
   const unifiedProductsTs = fs.readFileSync(path.join(ROOT, 'src/data/unifiedProductsData.ts'), 'utf8');
@@ -1802,7 +1647,6 @@ test('Amazon Fashion & Jewelry category, streamlined short URLs, and brand + fal
 
   for (const relPath of [
     'src/components/Hero.tsx',
-    'src/components/AmazonShowcaseSection.tsx',
     'src/components/CustomerThemesSection.tsx',
     'src/components/StoreSection.tsx',
     'src/components/ModernProductModal.tsx'
@@ -1813,6 +1657,22 @@ test('Amazon Fashion & Jewelry category, streamlined short URLs, and brand + fal
       `Expected ${relPath} addToCart calls to include both brand and fallbackImage`
     );
   }
+
+  assert.equal(
+    fs.existsSync(path.join(ROOT, 'src/components/AmazonShowcaseSection.tsx')),
+    false,
+    'AmazonShowcaseSection.tsx must be deleted'
+  );
+  assert.equal(
+    fs.existsSync(path.join(ROOT, 'src/data/amazonProductsData.ts')),
+    false,
+    'amazonProductsData.ts must be deleted'
+  );
+  assert.equal(
+    fs.existsSync(path.join(ROOT, 'src/data/amazonCsvCatalog.json')),
+    false,
+    'amazonCsvCatalog.json must be deleted'
+  );
 });
 
 test('resolveCartPartnerUrl prioritizes store-specific links in CartDrawer and AI storefront instructions include category mapping', () => {
@@ -1822,13 +1682,6 @@ test('resolveCartPartnerUrl prioritizes store-specific links in CartDrawer and A
       id: 'shopz-live-1',
       originStore: 'Shopz BD' as const,
       affiliateUrl: 'https://www.shopz.com.bd/product/baseus-lamp',
-      urlKind: 'product' as const
-    },
-    {
-      id: 'amz-live-1',
-      originStore: 'Amazon' as const,
-      affiliateUrl: 'https://www.amazon.com/dp/B0B7CPSN2K',
-      asin: 'B0B7CPSN2K',
       urlKind: 'product' as const
     }
   ];
@@ -1841,16 +1694,6 @@ test('resolveCartPartnerUrl prioritizes store-specific links in CartDrawer and A
       catalogProducts: liveCatalog
     }),
     'https://www.shopz.com.bd/product/baseus-lamp?ref=mahbubur-rahman-shahin'
-  );
-
-  assert.equal(
-    resolveCartPartnerUrl({
-      itemId: 'amz-live-1',
-      fallbackUrl: '#store',
-      originStore: 'Amazon',
-      catalogProducts: liveCatalog
-    }),
-    'https://link.amazon/B08HHSrsG'
   );
 
   // 2. When item is absent from live catalog, store-specific portal/tracked links take priority over stale/blocked/#store fallbacks
@@ -1910,20 +1753,16 @@ test('resolveCartPartnerUrl prioritizes store-specific links in CartDrawer and A
     'Expected CartContext.tsx to normalize saved cart items and fallbackImage in hydration and addToCart'
   );
 
-  // 4. AI storefront instructions & deterministic product category mapping cover all categories
+  // 4. AI storefront instructions & deterministic product category mapping cover all active categories
   assert.ok(
-    PRODUCT_CATEGORY_MAPPING_RULES.some((rule) => rule.startsWith('Amazon Fashion & Jewelry')) &&
+    PRODUCT_CATEGORY_MAPPING_RULES.some((rule) => rule.startsWith('Fabrilife Winterwear')) &&
       PRODUCT_CATEGORY_MAPPING_RULES.some((rule) => rule.startsWith('Illin BD Home & Tech')) &&
       PRODUCT_CATEGORY_MAPPING_RULES.some((rule) => rule.startsWith('Star Tech BD Gadgets')),
     'Expected PRODUCT_CATEGORY_MAPPING_RULES to document all storefront categories'
   );
 
   assert.equal(
-    mapProductCategoryForStore('Sweaters', 'Mock Neck Sweater Dress', 'Fashion', 'Amazon'),
-    'Amazon Fashion & Jewelry'
-  );
-  assert.equal(
-    mapProductCategoryForStore('Audio', 'Wireless ANC Headphones', 'Studio', 'Amazon'),
+    mapProductCategoryForStore('Audio', 'Wireless ANC Headphones', 'Studio', 'Star Tech'),
     'Audio & Headphones'
   );
   assert.equal(
@@ -1941,45 +1780,41 @@ test('resolveCartPartnerUrl prioritizes store-specific links in CartDrawer and A
 });
 
 test('Product category mapping definitions enrich storefront metadata and mergeProductWithOverride prioritizes brand and image metadata', () => {
-  // 1. Category definitions cover all 16 storefront categories
-  assert.equal(PRODUCT_CATEGORY_DEFINITIONS.length, 16);
+  // 1. Category definitions cover all 15 storefront categories
+  assert.equal(PRODUCT_CATEGORY_DEFINITIONS.length, 15);
   const fabrilifeDef = PRODUCT_CATEGORY_DEFINITIONS.find(
     (d) => d.category === 'Fabrilife Winterwear'
   );
   assert.ok(fabrilifeDef && fabrilifeDef.keywords.includes('palazzo'));
-  const amazonFashionDef = PRODUCT_CATEGORY_DEFINITIONS.find(
-    (d) => d.category === 'Amazon Fashion & Jewelry'
-  );
-  assert.ok(amazonFashionDef && amazonFashionDef.keywords.includes('necklace'));
 
-  const enrichedFashion = enrichProductCategoryMetadata({
-    rawCategory: 'Dresses',
-    title: 'GRACE KARIN Fall Wedding Guest Dress',
+  const enrichedWinterwear = enrichProductCategoryMetadata({
+    rawCategory: 'Hoodies',
+    title: 'Fabrilife Mens Premium Hoodie',
     department: '',
-    originStore: 'Amazon'
+    originStore: 'Fabrilife'
   });
-  assert.equal(enrichedFashion.category, 'Amazon Fashion & Jewelry');
-  assert.equal(enrichedFashion.department, 'Amazon Fashion & Jewelry');
+  assert.equal(enrichedWinterwear.category, 'Fabrilife Winterwear');
+  assert.equal(enrichedWinterwear.department, 'Fabrilife Winterwear');
 
   // 2. Product merging prioritizes authentic base brand over generic placeholder and keeps image fallbacks
   const baseProduct = {
-    id: 'amz-mx-master-3s',
-    title: 'Logitech MX Master 3S Wireless Mouse',
-    brand: 'Logitech',
-    mainImage: 'https://cdn.example.com/mx-master.jpg',
-    fallbackImage: './images/products/amz-mx-master-3s.jpg',
-    galleryImages: ['https://cdn.example.com/mx-master.jpg', './images/products/amz-mx-master-3s.jpg'],
+    id: 'startech-colmi-p71',
+    title: 'COLMI P71 Voice Calling Smartwatch',
+    brand: 'COLMI',
+    mainImage: 'https://cdn.example.com/colmi-p71.jpg',
+    fallbackImage: './images/products/startech-colmi-p71.jpg',
+    galleryImages: ['https://cdn.example.com/colmi-p71.jpg', './images/products/startech-colmi-p71.jpg'],
     imageIsIllustrative: false,
-    highlights: ['8K DPI sensor'],
-    specs: [{ label: 'Brand', value: 'Logitech' }],
-    tags: ['mouse']
+    highlights: ['Voice calling'],
+    specs: [{ label: 'Brand', value: 'COLMI' }],
+    tags: ['smartwatch']
   };
 
   const mergedWithGenericPlaceholder = mergeProductWithOverride(
     baseProduct,
     {
-      id: 'amz-mx-master-3s',
-      title: 'Logitech MX Master 3S — Featured Pick',
+      id: 'startech-colmi-p71',
+      title: 'COLMI P71 — Featured Pick',
       brand: 'Camellia Pick',
       mainImage: '',
       fallbackImage: '',
@@ -1990,41 +1825,41 @@ test('Product category mapping definitions enrich storefront metadata and mergeP
     './images/products/default-fallback.jpg'
   );
 
-  assert.equal(mergedWithGenericPlaceholder.brand, 'Logitech');
-  assert.equal(mergedWithGenericPlaceholder.mainImage, 'https://cdn.example.com/mx-master.jpg');
+  assert.equal(mergedWithGenericPlaceholder.brand, 'COLMI');
+  assert.equal(mergedWithGenericPlaceholder.mainImage, 'https://cdn.example.com/colmi-p71.jpg');
   assert.equal(
     mergedWithGenericPlaceholder.fallbackImage,
-    './images/products/amz-mx-master-3s.jpg'
+    './images/products/startech-colmi-p71.jpg'
   );
   assert.deepEqual(mergedWithGenericPlaceholder.galleryImages, [
-    'https://cdn.example.com/mx-master.jpg',
-    './images/products/amz-mx-master-3s.jpg'
+    'https://cdn.example.com/colmi-p71.jpg',
+    './images/products/startech-colmi-p71.jpg'
   ]);
-  assert.deepEqual(mergedWithGenericPlaceholder.highlights, ['8K DPI sensor']);
+  assert.deepEqual(mergedWithGenericPlaceholder.highlights, ['Voice calling']);
 
   // Explicit non-generic brand & new image override cleanly take precedence
   const mergedWithExplicitUpdate = mergeProductWithOverride(baseProduct, {
-    id: 'amz-mx-master-3s',
-    brand: 'Logitech MX Series',
-    mainImage: 'https://cdn.example.com/mx-master-new.jpg'
+    id: 'startech-colmi-p71',
+    brand: 'COLMI Pro Series',
+    mainImage: 'https://cdn.example.com/colmi-p71-new.jpg'
   });
-  assert.equal(mergedWithExplicitUpdate.brand, 'Logitech MX Series');
+  assert.equal(mergedWithExplicitUpdate.brand, 'COLMI Pro Series');
   assert.equal(
     mergedWithExplicitUpdate.mainImage,
-    'https://cdn.example.com/mx-master-new.jpg'
+    'https://cdn.example.com/colmi-p71-new.jpg'
   );
   assert.equal(
     mergedWithExplicitUpdate.fallbackImage,
-    './images/products/amz-mx-master-3s.jpg'
+    './images/products/startech-colmi-p71.jpg'
   );
 
   // 3. Curated records and CSV data loaders attach fallbackImage from manifest
-  const amzFashionSample = CURATED_CATALOG_RECORDS.find((r) =>
-    r.id.startsWith('amz-csv-') && r.fallbackImage
+  const startechSample = CURATED_CATALOG_RECORDS.find((r) =>
+    r.id.startsWith('startech-') && r.fallbackImage
   );
   assert.ok(
-    amzFashionSample?.fallbackImage?.startsWith('./images/products/amz-csv-'),
-    'Expected CURATED_CATALOG_RECORDS Amazon Fashion records to include manifest fallbackImage'
+    startechSample?.fallbackImage?.startsWith('./images/products/startech-'),
+    'Expected CURATED_CATALOG_RECORDS Star Tech records to include manifest fallbackImage'
   );
 
   const csvRaw = fs.readFileSync(
@@ -2046,8 +1881,8 @@ test('Consolidated category mapping, image fallback resolution, and saved cart i
     'Wearables & Smartwatches'
   );
   assert.equal(
-    mapCsvCategoryToStoreCategory('Dresses', 'Summer Maxi Dress', 'Amazon'),
-    'Amazon Fashion & Jewelry'
+    mapCsvCategoryToStoreCategory('Winterwear', 'Mens Hoodie Jacket', 'Fabrilife'),
+    'Fabrilife Winterwear'
   );
   const priceAdjusted = applyPriceAndBadgeOverride(
     { price: 25, originalPrice: 35, badge: 'New' },
@@ -2105,7 +1940,7 @@ test('Consolidated category mapping, image fallback resolution, and saved cart i
   assert.equal(sanitizeImageUrl('https://[::ffff:127.0.0.1]/internal.jpg'), undefined);
   assert.equal(sanitizeImageUrl('data:image/png;base64,iVBORw0KGgo='), 'data:image/png;base64,iVBORw0KGgo=');
   assert.equal(sanitizeImageUrl('  https://cdn.example.com/item.jpg  '), 'https://cdn.example.com/item.jpg');
-  assert.equal(sanitizeImageUrl('./images/products/amz-mx-master-3s.jpg'), './images/products/amz-mx-master-3s.jpg');
+  assert.equal(sanitizeImageUrl('./images/products/startech-colmi-p71.jpg'), './images/products/startech-colmi-p71.jpg');
 
   const resolvedSet = resolveProductImages({
     externalImageUrl: 'https://rzekl.com/blocked.jpg',
@@ -2171,29 +2006,29 @@ test('Consolidated category mapping, image fallback resolution, and saved cart i
     [
       {
         product: {
-          id: 'amz-1',
-          title: 'Silk Dress',
-          category: 'Fashion',
-          price: 49.5,
-          description: 'Dress',
+          id: 'shopz-item-1',
+          title: 'Laptop Stand',
+          category: 'Office & Workspace',
+          price: 19.5,
+          description: 'Stand',
           highlights: [],
           specs: [],
-          image: './images/products/amz-1.jpg',
-          originStore: 'Amazon'
+          image: './images/products/csv-wiwu-s600-laptop-stand.jpg',
+          originStore: 'Shopz BD'
         },
         quantity: 2
       },
       {
         product: {
-          id: 'amz-1',
-          title: 'Silk Dress',
-          category: 'Fashion',
-          price: 49.5,
-          description: 'Dress',
+          id: 'shopz-item-1',
+          title: 'Laptop Stand',
+          category: 'Office & Workspace',
+          price: 19.5,
+          description: 'Stand',
           highlights: [],
           specs: [],
-          image: './images/products/amz-1.jpg',
-          originStore: 'Amazon'
+          image: './images/products/csv-wiwu-s600-laptop-stand.jpg',
+          originStore: 'Shopz BD'
         },
         quantity: 3
       },
@@ -2207,24 +2042,24 @@ test('Consolidated category mapping, image fallback resolution, and saved cart i
   // Saved cart item with missing fallbackImage automatically recovers manifest fallback image
   const manifestRecovered = normalizeSavedProduct(
     {
-      id: 'amz-mx-master-3s',
-      title: 'Logitech MX Master 3S Wireless Performance Mouse',
-      brand: 'Logitech',
-      category: 'Computers & Accessories',
-      price: 99,
-      description: 'Mouse',
+      id: 'startech-colmi-p71',
+      title: 'COLMI P71 Voice Calling Smartwatch',
+      brand: 'COLMI',
+      category: 'Wearables & Smartwatches',
+      price: 25,
+      description: 'Smartwatch',
       highlights: [],
       specs: [],
       image: '',
-      originStore: 'Amazon'
+      originStore: 'Star Tech'
     },
     { defaultFallbackImage: './images/products/default.jpg' }
   );
   assert.equal(
     manifestRecovered.fallbackImage,
-    './images/products/amz-mx-master-3s.jpg'
+    './images/products/startech-colmi-p71.webp'
   );
-  assert.equal(manifestRecovered.image, './images/products/amz-mx-master-3s.jpg');
+  assert.equal(manifestRecovered.image, './images/products/startech-colmi-p71.webp');
 });
 
 test('Shop in Shop CSV catalog, tracking links (?sca_ref=12884666.EPNTHAopxisE), local images, and storefront routing verify cleanly', () => {
@@ -2336,8 +2171,8 @@ test('Shop in Shop CSV catalog, tracking links (?sca_ref=12884666.EPNTHAopxisE),
   const bloggerCatalog = JSON.parse(
     fs.readFileSync(path.join(ROOT, 'blogger/catalog.json'), 'utf8')
   ) as { count: number; products: Array<{ id: string; store: string; affiliateUrl: string }> };
-  assert.equal(bloggerCatalog.count, 3625);
-  assert.equal(bloggerCatalog.products.length, 3625);
+  assert.equal(bloggerCatalog.count, 3412);
+  assert.equal(bloggerCatalog.products.length, 3412);
   const bloggerShopInShop = bloggerCatalog.products.filter(
     (item) => item.store === 'Shop in Shop'
   );
@@ -2623,8 +2458,8 @@ test('TechDeal BD CSV catalog, tracking links (?tracking=3pKFuneOOho3N5ARAsBkJrF
   const bloggerCatalog = JSON.parse(
     fs.readFileSync(path.join(ROOT, 'blogger/catalog.json'), 'utf8')
   ) as { count: number; products: Array<{ id: string; store: string; affiliateUrl: string }> };
-  assert.equal(bloggerCatalog.count, 3625);
-  assert.equal(bloggerCatalog.products.length, 3625);
+  assert.equal(bloggerCatalog.count, 3412);
+  assert.equal(bloggerCatalog.products.length, 3412);
   const bloggerTechdeal = bloggerCatalog.products.filter((item) => item.store === 'TechDeal BD');
   assert.equal(bloggerTechdeal.length, 383);
   assert.ok(
@@ -2932,8 +2767,8 @@ test('Fabrilife CSV catalog, tracking links (?ref=MRXSHAHIN1), local images, and
   const bloggerCatalog = JSON.parse(
     fs.readFileSync(path.join(ROOT, 'blogger/catalog.json'), 'utf8')
   ) as { count: number; products: Array<{ id: string; store: string; affiliateUrl: string }> };
-  assert.equal(bloggerCatalog.count, 3625);
-  assert.equal(bloggerCatalog.products.length, 3625);
+  assert.equal(bloggerCatalog.count, 3412);
+  assert.equal(bloggerCatalog.products.length, 3412);
   const bloggerFabrilife = bloggerCatalog.products.filter((item) => item.store === 'Fabrilife');
   assert.equal(bloggerFabrilife.length, 439);
   assert.ok(

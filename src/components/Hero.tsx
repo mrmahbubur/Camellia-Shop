@@ -27,9 +27,6 @@ interface HeroProps {
 }
 
 const SPOTLIGHT_PRODUCT_IDS = [
-  'amz-mx-master-3s',
-  'amz-csv-grecerelle-2026-womens-fall-winter-mock-neck-min',
-  'amz-csv-sterling-silver-hug-ring-for-women-teen-girls-ad',
   'aliexpress-jewelry-accessories',
   'startech-msi-cyborg-15-black-edition-a13uc-core-i5-laptop',
   'aliexpress-beauty-health',
@@ -55,7 +52,6 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
   const {
     setSelectedCategory,
     setSelectedStoreFilter,
-    amazonShortUrl,
     aliexpressStoreUrl,
     shopzStoreUrl,
     relevaStoreUrl,
@@ -109,7 +105,6 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
 
   const storeCounts = useMemo(() => {
     const counts: Record<PartnerStoreOrigin, number> = {
-      Amazon: 0,
       AliExpress: 0,
       'Shopz BD': 0,
       'Releva BD': 0,
@@ -336,19 +331,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
         </a>
       );
     }
-    return (
-      <a
-        key="amazon"
-        href={amazonShortUrl}
-        target="_blank"
-        rel="nofollow sponsored noopener noreferrer"
-        onClick={() => recordAffiliateClick('hero-amazon-store', 'Amazon')}
-        className="min-h-[44px] px-3 py-2 text-xs font-bold text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40 hover:border-amber-400 bg-amber-50 dark:bg-amber-500/10 rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
-      >
-        <span>Amazon Store</span>
-        <ExternalLink className="w-3 h-3 text-amber-600 dark:text-amber-400" />
-      </a>
-    );
+    return null;
   });
 
   const activeHasPrice = activeSpotlight
@@ -356,7 +339,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
       ? typeof activeSpotlight.nativePrice === 'number' && activeSpotlight.nativePrice > 0
       : activeSpotlight.price > 0
     : false;
-  const activeBuyUrl = activeSpotlight ? getAffiliateBuyUrl(activeSpotlight) : amazonShortUrl;
+  const activeBuyUrl = activeSpotlight ? getAffiliateBuyUrl(activeSpotlight) : aliexpressStoreUrl;
   const activeIsSaved = activeSpotlight ? savedIds.has(activeSpotlight.id) : false;
 
   return (
@@ -425,20 +408,6 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {partnerButtons}
-                <a
-                  href={buildAppRouteHref('category/fashion-and-jewelry')}
-                  onClick={(e) => {
-                    if (!shouldHandleSpaClick(e)) return;
-                    e.preventDefault();
-                    setSelectedStoreFilter('Amazon');
-                    setSelectedCategory('Amazon Fashion & Jewelry');
-                    onExploreStore();
-                  }}
-                  className="min-h-[44px] px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:border-amber-400 bg-white dark:bg-slate-900 rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
-                >
-                  <span>Amazon Fashion &amp; Jewelry</span>
-                  <ArrowRight className="w-3 h-3" />
-                </a>
               </div>
             </div>
 
@@ -705,10 +674,9 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
         </div>
 
         {/* Interactive Partner Coverage Strip (Clicks Jump & Filter Real Products) */}
-        <div className="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-slate-200/90 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-3 min-[1025px]:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-11 gap-2.5 sm:gap-3 lg:gap-4 items-stretch">
+        <div className="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-slate-200/90 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-3 min-[1025px]:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-10 gap-2.5 sm:gap-3 lg:gap-4 items-stretch">
           {(
             [
-              { store: 'Amazon' as const, label: 'Amazon', count: storeCounts.Amazon, sub: 'Fashion, jewelry & workspace' },
               { store: 'AliExpress' as const, label: 'AliExpress', count: storeCounts.AliExpress, sub: 'Jewelry, beauty, toys & fashion' },
               { store: 'Shopz BD' as const, label: 'Shopz BD', count: storeCounts['Shopz BD'], sub: 'Tech, watches, mics' },
               { store: 'Star Tech' as const, label: 'Star Tech', count: storeCounts['Star Tech'], sub: 'PCs, audio, drones & power' },

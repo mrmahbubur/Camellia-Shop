@@ -14,7 +14,6 @@ import {
   FABRILIFE_AFFILIATE_URL
 } from '../data/unifiedProductsData';
 import {
-  buildAmazonSearchUrl,
   buildClothxtraSearchUrl,
   buildFabrilifeSearchUrl,
   buildRelevaSearchUrl,
@@ -142,12 +141,6 @@ interface StorefrontResponse extends Partial<StorefrontCopyConfig> {
         womensClothing?: string;
       };
     };
-    amazon?: {
-      associateTag?: string;
-      linkId?: string;
-      storeUrl?: string;
-      shortUrl?: string;
-    };
   };
   partnerStores?: {
     aliexpress?: {
@@ -163,15 +156,15 @@ interface StorefrontResponse extends Partial<StorefrontCopyConfig> {
 const DEFAULT_STOREFRONT_COPY: StorefrontCopyConfig = {
   siteName: 'Camellia Shop',
   announcementText:
-    'Camellia Shop · Curated Tech, Networking, Watches, Skincare, Jewelry, Winterwear, Kids Apparel & Partner Stores incl. Amazon & AliExpress',
+    'Camellia Shop · Curated Tech, Networking, Watches, Skincare, Jewelry, Winterwear, Kids Apparel & Partner Stores incl. AliExpress, Shopz BD, Star Tech & Fabrilife',
   heroTitle: 'Curated Tech, Peripherals, Watches, Skincare, Winterwear, Kids & Partner Stores.',
   heroSubtitle:
-    'Shop workspace electronics, routers & office gear, COLMI smartwatches, skincare, home essentials, winterwear, fashion, jewelry, kids apparel, and grooming across Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
+    'Shop workspace electronics, routers & office gear, COLMI smartwatches, skincare, home essentials, winterwear, fashion, jewelry, kids apparel, and grooming across AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
   storeTitle: 'Shop Workspace Gear, Smartwatches, Skincare, Winterwear & Jewelry',
   storeSubtitle:
-    'Explore electronics, peripherals, networking hardware, Bluetooth calling smartwatches, authentic skincare, grooming, perfumes, makeup, winterwear, fashion, jewelry, kids & baby clothing, toys, and home appliances across Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
+    'Explore electronics, peripherals, networking hardware, Bluetooth calling smartwatches, authentic skincare, grooming, perfumes, makeup, winterwear, fashion, jewelry, kids & baby clothing, toys, and home appliances across AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
   checkoutNotice:
-    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Amazon, AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Releva BD, Shop in Shop, or Clothxtra.',
+    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Releva BD, Shop in Shop, or Clothxtra.',
   seoDescription: DEFAULT_SEO_DESCRIPTION
 };
 
@@ -268,15 +261,12 @@ interface ProductsContextType {
   resetPersonalization: () => Promise<void>;
   // Affiliate links & helpers
   getAffiliateBuyUrl: (product: EcomProduct) => string;
-  getAmazonSearchAffiliateUrl: (query: string) => string;
   getShopzSearchAffiliateUrl: (query: string) => string;
   getRelevaSearchUrl: (query: string) => string;
   getShopInShopSearchUrl: (query: string) => string;
   getClothxtraSearchUrl: (query: string) => string;
   getTechDealSearchUrl: (query: string) => string;
   getFabrilifeSearchUrl: (query: string) => string;
-  amazonShortUrl: string;
-  amazonStoreUrl: string;
   affiliateConfig: StorefrontAffiliateConfig;
   aliexpressEnabled: boolean;
   aliexpressStoreUrl: string;
@@ -291,7 +281,6 @@ interface ProductsContextType {
   shopInShopStoreUrl: string;
   clothxtraStoreUrl: string;
   fabrilifeStoreUrl: string;
-  affiliateTag: string;
   recordAffiliateClick: (productId?: string, store?: PartnerStoreOrigin, category?: string) => void;
 }
 
@@ -1353,7 +1342,7 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       : makeAbsUrl('', currentPage);
     const liveDescription =
       products.length !== CATALOG_PRODUCT_COUNT
-        ? `Browse ${products.length.toLocaleString('en-US')}+ tech, watch, skincare, jewelry & fashion products from Amazon, AliExpress, Shopz BD, Star Tech and more.`.slice(
+        ? `Browse ${products.length.toLocaleString('en-US')}+ tech, watch, skincare, jewelry & fashion products from AliExpress, Shopz BD, Star Tech, Fabrilife and more.`.slice(
             0,
             155
           )
@@ -1392,15 +1381,11 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       resolveStorefrontAffiliateConfig({
         aliexpress:
           activeStorefrontData?.affiliateConfig?.aliexpress ||
-          activeStorefrontData?.partnerStores?.aliexpress,
-        amazon: activeStorefrontData?.affiliateConfig?.amazon
+          activeStorefrontData?.partnerStores?.aliexpress
       }),
     [activeStorefrontData]
   );
 
-  const activeAmazonTag = resolvedAffiliateConfig.amazon.associateTag;
-  const activeAmazonStoreUrl = resolvedAffiliateConfig.amazon.storeUrl;
-  const activeAmazonShortUrl = resolvedAffiliateConfig.amazon.shortUrl;
   const activeAliExpressPortalUrl = resolvedAffiliateConfig.aliexpress.portalUrl;
   const activeAliExpressEventUrl = resolvedAffiliateConfig.aliexpress.eventUrl;
 
@@ -1416,10 +1401,6 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const activeTenantId = activeStorefrontData?.tenantId || clientTenantId;
-
-  const getAmazonSearchAffiliateUrl = (query: string): string => {
-    return buildAmazonSearchUrl(query, resolvedAffiliateConfig.amazon);
-  };
 
   const getShopzSearchAffiliateUrl = (query: string): string => {
     return buildShopzSearchUrl(query);
@@ -1487,15 +1468,12 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         trackInteraction,
         resetPersonalization,
         getAffiliateBuyUrl,
-        getAmazonSearchAffiliateUrl,
         getShopzSearchAffiliateUrl,
         getRelevaSearchUrl,
         getShopInShopSearchUrl,
         getClothxtraSearchUrl,
         getTechDealSearchUrl,
         getFabrilifeSearchUrl,
-        amazonShortUrl: activeAmazonShortUrl,
-        amazonStoreUrl: activeAmazonStoreUrl,
         affiliateConfig: resolvedAffiliateConfig,
         aliexpressEnabled: resolvedAffiliateConfig.aliexpress.enabled,
         aliexpressStoreUrl: activeAliExpressPortalUrl,
@@ -1510,7 +1488,6 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         shopInShopStoreUrl: SHOPINSHOP_AFFILIATE_URL,
         clothxtraStoreUrl: CLOTHXTRA_AFFILIATE_URL,
         fabrilifeStoreUrl: FABRILIFE_AFFILIATE_URL,
-        affiliateTag: activeAmazonTag,
         recordAffiliateClick
       }}
     >

@@ -125,7 +125,7 @@ function renderNavBar(basePath: string, depth: number): string {
   const links = [
     { label: 'Catalog', route: '' },
     { label: 'Smartwatches', route: 'category/smartwatches' },
-    { label: 'Fashion & Jewelry', route: 'category/fashion-and-jewelry' },
+    { label: 'Winterwear', route: 'category/fabrilife-winterwear' },
     { label: 'Computers', route: 'category/computers-and-accessories' },
     { label: 'Buying Guides', route: 'guides' },
     { label: 'Affiliate Disclosure', route: 'affiliate-disclosure' },
@@ -279,7 +279,7 @@ const TRUST_BODY_COPY: Record<TrustPageSlug, Array<{ heading: string; body: stri
     },
     {
       heading: 'Supported Affiliate Programs',
-      body: 'As an Amazon Associate and affiliate partner with AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Shop in Shop, Clothxtra, and Releva BD, Camellia Shop earns from qualifying purchases without inflating partner store prices.'
+      body: 'As an affiliate partner with AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Shop in Shop, Clothxtra, and Releva BD, Camellia Shop earns from qualifying purchases without inflating partner store prices.'
     }
   ]
 };
@@ -297,8 +297,7 @@ export function prerenderDistDirectory(
   const canonicalRoot = (options.canonicalBaseUrl || GITHUB_PAGES_CANONICAL_BASE).replace(/\/+$/, '') + '/';
   const includeProducts = options.includeProducts !== false;
   const onlyCoreFiles = options.onlyCoreFiles === true;
-  const rawTemplate = fs.readFileSync(indexFile, 'utf8')
-    .replace(/<meta[^>]*892bc51b-d387-45a2-baab-fa37e8d8e069[^>]*>\s*/gi, '');
+  const rawTemplate = fs.readFileSync(indexFile, 'utf8');
 
   const writeRoutePage = (
     relRoutePath: string,

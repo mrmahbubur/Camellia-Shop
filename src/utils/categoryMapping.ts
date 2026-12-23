@@ -14,38 +14,9 @@ export interface ProductCategoryDefinition {
 
 export const PRODUCT_CATEGORY_DEFINITIONS: readonly ProductCategoryDefinition[] = [
   {
-    category: 'Amazon Fashion & Jewelry',
-    departmentLabel: 'Amazon Fashion & Jewelry',
-    stores: ['Amazon'],
-    keywords: [
-      'dress',
-      'sweater',
-      'cardigan',
-      'knit',
-      'jeans',
-      'shirt',
-      'blouse',
-      'top',
-      'leggings',
-      'tights',
-      'boots',
-      'shoes',
-      'heel',
-      'necklace',
-      'ring',
-      'bracelet',
-      'earring',
-      'jewelry',
-      'fashion',
-      'apparel'
-    ],
-    description:
-      'Amazon dresses, sweaters, knitwear, tops, jeans, footwear, beauty, necklaces, rings, bracelets, and jewelry.'
-  },
-  {
     category: 'Computers & Accessories',
     departmentLabel: 'Computers & Accessories',
-    stores: ['Amazon', 'Shopz BD', 'Star Tech', 'TechDeal BD'],
+    stores: ['Shopz BD', 'Star Tech', 'TechDeal BD'],
     keywords: [
       'laptop',
       'monitor',
@@ -65,7 +36,7 @@ export const PRODUCT_CATEGORY_DEFINITIONS: readonly ProductCategoryDefinition[] 
   {
     category: 'Audio & Headphones',
     departmentLabel: 'Audio & Headphones',
-    stores: ['Amazon', 'Shopz BD', 'Star Tech', 'TechDeal BD'],
+    stores: ['Shopz BD', 'Star Tech', 'TechDeal BD'],
     keywords: [
       'headphone',
       'headset',
@@ -83,7 +54,7 @@ export const PRODUCT_CATEGORY_DEFINITIONS: readonly ProductCategoryDefinition[] 
   {
     category: 'Smart Home & Power',
     departmentLabel: 'Smart Home & Power',
-    stores: ['Amazon', 'Shopz BD', 'Star Tech', 'TechDeal BD'],
+    stores: ['Shopz BD', 'Star Tech', 'TechDeal BD'],
     keywords: [
       'charger',
       'power bank',
@@ -105,7 +76,7 @@ export const PRODUCT_CATEGORY_DEFINITIONS: readonly ProductCategoryDefinition[] 
   {
     category: 'Wearables & Smartwatches',
     departmentLabel: 'Wearables & Smartwatches',
-    stores: ['Amazon', 'Shopz BD', 'Star Tech', 'TechDeal BD', 'Illin BD'],
+    stores: ['Shopz BD', 'Star Tech', 'TechDeal BD', 'Illin BD'],
     keywords: [
       'watch',
       'smartwatch',
@@ -128,7 +99,7 @@ export const PRODUCT_CATEGORY_DEFINITIONS: readonly ProductCategoryDefinition[] 
   {
     category: 'Office & Workspace',
     departmentLabel: 'Office & Workspace',
-    stores: ['Amazon', 'Shopz BD', 'TechDeal BD'],
+    stores: ['Shopz BD', 'TechDeal BD'],
     keywords: [
       'monitor arm',
       'desk mat',
@@ -150,7 +121,7 @@ export const PRODUCT_CATEGORY_DEFINITIONS: readonly ProductCategoryDefinition[] 
   {
     category: 'Electronics & Gadgets',
     departmentLabel: 'Electronics & Gadgets',
-    stores: ['Amazon', 'Shopz BD', 'Star Tech', 'TechDeal BD'],
+    stores: ['Shopz BD', 'Star Tech', 'TechDeal BD'],
     keywords: [
       'drone',
       'trimmer',
@@ -419,15 +390,6 @@ export function mapProductCategoryForStore(
     typeof rawCategory === 'string' ? rawCategory : ''
   }`.toLowerCase();
 
-  if (originStore === 'Amazon') {
-    const fashionDef = PRODUCT_CATEGORY_DEFINITIONS.find(
-      (d) => d.category === 'Amazon Fashion & Jewelry'
-    );
-    if (fashionDef && matchesDefinitionKeywords(haystack, fashionDef.keywords)) {
-      return 'Amazon Fashion & Jewelry';
-    }
-  }
-
   for (const cat of [
     'Wearables & Smartwatches',
     'Audio & Headphones',
@@ -499,7 +461,6 @@ export interface PriceBadgeOverrideInput {
 
 const GENERIC_PLACEHOLDER_BRANDS = new Set([
   'camellia pick',
-  'amazon partner',
   'partner store',
   'unknown',
   ''

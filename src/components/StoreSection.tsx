@@ -72,7 +72,6 @@ export const StoreSection: React.FC = () => {
     highlightedProductId,
     setHighlightedProductId,
     getAffiliateBuyUrl,
-    getAmazonSearchAffiliateUrl,
     getShopzSearchAffiliateUrl,
     getShopInShopSearchUrl,
     getClothxtraSearchUrl,
@@ -80,7 +79,6 @@ export const StoreSection: React.FC = () => {
     getTechDealSearchUrl,
     getFabrilifeSearchUrl,
     recordAffiliateClick,
-    amazonShortUrl,
     aliexpressStoreUrl,
     shopzStoreUrl,
     relevaStoreUrl,
@@ -105,7 +103,7 @@ export const StoreSection: React.FC = () => {
   const [recentSearches, setRecentSearches] = useState<string[]>(() => loadRecentSearches());
 
   // Direct external partner search target
-  const [targetPlatform, setTargetPlatform] = useState<PartnerStoreOrigin>('Amazon');
+  const [targetPlatform, setTargetPlatform] = useState<PartnerStoreOrigin>('Shopz BD');
 
   const [activeQuickViewProduct, setActiveQuickViewProduct] = useState<EcomProduct | null>(null);
   const [comparedProducts, setComparedProducts] = useState<EcomProduct[]>([]);
@@ -159,7 +157,6 @@ export const StoreSection: React.FC = () => {
   const storeCounts = useMemo(() => {
     const counts: Record<'all' | PartnerStoreOrigin, number> = {
       all: products.length,
-      Amazon: 0,
       AliExpress: 0,
       'Shopz BD': 0,
       'Releva BD': 0,
@@ -180,12 +177,6 @@ export const StoreSection: React.FC = () => {
 
   const partnerLinks: PartnerStoreLinkConfig[] = useMemo(
     () => [
-      {
-        store: 'Amazon',
-        href: amazonShortUrl,
-        trackingKey: 'store-header-amazon',
-        accentTextClass: 'text-amber-600 dark:text-amber-400'
-      },
       {
         store: 'AliExpress',
         href: aliexpressStoreUrl,
@@ -242,7 +233,6 @@ export const StoreSection: React.FC = () => {
       }
     ],
     [
-      amazonShortUrl,
       aliexpressStoreUrl,
       shopzStoreUrl,
       relevaStoreUrl,
@@ -572,9 +562,7 @@ export const StoreSection: React.FC = () => {
       ? getFabrilifeSearchUrl(searchQuery)
       : targetPlatform === 'Releva BD'
       ? getRelevaSearchUrl(searchQuery)
-      : targetPlatform === 'Shopz BD'
-      ? getShopzSearchAffiliateUrl(searchQuery)
-      : getAmazonSearchAffiliateUrl(searchQuery);
+      : getShopzSearchAffiliateUrl(searchQuery);
 
   const getStoreBadgeClasses = (store: PartnerStoreOrigin) => {
     if (store === 'AliExpress') return 'bg-red-600 text-white';
@@ -586,7 +574,7 @@ export const StoreSection: React.FC = () => {
     if (store === 'Shop in Shop') return 'bg-violet-600 text-white';
     if (store === 'Clothxtra') return 'bg-indigo-600 text-white';
     if (store === 'Fabrilife') return 'bg-rose-600 text-white';
-    return 'bg-amber-500 text-slate-950';
+    return 'bg-slate-700 text-white';
   };
 
   const getStoreCtaClasses = (store: PartnerStoreOrigin) => {
@@ -599,7 +587,7 @@ export const StoreSection: React.FC = () => {
     if (store === 'Shop in Shop') return 'bg-violet-600 hover:bg-violet-500 text-white';
     if (store === 'Clothxtra') return 'bg-indigo-600 hover:bg-indigo-500 text-white';
     if (store === 'Fabrilife') return 'bg-rose-600 hover:bg-rose-500 text-white';
-    return 'bg-[#FF9900] hover:bg-[#e88b00] text-slate-950';
+    return 'bg-slate-900 hover:bg-slate-800 text-white';
   };
 
   const getStoreCtaLabel = (product: EcomProduct) => {
@@ -790,16 +778,6 @@ export const StoreSection: React.FC = () => {
               </button>
               {searchQuery.trim() && (
                 <>
-                  <a
-                    href={getAmazonSearchAffiliateUrl(searchQuery)}
-                    target="_blank"
-                    rel="nofollow sponsored noopener noreferrer"
-                    onClick={() => recordAffiliateClick('empty-search-amazon', 'Amazon')}
-                    className="px-4 min-h-[44px] py-2 bg-[#FF9900] text-slate-950 rounded-xl text-xs font-extrabold hover:bg-[#e88b00] transition-colors cursor-pointer inline-flex items-center gap-1.5"
-                  >
-                    <span>Search &quot;{searchQuery}&quot; on Amazon</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
                   <a
                     href={getShopzSearchAffiliateUrl(searchQuery)}
                     target="_blank"

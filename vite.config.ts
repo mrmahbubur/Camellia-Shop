@@ -97,7 +97,6 @@ export default defineConfig(() => {
                 if (
                   id.includes('shopzBundledCsvSnapshot') ||
                   id.includes('catalogRecords') ||
-                  id.includes('amazonProductsData') ||
                   id.includes('seoCatalogData')
                 ) {
                   return 'catalog-data';

@@ -12,14 +12,12 @@ import {
   Laptop,
   Layers,
   List,
-  Package,
   Plus,
   RotateCcw,
   Search,
   ShieldCheck,
   ShoppingBag,
   SlidersHorizontal,
-  Tag,
   Watch,
   X,
   Zap
@@ -125,7 +123,6 @@ const PARTNER_PLATFORM_BUTTONS: ReadonlyArray<{
   name: PartnerStoreOrigin;
   activeClass: string;
 }> = [
-  { name: 'Amazon', activeClass: 'bg-amber-400 text-slate-950' },
   { name: 'AliExpress', activeClass: 'bg-red-600 text-white' },
   { name: 'Shopz BD', activeClass: 'bg-emerald-500 text-slate-950' },
   { name: 'Star Tech', activeClass: 'bg-orange-600 text-white' },
@@ -139,8 +136,6 @@ const PARTNER_PLATFORM_BUTTONS: ReadonlyArray<{
 
 function renderStoreIcon(store: PartnerStoreOrigin, className: string) {
   switch (store) {
-    case 'Amazon':
-      return <Package className={className} />;
     case 'AliExpress':
       return <ShoppingBag className={className} />;
     case 'Shopz BD':
@@ -467,7 +462,6 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
             {categories.map((c) => {
               const count = categoryCounts[c] || 0;
               const isSelected = selectedCategory === c;
-              const isAmazonFashionTab = c === 'Amazon Fashion & Jewelry';
               const isShopzTab = c === 'Shopz BD Tech Deals';
               const isStarTechTab = c === 'Star Tech BD Gadgets';
               const isTechDealTab = c === 'TechDeal BD Hardware';
@@ -481,8 +475,6 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
 
               const iconColorClass = isSelected
                 ? 'text-amber-400 dark:text-slate-950'
-                : isAmazonFashionTab
-                ? 'text-amber-600 dark:text-amber-400'
                 : isShopzTab
                 ? 'text-emerald-600 dark:text-emerald-400'
                 : isStarTechTab
@@ -522,7 +514,6 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
                   }`}
                 >
                   {isMegaStoreTab && <Compass className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
-                  {isAmazonFashionTab && <Tag className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
                   {(isAliExpressTab || isShopInShopTab || isClothxtraTab || isFabrilifeTab) && (
                     <ShoppingBag className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />
                   )}
@@ -1068,8 +1059,7 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
                   className={`px-4 h-11 font-bold text-xs rounded-xl transition-colors shadow-xs cursor-pointer flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap ${livePartnerCtaClasses}`}
                 >
                   <span>
-                    {targetPlatform === 'Amazon' ||
-                    targetPlatform === 'Shopz BD' ||
+                    {targetPlatform === 'Shopz BD' ||
                     targetPlatform === 'TechDeal BD' ||
                     targetPlatform === 'Shop in Shop' ||
                     targetPlatform === 'Clothxtra' ||

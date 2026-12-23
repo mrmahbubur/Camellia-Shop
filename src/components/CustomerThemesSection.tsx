@@ -12,8 +12,7 @@ import {
   Compass,
   SlidersHorizontal,
   Check,
-  Droplets,
-  Tag
+  Droplets
 } from 'lucide-react';
 import {
   EcomProduct,
@@ -68,17 +67,12 @@ const CUSTOMER_THEMES: CustomerThemeProfile[] = [
     summary:
       'Built for remote engineers, analysts, and home office setups looking for tactile mice, task lighting, USB-C docking, and display mounting.',
     idealFor: 'Software Engineers, Analysts & Home Offices',
-    partnerStores: 'Amazon · Shopz BD · Star Tech',
+    partnerStores: 'Shopz BD · Star Tech · TechDeal BD',
     targetStore: 'all',
     targetCategory: 'Office & Workspace',
     sponsorContextKey: 'Office & Workspace',
     productIds: [
-      'amz-mx-master-3s',
-      'amz-huanuo-monitor-arm',
-      'amz-benq-screenbar',
-      'amz-caldigit-ts4-dock',
-      'csv-wiwu-s600-laptop-stand',
-      'amz-logitech-desk-mat'
+      'csv-wiwu-s600-laptop-stand'
     ],
     icon: Laptop
   },
@@ -89,14 +83,11 @@ const CUSTOMER_THEMES: CustomerThemeProfile[] = [
     summary:
       'Tailored for video creators, podcasters, and mobile streamers combining USB/XLR microphones, RGB fill lights, tripods, and 2TB portable SSDs.',
     idealFor: 'Podcasters, YouTubers & Mobile Photographers',
-    partnerStores: 'Amazon · Shopz BD · Star Tech',
+    partnerStores: 'Shopz BD · Star Tech · TechDeal BD',
     targetStore: 'all',
     targetCategory: 'Audio & Headphones',
     sponsorContextKey: 'Audio & Studio',
     productIds: [
-      'amz-shure-mv7-mic',
-      'amz-sony-wh1000xm5',
-      'amz-samsung-t7-shield-2tb',
       'csv-ulanzi-a100-wireless-lavalier-microphone',
       'csv-ulanzi-vl120-rgb-mini-led-video-light-2500k',
       'csv-qcy-ht05-melobuds-anc-true-wireless-earbuds'
@@ -110,7 +101,7 @@ const CUSTOMER_THEMES: CustomerThemeProfile[] = [
     summary:
       'Designed for daily commuters and travelers who want multi-device Qi2 charging, high-capacity power banks, wireless earbuds, and everyday watches.',
     idealFor: 'Travelers, Commuters & Daily Carry',
-    partnerStores: 'Amazon · Star Tech · Shopz BD',
+    partnerStores: 'Star Tech · Shopz BD · Illin BD',
     targetStore: 'all',
     targetCategory: 'Wearables & Smartwatches',
     sponsorContextKey: 'Smart Home & Power',
@@ -118,9 +109,7 @@ const CUSTOMER_THEMES: CustomerThemeProfile[] = [
       'startech-colmi-p71',
       'illin-poedagar-men-watch-1563',
       'startech-colmi-p81',
-      'illin-poedagar-women-1727',
-      'amz-anker-magsafe-3in1',
-      'amz-anker-prime-250w'
+      'illin-poedagar-women-1727'
     ],
     icon: Smartphone
   },
@@ -131,7 +120,7 @@ const CUSTOMER_THEMES: CustomerThemeProfile[] = [
     summary:
       'Practical desk lighting, scientific calculators, earbuds, and Bangladesh partner store links from Shopz BD and Releva BD.',
     idealFor: 'University Students, Dorms & Bangladesh Shoppers',
-    partnerStores: 'Shopz BD · Releva BD · Amazon',
+    partnerStores: 'Shopz BD · Releva BD · Star Tech',
     targetStore: 'Shopz BD',
     targetCategory: 'Shopz BD Tech Deals',
     sponsorContextKey: 'Shopz BD Tech Deals',
@@ -173,7 +162,7 @@ const CUSTOMER_THEMES: CustomerThemeProfile[] = [
     summary:
       "Curated global category showcases across Jewelry & Accessories, Beauty & Health, Toys & Games, and Women's Clothing directly on AliExpress.",
     idealFor: 'Style, Gift Shoppers & Global Marketplace Deals',
-    partnerStores: 'AliExpress · Amazon',
+    partnerStores: 'AliExpress · Shop in Shop · Fabrilife',
     targetStore: 'AliExpress',
     targetCategory: 'AliExpress Global Picks',
     sponsorContextKey: 'AliExpress Global Picks',
@@ -181,32 +170,9 @@ const CUSTOMER_THEMES: CustomerThemeProfile[] = [
       'aliexpress-jewelry-accessories',
       'aliexpress-beauty-health',
       'aliexpress-toys-games',
-      'aliexpress-womens-clothing',
-      'amz-anker-magsafe-3in1',
-      'amz-sony-wh1000xm5'
+      'aliexpress-womens-clothing'
     ],
     icon: ShoppingBag
-  },
-  {
-    id: 'amazon-fashion',
-    label: 'Amazon Fashion',
-    headline: 'Dresses, Sweaters, Necklaces, Rings & Jewelry from Amazon',
-    summary:
-      'Curated Amazon Fashion & Jewelry selections spanning occasion dresses, winter sweaters, sterling silver rings, personalized necklaces, and boots.',
-    idealFor: 'Everyday Wardrobe, Gifting & Fine Jewelry',
-    partnerStores: 'Amazon',
-    targetStore: 'Amazon',
-    targetCategory: 'Amazon Fashion & Jewelry',
-    sponsorContextKey: 'Amazon Fashion & Jewelry',
-    productIds: [
-      'amz-csv-iwd-women-s-bell-long-sleeve-mini-dress-tie-wais',
-      'amz-csv-grecerelle-2026-womens-fall-winter-mock-neck-min',
-      'amz-csv-grace-karin-women-s-fall-wedding-guest-dress-lon',
-      'amz-csv-sterling-silver-hug-ring-for-women-teen-girls-ad',
-      'amz-csv-to-my-daughter-necklace-personalized-daughter-ne',
-      'amz-csv-aiuniind-knee-high-boots-for-women-low-block-hee'
-    ],
-    icon: Tag
   }
 ];
 
@@ -229,7 +195,6 @@ const BUDGET_OPTIONS: Array<{ value: number | null; label: string }> = [
 
 const PREFERRED_STORES: Array<{ value: PartnerStoreOrigin | 'all'; label: string }> = [
   { value: 'all', label: 'Regional priority (All)' },
-  { value: 'Amazon', label: 'Amazon' },
   { value: 'AliExpress', label: 'AliExpress' },
   { value: 'Shopz BD', label: 'Shopz BD' },
   { value: 'Star Tech', label: 'Star Tech' },
@@ -258,7 +223,6 @@ export const CustomerThemesSection: React.FC = () => {
     setBuyingPreferredStore,
     recommendations,
     getAffiliateBuyUrl,
-    amazonShortUrl,
     aliexpressStoreUrl,
     shopzStoreUrl,
     relevaStoreUrl,
@@ -322,15 +286,6 @@ export const CustomerThemesSection: React.FC = () => {
           p.originStore === store &&
           (p.category === category || p.department === category)
       ).length;
-
-    const rawAmazon: AffiliateCategoryLink[] = [
-      { label: 'Fashion, Dresses, Sweaters & Jewelry', count: countFor('Amazon', 'Amazon Fashion & Jewelry'), store: 'Amazon', category: 'Amazon Fashion & Jewelry' },
-      { label: 'Computers & Peripherals', count: countFor('Amazon', 'Computers & Accessories'), store: 'Amazon', category: 'Computers & Accessories' },
-      { label: 'Workspace & Ergonomics', count: countFor('Amazon', 'Office & Workspace'), store: 'Amazon', category: 'Office & Workspace' },
-      { label: 'Audio & Studio Gear', count: countFor('Amazon', 'Audio & Headphones'), store: 'Amazon', category: 'Audio & Headphones' },
-      { label: 'Charging & Power', count: countFor('Amazon', 'Smart Home & Power'), store: 'Amazon', category: 'Smart Home & Power' }
-    ];
-    const amazonCategories = rawAmazon.filter((c) => c.count > 0);
 
     const rawShopz: AffiliateCategoryLink[] = [
       { label: 'Wireless Earbuds & Mics', count: countFor('Shopz BD', 'Audio & Headphones'), store: 'Shopz BD', category: 'Audio & Headphones' },
@@ -399,7 +354,6 @@ export const CustomerThemesSection: React.FC = () => {
     ];
 
     return {
-      amazonTotal: products.filter((p) => p.originStore === 'Amazon').length,
       aliexpressTotal: products.filter((p) => p.originStore === 'AliExpress').length,
       shopzTotal: products.filter((p) => p.originStore === 'Shopz BD').length,
       relevaTotal: products.filter((p) => p.originStore === 'Releva BD').length,
@@ -410,7 +364,6 @@ export const CustomerThemesSection: React.FC = () => {
       clothxtraTotal: products.filter((p) => p.originStore === 'Clothxtra').length,
       fabrilifeTotal: products.filter((p) => p.originStore === 'Fabrilife').length,
       sponsorsTotal: sponsors.length,
-      amazonCategories,
       aliexpressCategories,
       shopzCategories,
       relevaCategories,
@@ -1014,65 +967,6 @@ export const CustomerThemesSection: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             {regionProfile.storePriority.map((storeName) => {
-              if (storeName === 'Amazon') {
-                return (
-                  <div
-                    key="dir-amazon"
-                    className="bg-slate-50/70 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between gap-4"
-                  >
-                    <div>
-                      <div className="flex items-baseline justify-between gap-2 pb-3 mb-3 border-b border-slate-200/80 dark:border-slate-800">
-                        <div>
-                          <h4 className="text-base font-bold text-slate-900 dark:text-white">
-                            Amazon
-                          </h4>
-                          <p className="text-[11px] text-amber-700 dark:text-amber-400 font-medium">
-                            Fashion, Jewelry, Tech &amp; Workspace
-                          </p>
-                        </div>
-                        <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                          {affiliateDirectory.amazonTotal} items
-                        </span>
-                      </div>
-
-                      <ul className="space-y-1.5">
-                        {affiliateDirectory.amazonCategories.map((cat) => (
-                          <li key={cat.label}>
-                            <a
-                              href={buildAppRouteHref(getDirectoryRoute(cat.store, cat.category))}
-                              onClick={(e) => {
-                                if (!shouldHandleSpaClick(e)) return;
-                                e.preventDefault();
-                                jumpToFilteredStore(cat.store, cat.category);
-                              }}
-                              className="w-full flex items-center justify-between gap-2 px-2.5 min-h-[44px] py-2 rounded-lg text-xs text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer text-left"
-                            >
-                              <span className="truncate">{cat.label}</span>
-                              <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
-                                {cat.count}
-                              </span>
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800 flex items-center gap-2">
-                      <a
-                        href={amazonShortUrl}
-                        target="_blank"
-                        rel="nofollow sponsored noopener noreferrer"
-                        onClick={() => recordAffiliateClick('dir-amazon-store', 'Amazon')}
-                        className="w-full min-h-[44px] px-3 py-2 bg-[#FF9900] hover:bg-[#e88b00] text-slate-950 font-bold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
-                      >
-                        <span>Open Amazon Storefront</span>
-                        <ExternalLink className="w-3 h-3 shrink-0" />
-                      </a>
-                    </div>
-                  </div>
-                );
-              }
-
               if (storeName === 'Shopz BD') {
                 return (
                   <div

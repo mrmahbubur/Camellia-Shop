@@ -4,8 +4,6 @@ import growthBundleImg from '../assets/images/product_growth_bundle_179226285603
 import headphoneStandImg from '../assets/images/product_headphone_stand_1792314477623.jpg';
 import magsafeChargerImg from '../assets/images/product_magsafe_charger_1792314477779.jpg';
 import monitorArmImg from '../assets/images/product_monitor_arm_1792314478188.jpg';
-import mouseMxImg from '../assets/images/amazon_mouse_mx_1792276213882.jpg';
-import screenbarLightImg from '../assets/images/amazon_screenbar_light_1792276214090.jpg';
 import heroWorkspaceImg from '../assets/images/mrs_hero_workspace_1792262853659.jpg';
 
 export type SponsorGroup = 'Hardware & Power' | 'Workspace & Audio' | 'Deals & Bundles';
@@ -44,7 +42,7 @@ export const DEFAULT_SPONSORS: SponsorPlacement[] = [
     group: 'Workspace & Audio',
     ctaLabel: 'Open Sponsored Offer',
     url: 'https://uplcm.com/4/11683565',
-    image: screenbarLightImg,
+    image: deskMatImg,
     featured: true,
     disclosure: 'Sponsored external partner redirect'
   },
@@ -100,7 +98,7 @@ export const DEFAULT_SPONSORS: SponsorPlacement[] = [
     group: 'Hardware & Power',
     ctaLabel: 'Open Offer',
     url: 'https://uplcm.com/4/11230440',
-    image: mouseMxImg,
+    image: monitorArmImg,
     disclosure: 'Sponsored external partner redirect'
   },
   {

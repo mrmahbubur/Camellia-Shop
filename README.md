@@ -1,6 +1,6 @@
 # Camellia Shop
 
-Curated multi-partner storefront and buying guide connecting regional shoppers across Amazon, AliExpress, Shopz BD, Star Tech, Releva BD, BanglaShoppers, Illin BD, and ExonHost.
+Curated multi-partner storefront and buying guide connecting regional shoppers across AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop, and Clothxtra.
 
 ## Project Structure
 

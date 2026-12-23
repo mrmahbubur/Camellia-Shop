@@ -10,7 +10,6 @@ import { TopBar } from './components/TopBar';
 import { Hero } from './components/Hero';
 import { CustomerThemesSection } from './components/CustomerThemesSection';
 import { StoreSection } from './components/StoreSection';
-import { AmazonShowcaseSection } from './components/AmazonShowcaseSection';
 import { StoreFilterBar } from './components/StoreFilterBar';
 import { SponsorsSection } from './components/SponsorsSection';
 import { SeoContentSections } from './components/SeoContentSections';
@@ -101,8 +100,6 @@ const MainLayout: React.FC = () => {
             <CustomerThemesSection />
 
             <Hero onExploreStore={() => handleNavigate('store')} />
-
-            <AmazonShowcaseSection />
 
             <StoreFilterBar />
 
