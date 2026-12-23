@@ -52,11 +52,6 @@ import {
   type CatalogRecord
 } from './src/data/catalogRecords.ts';
 import {
-  DEFAULT_ALIEXPRESS_EVENT_PROMOS,
-  parseEventPromotionCsv,
-  type EventPromoCreative
-} from './src/utils/eventPromotionsCsv.ts';
-import {
   REGION_ORDER,
   REGION_PROFILES,
   type CurrencyCode,
@@ -89,13 +84,6 @@ const SHOPZ_CSV_FILE = path.join(
   'assets',
   'aistudio',
   'my-affiliate-links-mahbubur-rahman-shahin_937a8a27.csv'
-);
-const EVENT_PROMOS_CSV_FILE = path.join(
-  ROOT_DIR,
-  'public',
-  'assets',
-  'aistudio',
-  'event_promotion_830ab32c.csv'
 );
 
 interface AnonymousProfileRecord extends InteractionSignals {
@@ -411,7 +399,6 @@ async function getLiveOwnerCredit(): Promise<OwnerCredit> {
 }
 
 let cachedCsvRecords: CatalogRecord[] | null = null;
-let cachedEventPromos: EventPromoCreative[] | null = null;
 
 async function getFullCatalogRecords(bdtRate = 121.5): Promise<CatalogRecord[]> {
   if (!cachedCsvRecords) {
@@ -428,19 +415,6 @@ async function getFullCatalogRecords(bdtRate = 121.5): Promise<CatalogRecord[]> 
     (r) => !existingUrls.has(r.affiliateUrl.toLowerCase())
   );
   return [...CURATED_CATALOG_RECORDS, ...dedupedCsv];
-}
-
-async function getEventPromotions(): Promise<EventPromoCreative[]> {
-  if (!cachedEventPromos) {
-    try {
-      const csvText = await fs.readFile(EVENT_PROMOS_CSV_FILE, 'utf-8');
-      const parsed = parseEventPromotionCsv(csvText);
-      cachedEventPromos = parsed.length > 0 ? parsed : DEFAULT_ALIEXPRESS_EVENT_PROMOS;
-    } catch {
-      cachedEventPromos = DEFAULT_ALIEXPRESS_EVENT_PROMOS;
-    }
-  }
-  return cachedEventPromos;
 }
 
 const EU_COUNTRIES = new Set([
@@ -662,7 +636,6 @@ function isValidNeed(value: unknown): value is BuyingNeed {
 }
 
 const VALID_STORES = new Set<PartnerStoreOrigin>([
-  'AliExpress',
   'Shopz BD',
   'Star Tech',
   'TechDeal BD',
@@ -697,18 +670,14 @@ async function startServer() {
   app.use(express.json({ limit: '256kb' }));
 
   app.get('/api/health', async (_req, res) => {
-    const [db, catalog, promos] = await Promise.all([
+    const [, catalog] = await Promise.all([
       ensureDb(),
-      getFullCatalogRecords(),
-      getEventPromotions()
+      getFullCatalogRecords()
     ]);
-    const affiliateConfig = resolveStorefrontAffiliateConfig(db.storefront.affiliateConfig);
     res.json({
       status: 'ok',
       service: 'camellia-shop',
       catalogCount: catalog.length,
-      promotionsCount: promos.length,
-      aliexpressConfigured: affiliateConfig.aliexpress.enabled,
       storesSupported: Array.from(VALID_STORES),
       regionsSupported: REGION_ORDER,
       persistence: {
@@ -737,16 +706,14 @@ async function startServer() {
   });
 
   app.get('/api/affiliate/config', async (req, res) => {
-    const [db, promos] = await Promise.all([ensureDb(), getEventPromotions()]);
+    const db = await ensureDb();
     const tenantId = resolveTenantId(req);
     const storefront = getTenantStorefront(db, tenantId);
     const resolved = resolveStorefrontAffiliateConfig(storefront.affiliateConfig);
     res.json({
       tenantId,
-      aliexpress: resolved.aliexpress,
-      promotionsCount: promos.length,
+      affiliateConfig: resolved,
       partnerStores: {
-        aliexpress: resolved.aliexpress,
         shopzBd: { portalUrl: SHOPZ_REF_BASE },
         starTech: { portalUrl: STARTECH_AFFILIATE_URL },
         techDealBd: { portalUrl: TECHDEAL_AFFILIATE_URL },
@@ -768,32 +735,7 @@ async function startServer() {
       ...storefront,
       tenantId,
       affiliateConfig: resolved,
-      partnerStores: {
-        aliexpress: {
-          name: resolved.aliexpress.partner,
-          enabled: resolved.aliexpress.enabled,
-          portalUrl: resolved.aliexpress.portalUrl,
-          eventUrl: resolved.aliexpress.eventUrl,
-          squareEventUrl: resolved.aliexpress.squareEventUrl,
-          categories: resolved.aliexpress.categories
-        }
-      }
-    });
-  });
-
-  app.get('/api/promotions', async (req, res) => {
-    const [db, promos] = await Promise.all([ensureDb(), getEventPromotions()]);
-    const tenantId = resolveTenantId(req);
-    const storefront = getTenantStorefront(db, tenantId);
-    const aliexpress = resolveStorefrontAffiliateConfig(storefront.affiliateConfig).aliexpress;
-    res.json({
-      tenantId,
-      partner: aliexpress.partner,
-      enabled: aliexpress.enabled,
-      primaryEventUrl: aliexpress.eventUrl,
-      squareEventUrl: aliexpress.squareEventUrl,
-      count: promos.length,
-      items: promos
+      partnerStores: {}
     });
   });
 
@@ -1153,16 +1095,7 @@ async function startServer() {
       const incomingAffiliate = body.affiliateConfig as StorefrontAffiliateOverride;
       const nextStorefront = sanitizeStorefrontConfig({
         ...base,
-        affiliateConfig: resolveStorefrontAffiliateConfig({
-          aliexpress: {
-            ...base.affiliateConfig.aliexpress,
-            ...(incomingAffiliate.aliexpress || {}),
-            categories: {
-              ...base.affiliateConfig.aliexpress.categories,
-              ...(incomingAffiliate.aliexpress?.categories || {})
-            }
-          }
-        }),
+        affiliateConfig: resolveStorefrontAffiliateConfig(incomingAffiliate),
         updatedAt: new Date().toISOString()
       });
 

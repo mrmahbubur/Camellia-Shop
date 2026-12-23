@@ -230,13 +230,6 @@ export const PRODUCT_CATEGORY_DEFINITIONS: readonly ProductCategoryDefinition[] 
     ],
     description:
       'Fabrilife Bangladesh men, women, and kids winter hoodies, sweatshirts, jackets, full-sleeve tees, kurti sets, and palazzos.'
-  },
-  {
-    category: 'AliExpress Global Picks',
-    departmentLabel: 'AliExpress Global Picks',
-    stores: ['AliExpress'],
-    keywords: ['aliexpress', 'global pick', 'toys', 'womens clothing'],
-    description: 'AliExpress jewelry, beauty, toys, and women clothing category picks.'
   }
 ];
 
@@ -381,7 +374,6 @@ export function mapProductCategoryForStore(
   ) {
     return rawCategory as ActiveProductCategory;
   }
-  if (originStore === 'AliExpress') return 'AliExpress Global Picks';
   if (originStore === 'Releva BD') return 'Releva BD Picks';
   if (originStore === 'Clothxtra') return 'Clothxtra Kids & Baby';
   if (originStore === 'Fabrilife') return 'Fabrilife Winterwear';

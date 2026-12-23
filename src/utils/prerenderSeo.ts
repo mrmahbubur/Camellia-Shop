@@ -279,7 +279,7 @@ const TRUST_BODY_COPY: Record<TrustPageSlug, Array<{ heading: string; body: stri
     },
     {
       heading: 'Supported Affiliate Programs',
-      body: 'As an affiliate partner with AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Shop in Shop, Clothxtra, and Releva BD, Camellia Shop earns from qualifying purchases without inflating partner store prices.'
+      body: 'As an affiliate partner with Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Shop in Shop, Clothxtra, and Releva BD, Camellia Shop earns from qualifying purchases without inflating partner store prices.'
     }
   ]
 };

@@ -224,7 +224,7 @@ export const SeoContentSections: React.FC = () => {
                 idx === 0
                   ? `Camellia Shop is a curated product discovery and comparison catalog featuring ${countLabel}+ listings across ${PARTNER_STORE_COUNT} partner stores covering electronics, smartwatches, skincare, jewelry, fashion, kids apparel, and workspace gear.`
                   : idx === 3
-                  ? `We currently list products from ${PARTNER_STORE_COUNT} partner retailers: AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Shop in Shop, Clothxtra, and Releva BD.`
+                  ? `We currently list products from ${PARTNER_STORE_COUNT} partner retailers: Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Shop in Shop, Clothxtra, and Releva BD.`
                   : faq.answer;
 
               return (

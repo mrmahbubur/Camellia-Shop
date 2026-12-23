@@ -50,7 +50,6 @@ export const SearchSuggestionsDropdown: React.FC<SearchSuggestionsDropdownProps>
 }) => {
   const { formatPrice } = useCart();
   const {
-    aliexpressStoreUrl,
     getShopzSearchAffiliateUrl,
     getShopInShopSearchUrl,
     getClothxtraSearchUrl,
@@ -357,16 +356,6 @@ export const SearchSuggestionsDropdown: React.FC<SearchSuggestionsDropdownProps>
               Search &quot;{cleanQuery}&quot; live on partner stores:
             </span>
             <div className="flex flex-wrap items-center gap-1.5">
-              <a
-                href={aliexpressStoreUrl}
-                target="_blank"
-                rel="nofollow sponsored noopener noreferrer"
-                onMouseDown={() => recordAffiliateClick('suggest-search-aliexpress', 'AliExpress')}
-                className="px-3 min-h-[44px] py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold text-xs inline-flex items-center gap-1 whitespace-nowrap"
-              >
-                <span>AliExpress</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
               <a
                 href={getShopzSearchAffiliateUrl(cleanQuery)}
                 target="_blank"

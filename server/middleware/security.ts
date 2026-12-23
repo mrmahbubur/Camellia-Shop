@@ -399,28 +399,7 @@ export const clickInputSchema = z.object({
 
 export const affiliateConfigUpdateSchema = z.object({
   tenantId: z.string().trim().max(64).optional(),
-  affiliateConfig: z
-    .object({
-      aliexpress: z
-        .object({
-          partner: z.string().trim().max(64).optional(),
-          enabled: z.boolean().optional(),
-          portalUrl: z.string().trim().max(512).optional(),
-          eventUrl: z.string().trim().max(512).optional(),
-          squareEventUrl: z.string().trim().max(512).optional(),
-          allowedHosts: z.array(z.string().trim().max(128)).max(20).optional(),
-          categories: z
-            .object({
-              jewelry: z.string().trim().max(512).optional(),
-              beauty: z.string().trim().max(512).optional(),
-              toys: z.string().trim().max(512).optional(),
-              womensClothing: z.string().trim().max(512).optional()
-            })
-            .optional()
-        })
-        .optional()
-    })
-    .passthrough()
+  affiliateConfig: z.object({}).passthrough()
 });
 
 export const internalControlSchema = z

@@ -38,12 +38,6 @@ import {
   UPLOADED_AFFILIATE_CSV_FETCH_PATHS
 } from '../utils/affiliateCsv';
 import {
-  DEFAULT_ALIEXPRESS_EVENT_PROMOS,
-  EVENT_PROMOTION_CSV_FETCH_PATHS,
-  parseEventPromotionCsv,
-  type EventPromoCreative
-} from '../utils/eventPromotionsCsv';
-import {
   REGION_PROFILES,
   RegionProfile,
   VisitorRegionCode,
@@ -132,44 +126,22 @@ interface StorefrontResponse extends Partial<StorefrontCopyConfig> {
   priceOverrides?: Record<string, PriceBadgeOverrideInput>;
   customProducts?: EcomProduct[];
   sponsors?: Array<Omit<SponsorPlacement, 'image'> & { image?: string }>;
-  affiliateConfig?: {
-    aliexpress?: {
-      name?: string;
-      enabled?: boolean;
-      portalUrl?: string;
-      eventUrl?: string;
-      squareEventUrl?: string;
-      categories?: {
-        jewelry?: string;
-        beauty?: string;
-        toys?: string;
-        womensClothing?: string;
-      };
-    };
-  };
-  partnerStores?: {
-    aliexpress?: {
-      name?: string;
-      enabled?: boolean;
-      portalUrl?: string;
-      eventUrl?: string;
-      squareEventUrl?: string;
-    };
-  };
+  affiliateConfig?: Record<string, unknown>;
+  partnerStores?: Record<string, unknown>;
 }
 
 const DEFAULT_STOREFRONT_COPY: StorefrontCopyConfig = {
   siteName: 'Camellia Shop',
   announcementText:
-    'Camellia Shop · Curated Tech, Networking, Watches, Skincare, Jewelry, Winterwear, Kids Apparel & Partner Stores incl. AliExpress, Shopz BD, Star Tech & Fabrilife',
+    'Camellia Shop · Curated Tech, Networking, Watches, Skincare, Jewelry, Winterwear, Kids Apparel & Partner Stores incl. Shopz BD, Star Tech, TechDeal BD & Fabrilife',
   heroTitle: 'Curated Tech, Peripherals, Watches, Skincare, Winterwear, Kids & Partner Stores.',
   heroSubtitle:
-    'Shop workspace electronics, routers & office gear, COLMI smartwatches, skincare, home essentials, winterwear, fashion, jewelry, kids apparel, and grooming across AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
+    'Shop workspace electronics, routers & office gear, COLMI smartwatches, skincare, home essentials, winterwear, fashion, jewelry, kids apparel, and grooming across Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
   storeTitle: 'Shop Workspace Gear, Smartwatches, Skincare, Winterwear & Jewelry',
   storeSubtitle:
-    'Explore electronics, peripherals, networking hardware, Bluetooth calling smartwatches, authentic skincare, grooming, perfumes, makeup, winterwear, fashion, jewelry, kids & baby clothing, toys, and home appliances across AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
+    'Explore electronics, peripherals, networking hardware, Bluetooth calling smartwatches, authentic skincare, grooming, perfumes, makeup, winterwear, fashion, jewelry, kids & baby clothing, and home appliances across Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
   checkoutNotice:
-    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Releva BD, Shop in Shop, or Clothxtra.',
+    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Releva BD, Shop in Shop, or Clothxtra.',
   seoDescription: DEFAULT_SEO_DESCRIPTION
 };
 
@@ -268,11 +240,7 @@ interface ProductsContextType {
   getTechDealSearchUrl: (query: string) => string;
   getFabrilifeSearchUrl: (query: string) => string;
   affiliateConfig: StorefrontAffiliateConfig;
-  aliexpressEnabled: boolean;
-  aliexpressStoreUrl: string;
-  aliexpressEventUrl: string;
   tenantId: string;
-  eventPromos: EventPromoCreative[];
   shopzStoreUrl: string;
   relevaStoreUrl: string;
   illinStoreUrl: string;
@@ -360,7 +328,6 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [clientTenantId, setClientTenantId] = useState<string>(() => resolveActiveTenantId());
   const [storefrontData, setStorefrontData] = useState<StorefrontResponse | null>(null);
   const [csvProducts, setCsvProducts] = useState<EcomProduct[]>([]);
-  const [eventPromos, setEventPromos] = useState<EventPromoCreative[]>(DEFAULT_ALIEXPRESS_EVENT_PROMOS);
 
   // Buying Guide state
   const [buyingNeed, setBuyingNeedState] = useState<BuyingNeed>('balanced');
@@ -703,52 +670,6 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       cancelled = true;
     };
   }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const loadEventPromosCsv = async () => {
-      for (const candidatePath of EVENT_PROMOTION_CSV_FETCH_PATHS) {
-        try {
-          const res = await fetch(candidatePath);
-          if (!res.ok) continue;
-          const text = await res.text();
-          if (!text || !text.toLowerCase().includes('s.click.aliexpress.com')) continue;
-          const parsed = parseEventPromotionCsv(text);
-          if (!cancelled && parsed.length > 0) {
-            setEventPromos(parsed);
-            return;
-          }
-        } catch {
-          // Try next local path
-        }
-      }
-    };
-
-    if (!isStaticHostedWithoutApi()) {
-      fetch(
-        resolveTenantApiUrl('/api/promotions', clientTenantId),
-        resolveTenantFetchInit(clientTenantId)
-      )
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data: { items?: EventPromoCreative[] } | null) => {
-          if (!cancelled && Array.isArray(data?.items) && data.items.length > 0) {
-            setEventPromos(data.items);
-          } else {
-            void loadEventPromosCsv();
-          }
-        })
-        .catch(() => {
-          void loadEventPromosCsv();
-        });
-    } else {
-      void loadEventPromosCsv();
-    }
-
-    return () => {
-      cancelled = true;
-    };
-  }, [clientTenantId]);
 
   useEffect(() => {
     const hasManualRegion = (() => {
@@ -1373,7 +1294,7 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       : makeAbsUrl('', currentPage);
     const liveDescription =
       products.length !== CATALOG_PRODUCT_COUNT
-        ? `Browse ${products.length.toLocaleString('en-US')}+ tech, watch, skincare, jewelry & fashion products from AliExpress, Shopz BD, Star Tech, Fabrilife and more.`.slice(
+        ? `Browse ${products.length.toLocaleString('en-US')}+ tech, watch, skincare, jewelry & fashion products from Shopz BD, Star Tech, TechDeal BD, Fabrilife and more.`.slice(
             0,
             155
           )
@@ -1408,17 +1329,9 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   ]);
 
   const resolvedAffiliateConfig = useMemo(
-    () =>
-      resolveStorefrontAffiliateConfig({
-        aliexpress:
-          activeStorefrontData?.affiliateConfig?.aliexpress ||
-          activeStorefrontData?.partnerStores?.aliexpress
-      }),
+    () => resolveStorefrontAffiliateConfig(activeStorefrontData?.affiliateConfig),
     [activeStorefrontData]
   );
-
-  const activeAliExpressPortalUrl = resolvedAffiliateConfig.aliexpress.portalUrl;
-  const activeAliExpressEventUrl = resolvedAffiliateConfig.aliexpress.eventUrl;
 
   const getAffiliateBuyUrl = (product: EcomProduct): string => {
     return resolveCartPartnerUrl({
@@ -1506,11 +1419,7 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         getTechDealSearchUrl,
         getFabrilifeSearchUrl,
         affiliateConfig: resolvedAffiliateConfig,
-        aliexpressEnabled: resolvedAffiliateConfig.aliexpress.enabled,
-        aliexpressStoreUrl: activeAliExpressPortalUrl,
-        aliexpressEventUrl: activeAliExpressEventUrl,
         tenantId: activeTenantId,
-        eventPromos,
         shopzStoreUrl: SHOPZ_REF_BASE,
         relevaStoreUrl: RELEVA_HOME_URL,
         illinStoreUrl: ILLIN_AFFILIATE_URL,

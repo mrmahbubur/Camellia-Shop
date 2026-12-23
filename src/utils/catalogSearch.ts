@@ -43,12 +43,10 @@ export const STORE_CATEGORIES: ProductCategory[] = [
   'Releva BD Picks',
   'Shop in Shop Picks',
   'Clothxtra Kids & Baby',
-  'Fabrilife Winterwear',
-  'AliExpress Global Picks'
+  'Fabrilife Winterwear'
 ];
 
 export const PARTNER_STORE_LIST: PartnerStoreOrigin[] = [
-  'AliExpress',
   'Shopz BD',
   'Star Tech',
   'TechDeal BD',

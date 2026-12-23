@@ -1,9 +1,4 @@
 import {
-  ALIEXPRESS_AFFILIATE_URL,
-  ALIEXPRESS_BEAUTY_URL,
-  ALIEXPRESS_JEWELRY_URL,
-  ALIEXPRESS_TOYS_URL,
-  ALIEXPRESS_WOMENS_CLOTHING_URL,
   CLOTHXTRA_AFFILIATE_URL,
   CLOTHXTRA_TRACKING_PARAM,
   FABRILIFE_AFFILIATE_URL,
@@ -22,53 +17,11 @@ import {
   ensureTechDealTrackingUrl,
   normalizeRelevaAffiliateUrl
 } from '../data/catalogRecords.ts';
-import {
-  ALIEXPRESS_EVENT_PRIMARY_URL,
-  ALIEXPRESS_EVENT_SQUARE_URL
-} from './eventPromotionsCsv.ts';
 import type { PartnerStoreOrigin } from './regionProfile.ts';
 
-export interface AliExpressAffiliateCategories {
-  jewelry: string;
-  beauty: string;
-  toys: string;
-  womensClothing: string;
-}
+export interface StorefrontAffiliateConfig {}
 
-export interface AliExpressAffiliateConfig {
-  partner: 'AliExpress';
-  enabled: boolean;
-  portalUrl: string;
-  eventUrl: string;
-  squareEventUrl: string;
-  allowedHosts: string[];
-  categories: AliExpressAffiliateCategories;
-}
-
-export interface StorefrontAffiliateConfig {
-  aliexpress: AliExpressAffiliateConfig;
-}
-
-export interface AliExpressAffiliateOverride {
-  enabled?: boolean;
-  portalUrl?: string;
-  eventUrl?: string;
-  squareEventUrl?: string;
-  categories?: Partial<AliExpressAffiliateCategories>;
-}
-
-export interface StorefrontAffiliateOverride {
-  aliexpress?: AliExpressAffiliateOverride;
-}
-
-const ALLOWED_ALIEXPRESS_HOSTS = [
-  's.click.aliexpress.com',
-  'www.aliexpress.com',
-  'aliexpress.com',
-  'm.aliexpress.com',
-  'www.aliexpress.us',
-  'aliexpress.us'
-];
+export interface StorefrontAffiliateOverride {}
 
 const BLOCKED_AFFILIATE_FRAGMENTS = [
   'rzekl.com',
@@ -81,123 +34,17 @@ const BLOCKED_AFFILIATE_FRAGMENTS = [
   'blogspot.com'
 ];
 
-export const DEFAULT_STOREFRONT_AFFILIATE_CONFIG: StorefrontAffiliateConfig = {
-  aliexpress: {
-    partner: 'AliExpress',
-    enabled: true,
-    portalUrl: ALIEXPRESS_AFFILIATE_URL || ALIEXPRESS_JEWELRY_URL,
-    eventUrl: ALIEXPRESS_EVENT_PRIMARY_URL,
-    squareEventUrl: ALIEXPRESS_EVENT_SQUARE_URL,
-    allowedHosts: [...ALLOWED_ALIEXPRESS_HOSTS],
-    categories: {
-      jewelry: ALIEXPRESS_JEWELRY_URL,
-      beauty: ALIEXPRESS_BEAUTY_URL,
-      toys: ALIEXPRESS_TOYS_URL,
-      womensClothing: ALIEXPRESS_WOMENS_CLOTHING_URL
-    }
-  }
-};
+export const DEFAULT_STOREFRONT_AFFILIATE_CONFIG: StorefrontAffiliateConfig = {};
 
 export function isBlockedAffiliateUrl(rawUrl: string): boolean {
   const lower = rawUrl.trim().toLowerCase();
   return BLOCKED_AFFILIATE_FRAGMENTS.some((fragment) => lower.includes(fragment));
 }
 
-export function isApprovedAliExpressUrl(rawUrl: unknown): rawUrl is string {
-  if (typeof rawUrl !== 'string') return false;
-  const trimmed = rawUrl.trim();
-  if (!trimmed || !trimmed.startsWith('https://') || isBlockedAffiliateUrl(trimmed)) {
-    return false;
-  }
-
-  try {
-    const parsed = new URL(trimmed);
-    const host = parsed.hostname.toLowerCase();
-    return ALLOWED_ALIEXPRESS_HOSTS.includes(host);
-  } catch {
-    return false;
-  }
-}
-
-function pickValidatedAliExpressUrl(candidate: unknown, fallback: string): string {
-  return isApprovedAliExpressUrl(candidate) ? candidate.trim() : fallback;
-}
-
-export function resolveAliExpressAffiliateConfig(
-  storefrontOverride?: AliExpressAffiliateOverride | null
-): AliExpressAffiliateConfig {
-  const defaults = DEFAULT_STOREFRONT_AFFILIATE_CONFIG.aliexpress;
-  const overrideCats = storefrontOverride?.categories;
-
-  return {
-    partner: 'AliExpress',
-    enabled:
-      typeof storefrontOverride?.enabled === 'boolean'
-        ? storefrontOverride.enabled
-        : defaults.enabled,
-    portalUrl: pickValidatedAliExpressUrl(storefrontOverride?.portalUrl, defaults.portalUrl),
-    eventUrl: pickValidatedAliExpressUrl(storefrontOverride?.eventUrl, defaults.eventUrl),
-    squareEventUrl: pickValidatedAliExpressUrl(
-      storefrontOverride?.squareEventUrl,
-      defaults.squareEventUrl
-    ),
-    allowedHosts: [...ALLOWED_ALIEXPRESS_HOSTS],
-    categories: {
-      jewelry: pickValidatedAliExpressUrl(overrideCats?.jewelry, defaults.categories.jewelry),
-      beauty: pickValidatedAliExpressUrl(overrideCats?.beauty, defaults.categories.beauty),
-      toys: pickValidatedAliExpressUrl(overrideCats?.toys, defaults.categories.toys),
-      womensClothing: pickValidatedAliExpressUrl(
-        overrideCats?.womensClothing,
-        defaults.categories.womensClothing
-      )
-    }
-  };
-}
-
 export function resolveStorefrontAffiliateConfig(
-  storefrontOverride?: StorefrontAffiliateOverride | null
+  _storefrontOverride?: StorefrontAffiliateOverride | null
 ): StorefrontAffiliateConfig {
-  return {
-    aliexpress: resolveAliExpressAffiliateConfig(storefrontOverride?.aliexpress)
-  };
-}
-
-export function resolveAliExpressCategoryKeyForId(
-  productId?: string
-): keyof AliExpressAffiliateCategories | undefined {
-  switch (productId) {
-    case 'aliexpress-jewelry-accessories':
-      return 'jewelry';
-    case 'aliexpress-beauty-health':
-      return 'beauty';
-    case 'aliexpress-toys-games':
-      return 'toys';
-    case 'aliexpress-womens-clothing':
-      return 'womensClothing';
-    default:
-      return undefined;
-  }
-}
-
-export function sanitizeAliExpressAffiliateUrl(
-  rawUrl: string,
-  fallbackCategory?: keyof AliExpressAffiliateCategories,
-  storefrontOverride?: AliExpressAffiliateOverride | null
-): string {
-  const config = resolveAliExpressAffiliateConfig(storefrontOverride);
-  const categoryFallback = fallbackCategory ? config.categories[fallbackCategory] : undefined;
-
-  if (categoryFallback && fallbackCategory) {
-    const defaultCategoryUrl = DEFAULT_STOREFRONT_AFFILIATE_CONFIG.aliexpress.categories[fallbackCategory];
-    if (!rawUrl.trim() || rawUrl.trim() === defaultCategoryUrl || isBlockedAffiliateUrl(rawUrl)) {
-      return categoryFallback;
-    }
-  }
-
-  if (isApprovedAliExpressUrl(rawUrl)) {
-    return rawUrl.trim();
-  }
-  return categoryFallback || config.portalUrl;
+  return {};
 }
 
 export function buildShopzSearchUrl(query: string): string {
@@ -248,21 +95,11 @@ export interface ResolvePartnerProductUrlParams {
 export function resolvePartnerProductUrl({
   rawUrl,
   originStore,
-  productId,
-  urlKind,
-  affiliateConfig
+  urlKind
 }: ResolvePartnerProductUrlParams): string {
-  const resolvedAffiliate = resolveStorefrontAffiliateConfig(affiliateConfig);
   const trimmed = rawUrl.trim();
-  const aliCategoryKey = resolveAliExpressCategoryKeyForId(productId);
 
   if (!trimmed || isBlockedAffiliateUrl(trimmed)) {
-    if (originStore === 'AliExpress') {
-      return (
-        (aliCategoryKey && resolvedAffiliate.aliexpress.categories[aliCategoryKey]) ||
-        resolvedAffiliate.aliexpress.portalUrl
-      );
-    }
     if (originStore === 'Illin BD') return ILLIN_AFFILIATE_URL;
     if (originStore === 'Star Tech') return STARTECH_AFFILIATE_URL;
     if (originStore === 'TechDeal BD') return TECHDEAL_AFFILIATE_URL;
@@ -272,17 +109,9 @@ export function resolvePartnerProductUrl({
     if (originStore === 'Releva BD') {
       return normalizeRelevaAffiliateUrl('', urlKind);
     }
-    if (originStore === 'Shopz BD') return SHOPZ_REF_BASE;
-    return resolvedAffiliate.aliexpress.portalUrl;
+    return SHOPZ_REF_BASE;
   }
 
-  if (
-    originStore === 'AliExpress' ||
-    trimmed.includes('s.click.aliexpress.com') ||
-    trimmed.includes('aliexpress.com')
-  ) {
-    return sanitizeAliExpressAffiliateUrl(trimmed, aliCategoryKey, resolvedAffiliate.aliexpress);
-  }
   if (originStore === 'Star Tech' || trimmed.includes('startech.com.bd')) {
     if (!trimmed.toLowerCase().includes('startech.com.bd')) return STARTECH_AFFILIATE_URL;
     if (trimmed.endsWith(`?tracking=${STARTECH_TRACKING_PARAM}`) || trimmed.endsWith(`&tracking=${STARTECH_TRACKING_PARAM}`)) {
@@ -367,9 +196,6 @@ export function inferPartnerStoreFromUrl(rawUrl?: string): PartnerStoreOrigin | 
   if (typeof rawUrl !== 'string') return undefined;
   const lower = rawUrl.trim().toLowerCase();
   if (!lower) return undefined;
-  if (lower.includes('s.click.aliexpress.com') || lower.includes('aliexpress.')) {
-    return 'AliExpress';
-  }
   if (lower.includes('shopz.com.bd')) return 'Shopz BD';
   if (lower.includes('startech.com.bd')) return 'Star Tech';
   if (lower.includes('techdeal.com.bd')) return 'TechDeal BD';
@@ -386,7 +212,6 @@ export function normalizePartnerStoreName(
   fallbackUrl?: string
 ): PartnerStoreOrigin | undefined {
   const clean = typeof originStore === 'string' ? originStore.trim() : '';
-  if (clean === 'AliExpress') return 'AliExpress';
   if (clean === 'Shopz BD') return 'Shopz BD';
   if (clean === 'Star Tech') return 'Star Tech';
   if (clean === 'TechDeal BD') return 'TechDeal BD';
@@ -400,12 +225,9 @@ export function normalizePartnerStoreName(
 
 export function resolveStorePortalUrl(
   originStore: PartnerStoreOrigin,
-  affiliateConfig?: StorefrontAffiliateOverride | null
+  _affiliateConfig?: StorefrontAffiliateOverride | null
 ): string {
-  const resolvedAffiliate = resolveStorefrontAffiliateConfig(affiliateConfig);
   switch (originStore) {
-    case 'AliExpress':
-      return resolvedAffiliate.aliexpress.portalUrl;
     case 'Shopz BD':
       return SHOPZ_REF_BASE;
     case 'Star Tech':
@@ -488,4 +310,3 @@ export function resolveCartPartnerUrl({
 
   return '#store';
 }
-

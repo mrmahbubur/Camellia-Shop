@@ -89,7 +89,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </div>
             <div className="text-sm font-bold text-white">Complete Order on Partner Site</div>
             <p className="text-[11px] text-slate-400 leading-relaxed">
-              Verify live price, stock, shipping, and returns directly on AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Shop in Shop, Clothxtra, or Releva BD.
+              Verify live price, stock, shipping, and returns directly on Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Shop in Shop, Clothxtra, or Releva BD.
             </p>
           </div>
         </div>
@@ -115,7 +115,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <span className="sr-only">{storefrontCopy.siteName}</span>
             </a>
             <p className="text-slate-400 max-w-sm leading-relaxed">
-              Curating {products.length.toLocaleString('en-US')}+ workspace electronics, smartwatches, skincare, grooming, makeup, winterwear, kids &amp; baby apparel, fashion, jewelry, toys, and home appliances across {PARTNER_STORE_COUNT} partner stores including AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Shop in Shop, Clothxtra, and Releva BD.
+              Curating {products.length.toLocaleString('en-US')}+ workspace electronics, smartwatches, skincare, grooming, makeup, winterwear, kids &amp; baby apparel, fashion, jewelry, and home appliances across {PARTNER_STORE_COUNT} partner stores including Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Shop in Shop, Clothxtra, and Releva BD.
             </p>
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-slate-400 pt-1">
               <span>Owner: {owner.displayName}</span>
@@ -252,15 +252,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </li>
               <li>
                 <a
-                  href={buildAppRouteHref('category/aliexpress-global-picks')}
-                  onClick={(e) => handleSpaNav(e, 'category/aliexpress-global-picks', 'store')}
-                  className="min-h-[44px] inline-flex items-center hover:text-white transition-colors cursor-pointer py-1.5"
-                >
-                  AliExpress Global Picks
-                </a>
-              </li>
-              <li>
-                <a
                   href="#sponsors"
                   onClick={(e) => {
                     e.preventDefault();
@@ -290,7 +281,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>Direct Retailer Checkout</span>
               </span>
-              <span>AliExpress · Shopz BD · Star Tech · TechDeal BD · Fabrilife · Illin BD · Shop in Shop · Clothxtra · Releva BD</span>
+              <span>Shopz BD · Star Tech · TechDeal BD · Fabrilife · Illin BD · Shop in Shop · Clothxtra · Releva BD</span>
             </div>
           </div>
         </div>

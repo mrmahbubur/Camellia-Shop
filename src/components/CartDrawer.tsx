@@ -27,7 +27,6 @@ export const CartDrawer: React.FC = () => {
   const {
     sponsors,
     products,
-    aliexpressEventUrl,
     affiliateConfig,
     storefrontCopy,
     recordAffiliateClick
@@ -70,11 +69,6 @@ export const CartDrawer: React.FC = () => {
       affiliateConfig
     });
   };
-
-  const aliexpressSavedCount = cart.reduce(
-    (sum, item) => sum + (item.product.originStore === 'AliExpress' ? item.quantity : 0),
-    0
-  );
 
   const pricedBdtItems = cart.filter(
     (item) =>
@@ -335,22 +329,9 @@ export const CartDrawer: React.FC = () => {
 
             <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
               {unpricedSavedItemsCount > 0
-                ? `${unpricedSavedItemsCount} saved item(s) use live partner pricing (AliExpress or regional partners). ${ratesDisclaimer}`
+                ? `${unpricedSavedItemsCount} saved item(s) use live partner pricing. ${ratesDisclaimer}`
                 : ratesDisclaimer}
             </p>
-
-            {aliexpressSavedCount > 0 && (
-              <a
-                href={aliexpressEventUrl}
-                target="_blank"
-                rel="nofollow sponsored noopener noreferrer"
-                onClick={() => recordAffiliateClick('aliexpress-cart-checkout', 'AliExpress')}
-                className="w-full min-h-[44px] px-4 py-2.5 bg-red-600 hover:bg-red-500 text-white font-extrabold rounded-xl text-xs flex items-center justify-center gap-2 transition-colors shadow-xs whitespace-nowrap"
-              >
-                <span>Open AliExpress Event &amp; Checkout ({aliexpressSavedCount})</span>
-                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-              </a>
-            )}
 
             <div className="flex items-center gap-2">
               <button

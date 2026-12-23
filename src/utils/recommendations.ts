@@ -140,13 +140,12 @@ export const BUYING_NEED_META: Record<
   beauty: {
     label: 'Skincare, Jewelry & Apparel',
     description:
-      'Skincare, grooming, fragrances, makeup, jewelry, kids apparel, winterwear, and fashion across Illin BD, Shop in Shop, Clothxtra, Fabrilife, and AliExpress.',
+      'Skincare, grooming, fragrances, makeup, jewelry, kids apparel, winterwear, and fashion across Illin BD, Shop in Shop, Clothxtra, and Fabrilife.',
     targetCategories: [
       'Illin BD Home & Tech',
       'Shop in Shop Picks',
       'Clothxtra Kids & Baby',
-      'Fabrilife Winterwear',
-      'AliExpress Global Picks'
+      'Fabrilife Winterwear'
     ],
     keywords: [
       'skincare',
@@ -193,10 +192,10 @@ export const BUYING_NEED_META: Record<
     ]
   },
   sourcing: {
-    label: 'Global Picks & Affiliate Hubs',
-    description: 'AliExpress jewelry, beauty, toys & fashion showcases alongside Illin BD partner portals.',
-    targetCategories: ['AliExpress Global Picks', 'Illin BD Home & Tech'],
-    keywords: ['sourcing', 'wholesale', 'illin', 'affiliate', 'reseller', 'aliexpress', 'jewelry', 'toys', 'clothing', 'beauty', 'dress', 'sweater']
+    label: 'Partner Portals & Affiliate Hubs',
+    description: 'Illin BD, Shop in Shop, Clothxtra & Fabrilife partner portals and curated collections.',
+    targetCategories: ['Illin BD Home & Tech', 'Shop in Shop Picks'],
+    keywords: ['sourcing', 'wholesale', 'illin', 'affiliate', 'reseller', 'jewelry', 'toys', 'clothing', 'beauty', 'dress', 'sweater']
   }
 };
 

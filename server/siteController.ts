@@ -91,15 +91,15 @@ export interface StorefrontConfig {
 export const DEFAULT_STOREFRONT: StorefrontConfig = {
   siteName: 'Camellia Shop',
   announcementText:
-    'Camellia Shop · Curated AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop & Clothxtra',
+    'Camellia Shop · Curated Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop & Clothxtra',
   heroTitle: 'Curated Tech, Watches, Skincare, Winterwear, Kids, Fashion, Jewelry & Partner Stores.',
   heroSubtitle:
-    'Explore workspace electronics, networking & peripherals, COLMI smartwatches, skincare, grooming, fragrances, winterwear, kids & baby clothing, fashion, jewelry, toys, home essentials, and partner offers across AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
+    'Explore workspace electronics, networking & peripherals, COLMI smartwatches, skincare, grooming, fragrances, winterwear, kids & baby clothing, fashion, jewelry, home essentials, and partner offers across Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop, and Clothxtra.',
   storeTitle: 'Shop Workspace Gear, Smartwatches, Skincare, Winterwear, Kids & Jewelry',
   storeSubtitle:
-    'Browse electronics, peripherals, networking hardware, smartwatches, skincare, grooming, makeup, winterwear, kids & baby apparel, fashion, jewelry, toys, and home essentials across AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop, and Clothxtra. Every order completes directly on the partner store.',
+    'Browse electronics, peripherals, networking hardware, smartwatches, skincare, grooming, makeup, winterwear, kids & baby apparel, fashion, jewelry, and home essentials across Shopz BD, Star Tech, TechDeal BD, Fabrilife, Releva BD, Illin BD, Shop in Shop, and Clothxtra. Every order completes directly on the partner store.',
   checkoutNotice:
-    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Releva BD, Shop in Shop, or Clothxtra.',
+    'All checkout, live pricing, shipping coverage, buyer protection, and returns complete directly on Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Releva BD, Shop in Shop, or Clothxtra.',
   seoDescription: DEFAULT_SEO_DESCRIPTION,
   affiliateConfig: resolveStorefrontAffiliateConfig(),
   hiddenProductIds: [],
@@ -132,15 +132,16 @@ function sanitizePartnerUrl(
 
 const VALID_CATEGORIES = VALID_PRODUCT_CATEGORIES;
 
-function ensureAliExpressIncluded(value: unknown, fallback: string): string {
+function ensureCleanCopy(value: unknown, fallback: string): string {
   const clean = typeof value === 'string' && value.trim() ? value.trim() : fallback;
-  return clean.toLowerCase().includes('aliexpress') ? clean : fallback;
+  return clean.toLowerCase().includes('aliexpress') ? fallback : clean;
 }
 
 function ensureSeoDescriptionCoverage(value: unknown, fallback: string): string {
   const clean = typeof value === 'string' && value.trim() ? value.trim() : fallback;
   const lower = clean.toLowerCase();
-  if (lower.includes('fashion') && lower.includes('jewelry') && lower.includes('aliexpress')) {
+  if (lower.includes('aliexpress')) return fallback;
+  if (lower.includes('fashion') && lower.includes('jewelry')) {
     return clean;
   }
   return fallback;
@@ -153,7 +154,7 @@ function normalizeStorefront(raw?: Partial<StorefrontConfig> | null): Storefront
       typeof src.siteName === 'string' && src.siteName.trim()
         ? src.siteName.trim()
         : DEFAULT_STOREFRONT.siteName,
-    announcementText: ensureAliExpressIncluded(
+    announcementText: ensureCleanCopy(
       src.announcementText,
       DEFAULT_STOREFRONT.announcementText
     ),
@@ -161,7 +162,7 @@ function normalizeStorefront(raw?: Partial<StorefrontConfig> | null): Storefront
       typeof src.heroTitle === 'string' && src.heroTitle.trim()
         ? src.heroTitle.trim()
         : DEFAULT_STOREFRONT.heroTitle,
-    heroSubtitle: ensureAliExpressIncluded(
+    heroSubtitle: ensureCleanCopy(
       src.heroSubtitle,
       DEFAULT_STOREFRONT.heroSubtitle
     ),
@@ -169,11 +170,11 @@ function normalizeStorefront(raw?: Partial<StorefrontConfig> | null): Storefront
       typeof src.storeTitle === 'string' && src.storeTitle.trim()
         ? src.storeTitle.trim()
         : DEFAULT_STOREFRONT.storeTitle,
-    storeSubtitle: ensureAliExpressIncluded(
+    storeSubtitle: ensureCleanCopy(
       src.storeSubtitle,
       DEFAULT_STOREFRONT.storeSubtitle
     ),
-    checkoutNotice: ensureAliExpressIncluded(
+    checkoutNotice: ensureCleanCopy(
       src.checkoutNotice,
       DEFAULT_STOREFRONT.checkoutNotice
     ),
@@ -337,29 +338,6 @@ async function callGeminiWithRetry(
               storeSubtitle: { type: Type.STRING },
               checkoutNotice: { type: Type.STRING },
               seoDescription: { type: Type.STRING },
-              affiliateConfig: {
-                type: Type.OBJECT,
-                properties: {
-                  aliexpress: {
-                    type: Type.OBJECT,
-                    properties: {
-                      enabled: { type: Type.BOOLEAN },
-                      portalUrl: { type: Type.STRING },
-                      eventUrl: { type: Type.STRING },
-                      squareEventUrl: { type: Type.STRING },
-                      categories: {
-                        type: Type.OBJECT,
-                        properties: {
-                          jewelry: { type: Type.STRING },
-                          beauty: { type: Type.STRING },
-                          toys: { type: Type.STRING },
-                          womensClothing: { type: Type.STRING }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
               hideProductIds: { type: Type.ARRAY, items: { type: Type.STRING } },
               unhideProductIds: { type: Type.ARRAY, items: { type: Type.STRING } },
               featuredProductIds: { type: Type.ARRAY, items: { type: Type.STRING } },
@@ -493,16 +471,7 @@ export async function executeBackendSiteControl(
     );
   }
   if (patch.affiliateConfig && typeof patch.affiliateConfig === 'object') {
-    next.affiliateConfig = resolveStorefrontAffiliateConfig({
-      aliexpress: {
-        ...next.affiliateConfig.aliexpress,
-        ...patch.affiliateConfig.aliexpress,
-        categories: {
-          ...next.affiliateConfig.aliexpress.categories,
-          ...(patch.affiliateConfig.aliexpress?.categories || {})
-        }
-      }
-    });
+    next.affiliateConfig = resolveStorefrontAffiliateConfig(patch.affiliateConfig);
   }
 
   if (Array.isArray(patch.hideProductIds)) {
@@ -543,8 +512,6 @@ export async function executeBackendSiteControl(
       const originStore: PartnerStoreOrigin =
         rawProd.originStore === 'Shopz BD'
           ? 'Shopz BD'
-          : rawProd.originStore === 'AliExpress'
-          ? 'AliExpress'
           : rawProd.originStore === 'Star Tech'
           ? 'Star Tech'
           : rawProd.originStore === 'TechDeal BD'

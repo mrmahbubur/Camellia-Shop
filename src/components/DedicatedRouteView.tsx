@@ -703,7 +703,7 @@ const DedicatedRouteView: React.FC = () => {
               {activeRoute.slug === 'about' && (
                 <>
                   <p>
-                    {storefrontCopy.siteName} is an affiliate product discovery storefront uniting {totalCountLabel}+ listings from {PARTNER_STORE_COUNT} partner retailers: AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Shop in Shop, Clothxtra, and Releva BD.
+                    {storefrontCopy.siteName} is an affiliate product discovery storefront uniting {totalCountLabel}+ listings from {PARTNER_STORE_COUNT} partner retailers: Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Shop in Shop, Clothxtra, and Releva BD.
                   </p>
                   <p>
                     Shoppers can compare specifications side by side, browse across USD, EUR, GBP, BDT, and INR views, save shortlists locally, and complete purchases directly on the official partner retailer checkout page.
@@ -748,7 +748,7 @@ const DedicatedRouteView: React.FC = () => {
                     {storefrontCopy.siteName} does not require logins, user accounts, passwords, or payment information. Your saved shortlist, selected currency, theme preference (light/dark/auto), and recent searches remain stored strictly in your own browser storage.
                   </p>
                   <p>
-                    Google Tag Manager (GTM-5PCPW73S) and Google Analytics 4 (G-WLB318J8WC) may measure aggregate page views. When you follow an outbound link to AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Shop in Shop, Clothxtra, or Releva BD, that retailer&apos;s own privacy policy applies.
+                    Google Tag Manager (GTM-5PCPW73S) and Google Analytics 4 (G-WLB318J8WC) may measure aggregate page views. When you follow an outbound link to Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Shop in Shop, Clothxtra, or Releva BD, that retailer&apos;s own privacy policy applies.
                   </p>
                 </>
               )}
@@ -773,7 +773,7 @@ const DedicatedRouteView: React.FC = () => {
                     </p>
                   </div>
                   <p>
-                    {storefrontCopy.siteName} participates in affiliate and referral programs with AliExpress, Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Shop in Shop, Clothxtra, and Releva BD. Clicking any outbound partner link preserves official merchant checkout and buyer protection without increasing the price you pay.
+                    {storefrontCopy.siteName} participates in affiliate and referral programs with Shopz BD, Star Tech, TechDeal BD, Fabrilife, Illin BD, Shop in Shop, Clothxtra, and Releva BD. Clicking any outbound partner link preserves official merchant checkout and buyer protection without increasing the price you pay.
                   </p>
                   <p>
                     Displayed figures are strictly reference catalog snapshots labeled as listed by the partner store. Always verify final live pricing, BDT or foreign exchange totals, and stock availability on the merchant page before purchasing.

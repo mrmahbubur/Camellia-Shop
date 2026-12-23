@@ -154,7 +154,6 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
     }
   };
 
-  const isAliExpress = product.originStore === 'AliExpress';
   const usesDarkTextOnCta = isStoreCtaDarkText(product.originStore);
   const nativeOrigBdt =
     product.nativeCurrency === 'BDT' && typeof product.originalPrice === 'number'
@@ -437,9 +436,7 @@ export const ModernProductModal: React.FC<ModernProductModalProps> = ({
                     <span>Direct {product.originStore} Checkout</span>
                   </div>
                   <p className="text-[11px] leading-relaxed text-slate-700 dark:text-slate-300">
-                    {isAliExpress
-                      ? 'Camellia Shop is a curated affiliate storefront. All live promotional pricing, currency conversion, international shipping estimates, AliExpress buyer protection, returns, and order checkout complete directly on AliExpress.'
-                      : `Camellia Shop is a curated affiliate storefront. All checkout, payment, live pricing, stock availability, shipping speed, returns, and customer support occur directly on ${product.originStore}.`}
+                    {`Camellia Shop is a curated affiliate storefront. All checkout, payment, live pricing, stock availability, shipping speed, returns, and customer support occur directly on ${product.originStore}.`}
                   </p>
                 </div>
               )}

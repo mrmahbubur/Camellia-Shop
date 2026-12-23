@@ -77,7 +77,7 @@ export const CATEGORY_SEO_ENTRIES: CategorySeoEntry[] = [
     slug: 'smart-home-and-power',
     shortLabel: 'Smart Home & Power',
     introParagraph:
-      'Upgrade daily power reliability with Qi2 wireless chargers, high-capacity GaN adapters, portable power stations, desk lamps, air fryers, and cooling fans. Compare specs and Bangladesh shopping BDT prices alongside global AliExpress, Illin BD, and Star Tech deals.'
+      'Upgrade daily power reliability with Qi2 wireless chargers, high-capacity GaN adapters, portable power stations, desk lamps, air fryers, and cooling fans. Compare specs and Bangladesh shopping BDT prices across Shopz BD, Illin BD, and Star Tech deals.'
   },
   {
     category: 'Wearables & Smartwatches',
@@ -148,13 +148,6 @@ export const CATEGORY_SEO_ENTRIES: CategorySeoEntry[] = [
     shortLabel: 'Fabrilife Winterwear',
     introParagraph:
       'Explore men, women, and kids winterwear including hoodies, sweatshirts, jackets, full-sleeve t-shirts, kurti sets, and palazzos from Fabrilife Bangladesh in native BDT pricing with direct tracked checkout links.'
-  },
-  {
-    category: 'AliExpress Global Picks',
-    slug: 'aliexpress-global-picks',
-    shortLabel: 'AliExpress Global Picks',
-    introParagraph:
-      'Explore direct category portals for AliExpress global online shopping deals across jewelry accessories, beauty and skincare, toys and games, and women clothing. Open verified global categories in a click with multi-currency awareness across USD, EUR, GBP, BDT, and INR.'
   }
 ];
 
@@ -178,13 +171,6 @@ export interface StoreSeoEntry {
 }
 
 export const STORE_SEO_ENTRIES: StoreSeoEntry[] = [
-  {
-    store: 'AliExpress',
-    slug: 'aliexpress',
-    tagline: 'Global Jewelry, Skincare, Toys & Fashion',
-    description:
-      'Direct category hubs and seasonal deal banners connecting global shoppers to AliExpress Jewelry, Beauty & Health skincare, Toys, and Women Apparel.'
-  },
   {
     store: 'Shopz BD',
     slug: 'shopz-bd',
@@ -318,25 +304,12 @@ export const COLLECTION_SEO_ENTRIES: CollectionSeoEntry[] = [
     label: 'Skincare & Home',
     seoTitle: 'Skincare, Personal Care & Home Appliances | Camellia Shop',
     metaDescription:
-      'Browse daily skincare, soaps, hair styling, coffee makers, and home upgrades from Illin BD and AliExpress.',
+      'Browse daily skincare, soaps, hair styling, coffee makers, and home upgrades from Illin BD and Shop in Shop.',
     headline: 'Personal Care, Espresso & Coffee Makers & BD Home Upgrades',
     summary:
-      'Authentic personal care, beauty essentials, kitchen appliances, bedsheets, and reseller portals from Illin BD alongside global beauty & skincare finds on AliExpress.',
+      'Authentic personal care, beauty essentials, kitchen appliances, bedsheets, and reseller portals from Illin BD alongside grooming & skincare finds on Shop in Shop.',
     targetCategory: 'Illin BD Home & Tech',
     targetStore: 'Illin BD'
-  },
-  {
-    slug: 'global-finds',
-    themeId: 'global-finds',
-    label: 'Global Finds',
-    seoTitle: 'Global Jewelry, Beauty & Tech Finds | Camellia Shop',
-    metaDescription:
-      'Compare curated AliExpress global selections spanning jewelry, skincare beauty, toys, and fashion.',
-    headline: "AliExpress Jewelry, Beauty, Toys & Women's Apparel Picks",
-    summary:
-      "Curated global category showcases across Jewelry & Accessories, Beauty & Health, Toys & Games, and Women's Clothing directly on AliExpress.",
-    targetCategory: 'AliExpress Global Picks',
-    targetStore: 'AliExpress'
   }
 ];
 
@@ -459,12 +432,12 @@ export const BUYING_GUIDE_ENTRIES: BuyingGuideEntry[] = [
     slug: 'fashion-jewelry-skincare-guide',
     seoTitle: 'Fashion, Jewelry & Skincare Gift Guide | Camellia Shop',
     metaDescription:
-      'Find seasonal apparel, jewelry, and skincare deals across AliExpress, Fabrilife, Clothxtra, and Shop in Shop.',
+      'Find seasonal apparel, jewelry, and skincare deals across Fabrilife, Clothxtra, Shop in Shop, and Illin BD.',
     h1: 'Fashion, Jewelry & Skincare Gift Guide',
     intro:
       'Whether shopping for seasonal wardrobe staples or thoughtful anniversary gifts, comparing size notes, fabric details, and skincare ingredients ensures better value before opening the partner checkout.',
     lastUpdated: LAST_UPDATED_ISO,
-    relatedCategorySlugs: ['aliexpress-global-picks', 'fabrilife-winterwear', 'shop-in-shop-picks'],
+    relatedCategorySlugs: ['fabrilife-winterwear', 'clothxtra-kids-and-baby', 'shop-in-shop-picks'],
     sections: [
       {
         heading: '1. Seasonal Winterwear & Everyday Apparel',
@@ -473,15 +446,15 @@ export const BUYING_GUIDE_ENTRIES: BuyingGuideEntry[] = [
         categoryLabel: 'Browse Fabrilife Winterwear'
       },
       {
-        heading: '2. Skincare, Fragrances & Global Beauty Categories',
-        body: 'Pair wardrobe gifts with daily skincare, grooming kits, and cosmetics via AliExpress Beauty & Health or local BD picks at Shop in Shop and Illin BD.',
-        categorySlug: 'aliexpress-global-picks',
-        categoryLabel: 'Explore AliExpress Global Picks'
+        heading: '2. Skincare, Fragrances & Personal Care Picks',
+        body: 'Pair wardrobe gifts with daily skincare, grooming kits, and cosmetics from Shop in Shop and Illin BD.',
+        categorySlug: 'shop-in-shop-picks',
+        categoryLabel: 'Explore Shop in Shop Picks'
       }
     ],
     featuredProductIds: [
-      'aliexpress-jewelry-accessories',
-      'aliexpress-beauty-health'
+      'illin-royal-purple-bedsheet',
+      'illin-poedagar-women-1727'
     ]
   }
 ];
@@ -562,11 +535,11 @@ export const HOMEPAGE_FAQS: FaqItem[] = [
   {
     question: 'Do you earn commission?',
     answer:
-      'Yes. Some links are affiliate links. As an affiliate partner with AliExpress, Shopz BD, Star Tech, TechDeal BD, Illin BD, Shop in Shop, Clothxtra, Fabrilife, and Releva BD, we may earn a commission on qualifying purchases at no extra cost to you.'
+      'Yes. Some links are affiliate links. As an affiliate partner with Shopz BD, Star Tech, TechDeal BD, Illin BD, Shop in Shop, Clothxtra, Fabrilife, and Releva BD, we may earn a commission on qualifying purchases at no extra cost to you.'
   },
   {
     question: 'Which stores do you list?',
-    answer: `We currently list products from ${PARTNER_STORE_COUNT} partner retailers: AliExpress, Shopz BD, Star Tech, TechDeal BD, Illin BD, Shop in Shop, Clothxtra, Fabrilife, and Releva BD.`
+    answer: `We currently list products from ${PARTNER_STORE_COUNT} partner retailers: Shopz BD, Star Tech, TechDeal BD, Illin BD, Shop in Shop, Clothxtra, Fabrilife, and Releva BD.`
   },
   {
     question: 'Which currencies are supported?',

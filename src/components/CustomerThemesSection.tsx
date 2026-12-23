@@ -17,11 +17,7 @@ import {
 import {
   EcomProduct,
   ProductCategory,
-  buildRelevaProductUrl,
-  ALIEXPRESS_JEWELRY_URL,
-  ALIEXPRESS_BEAUTY_URL,
-  ALIEXPRESS_TOYS_URL,
-  ALIEXPRESS_WOMENS_CLOTHING_URL
+  buildRelevaProductUrl
 } from '../data/unifiedProductsData';
 import { getContextualSponsors } from '../data/sponsorsData';
 import { StoreFilterOption, useProducts, shouldHandleSpaClick } from '../context/ProductsContext';
@@ -44,7 +40,6 @@ import {
 import { buildAppRouteHref } from '../utils/seoSchema';
 import { ModernProductModal } from './ModernProductModal';
 import { ResilientImage } from './ResilientImage';
-import { ALIEXPRESS_EVENT_SQUARE_URL } from '../utils/eventPromotionsCsv';
 
 interface CustomerThemeProfile {
   id: string;
@@ -140,9 +135,9 @@ const CUSTOMER_THEMES: CustomerThemeProfile[] = [
     label: 'Skincare & Home',
     headline: 'Personal Care, Espresso & Coffee Makers & BD Home Upgrades',
     summary:
-      'Authentic personal care, beauty essentials, kitchen appliances, bedsheets, and reseller portals from Illin BD alongside global beauty & skincare finds on AliExpress.',
+      'Authentic personal care, beauty essentials, kitchen appliances, bedsheets, and reseller portals from Illin BD.',
     idealFor: 'Daily Personal Care, Coffee Lovers & Home Upgrades',
-    partnerStores: 'Illin BD · AliExpress',
+    partnerStores: 'Illin BD · Shop in Shop',
     targetStore: 'Illin BD',
     targetCategory: 'Illin BD Home & Tech',
     sponsorContextKey: 'Illin BD Home & Tech',
@@ -151,29 +146,9 @@ const CUSTOMER_THEMES: CustomerThemeProfile[] = [
       'illin-jennie-moon-soap',
       'illin-sp6-whitening-toothpaste',
       'illin-toenailplus-relief-oil',
-      'aliexpress-beauty-health',
       'illin-miyako-coffee-maker-cm327'
     ],
     icon: Droplets
-  },
-  {
-    id: 'global-finds',
-    label: 'Global Finds',
-    headline: "AliExpress Jewelry, Beauty, Toys & Women's Apparel Picks",
-    summary:
-      "Curated global category showcases across Jewelry & Accessories, Beauty & Health, Toys & Games, and Women's Clothing directly on AliExpress.",
-    idealFor: 'Style, Gift Shoppers & Global Marketplace Deals',
-    partnerStores: 'AliExpress · Shop in Shop · Fabrilife',
-    targetStore: 'AliExpress',
-    targetCategory: 'AliExpress Global Picks',
-    sponsorContextKey: 'AliExpress Global Picks',
-    productIds: [
-      'aliexpress-jewelry-accessories',
-      'aliexpress-beauty-health',
-      'aliexpress-toys-games',
-      'aliexpress-womens-clothing'
-    ],
-    icon: ShoppingBag
   }
 ];
 
@@ -196,7 +171,6 @@ const BUDGET_OPTIONS: Array<{ value: number | null; label: string }> = [
 
 const PREFERRED_STORES: Array<{ value: PartnerStoreOrigin | 'all'; label: string }> = [
   { value: 'all', label: 'Regional priority (All)' },
-  { value: 'AliExpress', label: 'AliExpress' },
   { value: 'Shopz BD', label: 'Shopz BD' },
   { value: 'Star Tech', label: 'Star Tech' },
   { value: 'TechDeal BD', label: 'TechDeal BD' },
@@ -224,7 +198,6 @@ export const CustomerThemesSection: React.FC = () => {
     setBuyingPreferredStore,
     recommendations,
     getAffiliateBuyUrl,
-    aliexpressStoreUrl,
     shopzStoreUrl,
     relevaStoreUrl,
     illinStoreUrl,
@@ -318,11 +291,6 @@ export const CustomerThemesSection: React.FC = () => {
     ];
     const startechCategories = rawStartech.filter((c) => c.count > 0);
 
-    const rawAliExpress: AffiliateCategoryLink[] = [
-      { label: 'AliExpress Global Category Picks', count: countFor('AliExpress', 'AliExpress Global Picks'), store: 'AliExpress', category: 'AliExpress Global Picks' }
-    ];
-    const aliexpressCategories = rawAliExpress.filter((c) => c.count > 0);
-
     const rawShopInShop: AffiliateCategoryLink[] = [
       { label: 'Grooming, Makeup, Scents & Foods', count: countFor('Shop in Shop', 'Shop in Shop Picks'), store: 'Shop in Shop', category: 'Shop in Shop Picks' },
       { label: 'Travel Gadgets & Mini Appliances', count: countFor('Shop in Shop', 'Electronics & Gadgets'), store: 'Shop in Shop', category: 'Electronics & Gadgets' },
@@ -355,7 +323,6 @@ export const CustomerThemesSection: React.FC = () => {
     ];
 
     return {
-      aliexpressTotal: products.filter((p) => p.originStore === 'AliExpress').length,
       shopzTotal: products.filter((p) => p.originStore === 'Shopz BD').length,
       relevaTotal: products.filter((p) => p.originStore === 'Releva BD').length,
       illinTotal: products.filter((p) => p.originStore === 'Illin BD').length,
@@ -365,7 +332,6 @@ export const CustomerThemesSection: React.FC = () => {
       clothxtraTotal: products.filter((p) => p.originStore === 'Clothxtra').length,
       fabrilifeTotal: products.filter((p) => p.originStore === 'Fabrilife').length,
       sponsorsTotal: sponsors.length,
-      aliexpressCategories,
       shopzCategories,
       relevaCategories,
       illinCategories,
@@ -441,7 +407,6 @@ export const CustomerThemesSection: React.FC = () => {
   };
 
   const getStoreColorText = (store: PartnerStoreOrigin) => {
-    if (store === 'AliExpress') return 'text-red-600 dark:text-red-400';
     if (store === 'Shopz BD') return 'text-emerald-600 dark:text-emerald-400';
     if (store === 'Releva BD') return 'text-teal-600 dark:text-teal-400';
     if (store === 'Illin BD') return 'text-cyan-700 dark:text-cyan-400';
@@ -1274,91 +1239,6 @@ export const CustomerThemesSection: React.FC = () => {
                         className="w-full min-h-[44px] px-3 py-2 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                       >
                         <span>Visit TechDeal BD</span>
-                        <ExternalLink className="w-3 h-3 shrink-0" />
-                      </a>
-                    </div>
-                  </div>
-                );
-              }
-
-              if (storeName === 'AliExpress') {
-                return (
-                  <div
-                    key="dir-aliexpress"
-                    className="bg-slate-50/70 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between gap-4"
-                  >
-                    <div>
-                      <div className="flex items-baseline justify-between gap-2 pb-3 mb-3 border-b border-slate-200/80 dark:border-slate-800">
-                        <div>
-                          <h4 className="text-base font-bold text-slate-900 dark:text-white">
-                            AliExpress
-                          </h4>
-                          <p className="text-[11px] text-red-600 dark:text-red-400 font-medium">
-                            Jewelry, Beauty, Toys &amp; Apparel
-                          </p>
-                        </div>
-                        <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                          {affiliateDirectory.aliexpressTotal} categories
-                        </span>
-                      </div>
-
-                      <ul className="space-y-1.5">
-                        {affiliateDirectory.aliexpressCategories.map((cat) => (
-                          <li key={cat.label}>
-                            <a
-                              href={buildAppRouteHref(getDirectoryRoute(cat.store, cat.category))}
-                              onClick={(e) => {
-                                if (!shouldHandleSpaClick(e)) return;
-                                e.preventDefault();
-                                jumpToFilteredStore(cat.store, cat.category);
-                              }}
-                              className="w-full flex items-center justify-between gap-2 px-2.5 min-h-[44px] py-2 rounded-lg text-xs text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer text-left"
-                            >
-                              <span className="truncate">{cat.label}</span>
-                              <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
-                                {cat.count}
-                              </span>
-                            </a>
-                          </li>
-                        ))}
-                        <li className="px-2.5 py-2 space-y-2">
-                          <span className="block text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                            Direct AliExpress Category Links:
-                          </span>
-                          <div className="flex flex-wrap gap-1.5">
-                            {[
-                              { id: 'jewelry', label: 'Jewelry & Watches', url: ALIEXPRESS_JEWELRY_URL },
-                              { id: 'beauty', label: 'Beauty & Health', url: ALIEXPRESS_BEAUTY_URL },
-                              { id: 'toys', label: 'Toys & Games', url: ALIEXPRESS_TOYS_URL },
-                              { id: 'clothing', label: "Women's Clothing", url: ALIEXPRESS_WOMENS_CLOTHING_URL },
-                              { id: 'event-promo', label: 'Seasonal Event Promo', url: ALIEXPRESS_EVENT_SQUARE_URL }
-                            ].map((entry) => (
-                              <a
-                                key={entry.id}
-                                href={entry.url}
-                                target="_blank"
-                                rel="nofollow sponsored noopener noreferrer"
-                                onClick={() => recordAffiliateClick(`dir-aliexpress-${entry.id}`, 'AliExpress')}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-red-950/60 border border-slate-200 dark:border-slate-700 hover:border-red-400 text-[11px] font-semibold text-slate-800 dark:text-slate-200 transition-colors"
-                              >
-                                <span>{entry.label}</span>
-                                <ExternalLink className="w-2.5 h-2.5 text-red-600 dark:text-red-400" />
-                              </a>
-                            ))}
-                          </div>
-                        </li>
-                      </ul>
-                    </div>
-
-                    <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800">
-                      <a
-                        href={aliexpressStoreUrl}
-                        target="_blank"
-                        rel="nofollow sponsored noopener noreferrer"
-                        onClick={() => recordAffiliateClick('dir-aliexpress-store', 'AliExpress')}
-                        className="w-full min-h-[44px] px-3 py-2 bg-red-600 hover:bg-red-500 text-white font-bold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
-                      >
-                        <span>Visit AliExpress Deals</span>
                         <ExternalLink className="w-3 h-3 shrink-0" />
                       </a>
                     </div>

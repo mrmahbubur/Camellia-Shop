@@ -2,12 +2,10 @@ import type { PartnerStoreOrigin } from './regionProfile.ts';
 
 /**
  * Single source of truth for partner store badge and CTA styling.
- * Covers all 9 active partner stores with accessible foreground/background contrast.
+ * Covers all 8 active partner stores with accessible foreground/background contrast.
  */
 export function getStoreBadgeClasses(originStore: PartnerStoreOrigin | string): string {
   switch (originStore) {
-    case 'AliExpress':
-      return 'bg-red-600 text-white';
     case 'Shopz BD':
       return 'bg-emerald-500 text-slate-950';
     case 'Star Tech':
@@ -31,8 +29,6 @@ export function getStoreBadgeClasses(originStore: PartnerStoreOrigin | string): 
 
 export function getStoreCtaClasses(originStore: PartnerStoreOrigin | string): string {
   switch (originStore) {
-    case 'AliExpress':
-      return 'bg-red-600 hover:bg-red-500 text-white';
     case 'Shopz BD':
       return 'bg-emerald-500 hover:bg-emerald-400 text-slate-950';
     case 'Star Tech':

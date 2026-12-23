@@ -36,7 +36,6 @@ import {
 import { ModernProductModal } from './ModernProductModal';
 import { ProductCompareDock } from './ProductCompareDock';
 import { ResilientImage } from './ResilientImage';
-import { AliExpressEventBanner } from './AliExpressEventBanner';
 import {
   buildProductImageAlt,
   getProductSlug,
@@ -83,7 +82,6 @@ export const StoreSection: React.FC = () => {
     getTechDealSearchUrl,
     getFabrilifeSearchUrl,
     recordAffiliateClick,
-    aliexpressStoreUrl,
     shopzStoreUrl,
     relevaStoreUrl,
     illinStoreUrl,
@@ -193,7 +191,6 @@ export const StoreSection: React.FC = () => {
   const storeCounts = useMemo(() => {
     const counts: Record<'all' | PartnerStoreOrigin, number> = {
       all: products.length,
-      AliExpress: 0,
       'Shopz BD': 0,
       'Releva BD': 0,
       'Illin BD': 0,
@@ -213,12 +210,6 @@ export const StoreSection: React.FC = () => {
 
   const partnerLinks: PartnerStoreLinkConfig[] = useMemo(
     () => [
-      {
-        store: 'AliExpress',
-        href: aliexpressStoreUrl,
-        trackingKey: 'store-header-aliexpress',
-        accentTextClass: 'text-red-600 dark:text-red-400'
-      },
       {
         store: 'Shopz BD',
         href: shopzStoreUrl,
@@ -269,7 +260,6 @@ export const StoreSection: React.FC = () => {
       }
     ],
     [
-      aliexpressStoreUrl,
       shopzStoreUrl,
       relevaStoreUrl,
       illinStoreUrl,
@@ -621,9 +611,7 @@ export const StoreSection: React.FC = () => {
   };
 
   const livePartnerSearchHref =
-    targetPlatform === 'AliExpress'
-      ? aliexpressStoreUrl
-      : targetPlatform === 'Illin BD'
+    targetPlatform === 'Illin BD'
       ? illinStoreUrl
       : targetPlatform === 'Star Tech'
       ? startechStoreUrl
@@ -1415,10 +1403,6 @@ export const StoreSection: React.FC = () => {
           <p className="text-[11px] text-slate-500 dark:text-slate-400 sm:pl-6">
             {storefrontCopy.checkoutNotice}
           </p>
-        </div>
-
-        <div className="mb-8">
-          <AliExpressEventBanner variant="responsive-strip" />
         </div>
 
         {/* Storefront Catalog Intro Header (Bottom, before Featured Partner Spotlights) */}

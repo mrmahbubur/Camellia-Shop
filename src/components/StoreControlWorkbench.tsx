@@ -123,7 +123,6 @@ const PARTNER_PLATFORM_BUTTONS: ReadonlyArray<{
   name: PartnerStoreOrigin;
   activeClass: string;
 }> = [
-  { name: 'AliExpress', activeClass: 'bg-red-600 text-white' },
   { name: 'Shopz BD', activeClass: 'bg-emerald-500 text-slate-950' },
   { name: 'Star Tech', activeClass: 'bg-orange-600 text-white' },
   { name: 'TechDeal BD', activeClass: 'bg-sky-600 text-white' },
@@ -136,8 +135,6 @@ const PARTNER_PLATFORM_BUTTONS: ReadonlyArray<{
 
 function renderStoreIcon(store: PartnerStoreOrigin, className: string) {
   switch (store) {
-    case 'AliExpress':
-      return <ShoppingBag className={className} />;
     case 'Shopz BD':
       return <Building2 className={className} />;
     case 'Releva BD':
@@ -470,7 +467,6 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
               const isShopInShopTab = c === 'Shop in Shop Picks';
               const isClothxtraTab = c === 'Clothxtra Kids & Baby';
               const isFabrilifeTab = c === 'Fabrilife Winterwear';
-              const isAliExpressTab = c === 'AliExpress Global Picks';
               const isMegaStoreTab = c === 'All Departments (Mega Store)';
 
               const iconColorClass = isSelected
@@ -491,8 +487,6 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
                 ? 'text-rose-600 dark:text-rose-400'
                 : isRelevaTab
                 ? 'text-teal-600 dark:text-teal-400'
-                : isAliExpressTab
-                ? 'text-red-600 dark:text-red-400'
                 : 'text-slate-500 dark:text-slate-400';
 
               const catSeo = getCategorySeoEntry(c);
@@ -514,7 +508,7 @@ export const StoreControlWorkbench: React.FC<StoreControlWorkbenchProps> = ({
                   }`}
                 >
                   {isMegaStoreTab && <Compass className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}
-                  {(isAliExpressTab || isShopInShopTab || isClothxtraTab || isFabrilifeTab) && (
+                  {(isShopInShopTab || isClothxtraTab || isFabrilifeTab) && (
                     <ShoppingBag className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />
                   )}
                   {isStarTechTab && <Watch className={`w-3.5 h-3.5 shrink-0 ${iconColorClass}`} />}

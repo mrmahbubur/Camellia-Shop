@@ -91,18 +91,6 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://mrmahbubur.github.io/Camellia-Shop/category/aliexpress-global-picks/</loc>
-    <lastmod>2026-12-06</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://mrmahbubur.github.io/Camellia-Shop/store/aliexpress/</loc>
-    <lastmod>2026-12-06</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
     <loc>https://mrmahbubur.github.io/Camellia-Shop/store/shopz-bd/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>daily</changefreq>
@@ -176,12 +164,6 @@
   </url>
   <url>
     <loc>https://mrmahbubur.github.io/Camellia-Shop/collection/beauty-home/</loc>
-    <lastmod>2026-12-06</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://mrmahbubur.github.io/Camellia-Shop/collection/global-finds/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -1034,12 +1016,6 @@
   </url>
   <url>
     <loc>https://mrmahbubur.github.io/Camellia-Shop/brand/zeblaze/</loc>
-    <lastmod>2026-12-06</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://mrmahbubur.github.io/Camellia-Shop/brand/aliexpress/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -3896,30 +3872,6 @@
   </url>
   <url>
     <loc>https://mrmahbubur.github.io/Camellia-Shop/product/illin-bd-mobile-dashboard-and-link-builder--sohoj-affiliate-mobile/</loc>
-    <lastmod>2026-12-06</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://mrmahbubur.github.io/Camellia-Shop/product/aliexpress-jewelry-watches-and-fashion-accessori--aliexpress-jewelry-accessories/</loc>
-    <lastmod>2026-12-06</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://mrmahbubur.github.io/Camellia-Shop/product/aliexpress-beauty-skincare-tools-and-personal-ca--aliexpress-beauty-health/</loc>
-    <lastmod>2026-12-06</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://mrmahbubur.github.io/Camellia-Shop/product/aliexpress-toys-stem-building-sets-and-collectib--aliexpress-toys-games/</loc>
-    <lastmod>2026-12-06</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://mrmahbubur.github.io/Camellia-Shop/product/aliexpress-women-s-clothing-outerwear-and-knitwe--aliexpress-womens-clothing/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>

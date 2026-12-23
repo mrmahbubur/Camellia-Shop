@@ -26,7 +26,6 @@ import {
 } from '../src/utils/analytics.ts';
 
 const ALL_ACTIVE_STORES = [
-  'AliExpress',
   'Shopz BD',
   'Star Tech',
   'TechDeal BD',

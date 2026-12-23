@@ -34,7 +34,7 @@ export const DEFAULT_SEO_TITLE = 'Camellia Shop | Curated Deals from Top Partner
 
 export const DEFAULT_SEO_DESCRIPTION = `Browse ${CATALOG_PRODUCT_COUNT.toLocaleString(
   'en-US'
-)}+ tech, watches, skincare, winterwear, jewelry & fashion across AliExpress, Shopz BD, Star Tech, Fabrilife and 5 more partner stores.`;
+)}+ tech, watches, skincare, winterwear, jewelry & fashion across Shopz BD, Star Tech, TechDeal BD, Fabrilife and 4 more partner stores.`;
 
 export const DEFAULT_OG_IMAGE_PATH = 'og-image.jpg';
 export const DEFAULT_OG_IMAGE_WIDTH = '1200';

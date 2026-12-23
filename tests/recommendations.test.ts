@@ -15,10 +15,6 @@ import {
   ILLIN_AFFILIATE_URL,
   STARTECH_AFFILIATE_URL,
   STARTECH_TRACKING_PARAM,
-  ALIEXPRESS_JEWELRY_URL,
-  ALIEXPRESS_BEAUTY_URL,
-  ALIEXPRESS_TOYS_URL,
-  ALIEXPRESS_WOMENS_CLOTHING_URL,
   parseShopzCsvRecords,
   parseShopzScraperCsvRecords,
   parseStartechAppliancesCsvRecords,
@@ -47,12 +43,10 @@ import {
   buildShopzSearchUrl,
   buildTechDealSearchUrl,
   inferPartnerStoreFromUrl,
-  resolveAliExpressAffiliateConfig,
   resolveCartPartnerUrl,
   resolvePartnerProductUrl,
   resolveStorePortalUrl,
-  resolveStorefrontAffiliateConfig,
-  sanitizeAliExpressAffiliateUrl
+  resolveStorefrontAffiliateConfig
 } from '../src/utils/affiliateConfig.ts';
 import {
   buildTenantHeaders,
@@ -121,7 +115,6 @@ import {
   getProductSlug
 } from '../src/data/seoCatalogData.ts';
 import { prerenderDistDirectory } from '../src/utils/prerenderSeo.ts';
-import { parseEventPromotionCsv } from '../src/utils/eventPromotionsCsv.ts';
 
 const ROOT = process.cwd();
 
@@ -179,8 +172,8 @@ test('CURATED_CATALOG_RECORDS includes requested affiliate links, Fabrilife ?ref
     false,
     'Amazon partner listings must be completely removed from CURATED_CATALOG_RECORDS'
   );
-  assert.equal(CATALOG_PRODUCT_COUNT, 3440, 'Expected 3,440 total products across 9 partner stores');
-  assert.equal(PARTNER_STORE_COUNT, 9, 'Expected 9 active partner stores after Amazon removal');
+  assert.equal(CATALOG_PRODUCT_COUNT, 3436, 'Expected 3,436 total products across 8 partner stores');
+  assert.equal(PARTNER_STORE_COUNT, 8, 'Expected 8 active partner stores after AliExpress removal');
 
   assert.equal(RELEVA_HOME_URL, 'https://releva.com.bd/');
   assert.equal(RELEVA_HOME_URL.includes('tracking='), false);
@@ -380,31 +373,15 @@ test('CURATED_CATALOG_RECORDS includes requested affiliate links, Fabrilife ?ref
     'Sohoj Affiliates should be merged into Illin BD'
   );
 
-  const aliexpressRecords = CURATED_CATALOG_RECORDS.filter((r) => r.originStore === 'AliExpress');
-  assert.equal(aliexpressRecords.length, 4);
-  const expectedAliExpressUrls = [
-    ALIEXPRESS_JEWELRY_URL,
-    ALIEXPRESS_BEAUTY_URL,
-    ALIEXPRESS_TOYS_URL,
-    ALIEXPRESS_WOMENS_CLOTHING_URL
-  ];
-  assert.deepEqual(expectedAliExpressUrls, [
-    'https://s.click.aliexpress.com/e/_c4oqIjxj',
-    'https://s.click.aliexpress.com/e/_c4W9fhKh',
-    'https://s.click.aliexpress.com/e/_c3Nx9xUl',
-    'https://s.click.aliexpress.com/e/_c3JF9Ep7'
-  ]);
-  for (const aliUrl of expectedAliExpressUrls) {
-    assert.ok(
-      aliexpressRecords.some((r) => r.affiliateUrl === aliUrl),
-      `Missing AliExpress affiliate URL: ${aliUrl}`
-    );
-  }
-  assert.ok(
-    aliexpressRecords.every(
-      (r) => r.price === 0 && r.priceStatus === 'live-at-partner' && r.urlKind === 'category'
-    ),
-    'Expected honest live-at-partner category showcase metadata on AliExpress entries'
+  assert.equal(
+    CURATED_CATALOG_RECORDS.some((r) => (r.originStore as string) === 'AliExpress'),
+    false,
+    'AliExpress partner listings must be completely removed from CURATED_CATALOG_RECORDS'
+  );
+  assert.equal(
+    CURATED_CATALOG_RECORDS.some((r) => /aliexpress/i.test(r.affiliateUrl)),
+    false,
+    'AliExpress affiliate URLs must be completely removed from CURATED_CATALOG_RECORDS'
   );
 });
 
@@ -591,10 +568,9 @@ test('Region profiles cover all 8 regions and rank partner stores deterministica
   for (const code of REGION_ORDER) {
     assert.ok(REGION_PROFILES[code], `Missing profile for ${code}`);
     assert.ok(REGION_PROFILES[code].storePriority.includes('Releva BD'));
-    assert.ok(REGION_PROFILES[code].storePriority.includes('AliExpress'));
+    assert.equal((REGION_PROFILES[code].storePriority as readonly string[]).includes('AliExpress'), false);
   }
-  assert.ok(getStorePriorityRank('Shopz BD', 'BD') < getStorePriorityRank('AliExpress', 'BD'));
-  assert.ok(getStorePriorityRank('AliExpress', 'US') < getStorePriorityRank('Shopz BD', 'US'));
+  assert.ok(getStorePriorityRank('Shopz BD', 'BD') < getStorePriorityRank('Releva BD', 'BD'));
 });
 
 test('computeRecommendations responds to Buying Guide need and never treats unknown prices as within budget', () => {
@@ -620,8 +596,8 @@ test('computeRecommendations responds to Buying Guide need and never treats unkn
     limit: 5
   });
   assert.ok(
-    beautyRecs.some((r) => r.item.originStore === 'Illin BD' || r.item.originStore === 'AliExpress'),
-    'Beauty & home goal should surface Illin BD and AliExpress listings'
+    beautyRecs.some((r) => r.item.originStore === 'Illin BD' || r.item.originStore === 'Shop in Shop'),
+    'Beauty & home goal should surface Illin BD and Shop in Shop listings'
   );
 
   // Strict budget check: every item returned under a $15 budget must have a real resolved price <= $15
@@ -1029,207 +1005,60 @@ test('resolveRequestOrigin handles Forwarded/X-Forwarded-* headers, rejects inje
   assert.ok(sitemapOutput.includes('<loc>https://custom.camellia.shop/</loc>'));
 });
 
-test('parseEventPromotionCsv loads all 7 banner sizes and s.click.aliexpress.com links from event_promotion_830ab32c.csv', () => {
-  const csvPath = path.join(ROOT, 'public/assets/aistudio/event_promotion_830ab32c.csv');
-  const csvText = fs.readFileSync(csvPath, 'utf8');
-  const promos = parseEventPromotionCsv(csvText);
-
-  const expectedSizes = ['190*240', '725*90', '300*250', '160*600', '120*600', '500*500', '320*480'];
-  assert.equal(promos.length, expectedSizes.length);
-  assert.deepEqual(
-    promos.map((p) => p.size),
-    expectedSizes
-  );
-
-  for (const promo of promos) {
-    assert.equal(
-      promo.link,
-      `https://s.click.aliexpress.com/e/_c3vfU2sh?bz=${promo.size}`,
-      `Unexpected event link for size ${promo.size}`
-    );
-    assert.ok(
-      promo.picture.startsWith('https://ae-pic-a1.aliexpress-media.com/kf/'),
-      `Expected aliexpress-media CDN image for size ${promo.size}`
-    );
-    assert.ok(promo.width > 0 && promo.height > 0);
-  }
-
-  // Ensures Admitad or blocked URLs inside promo CSV are rejected
-  const polluted = `${csvText}\n300*250,en,bad,https://rzekl.com/g/bad,<a>,https://ae-pic-a1.aliexpress-media.com/kf/Sab4a71959b6346c5b08b6fee0d16abe82.png\n999*90,en,bad,https://alitems.com/g/bad,<a>,https://ae-pic-a1.aliexpress-media.com/kf/Sab4a71959b6346c5b08b6fee0d16abe82.png`;
-  const filtered = parseEventPromotionCsv(polluted);
-  assert.equal(filtered.length, expectedSizes.length);
-});
-
-test('AliExpress is integrated across backend endpoints, storefront announcement, and checkout notices', () => {
+test('AliExpress is completely removed across backend endpoints, storefront copy, and UI', () => {
   const serverTs = fs.readFileSync(path.join(ROOT, 'server.ts'), 'utf8');
-  assert.ok(serverTs.includes("app.get('/api/promotions'"), 'Expected /api/promotions endpoint in server.ts');
-  assert.ok(serverTs.includes('EVENT_PROMOS_CSV_FILE'), 'Expected server.ts to load event_promotion_830ab32c.csv');
+  assert.equal(serverTs.includes("app.get('/api/promotions'"), false, 'Expected /api/promotions endpoint to be removed from server.ts');
+  assert.equal(serverTs.includes('EVENT_PROMOS_CSV_FILE'), false, 'Expected EVENT_PROMOS_CSV_FILE to be removed from server.ts');
   assert.ok(serverTs.includes('storesSupported: Array.from(VALID_STORES)'), 'Expected storesSupported in /api/health');
-  assert.ok(serverTs.includes("'AliExpress'"), 'Expected AliExpress in server.ts VALID_STORES');
+  assert.equal(serverTs.includes("'AliExpress'"), false, 'Expected AliExpress removed from server.ts VALID_STORES');
 
   const siteControllerTs = fs.readFileSync(path.join(ROOT, 'server/siteController.ts'), 'utf8');
   assert.ok(siteControllerTs.includes('checkoutNotice'), 'Expected checkoutNotice in server/siteController.ts');
-  assert.ok(
-    siteControllerTs.includes('ensureAliExpressIncluded'),
-    'Expected ensureAliExpressIncluded safeguard in normalizeStorefront'
-  );
+  assert.equal(siteControllerTs.includes('ensureAliExpressIncluded'), false, 'Expected ensureAliExpressIncluded removed');
 
   const productsCtx = fs.readFileSync(path.join(ROOT, 'src/context/ProductsContext.tsx'), 'utf8');
   const announcementMatch = productsCtx.match(/announcementText:\s*'([^']+)'/);
-  assert.ok(
-    announcementMatch && announcementMatch[1].includes('AliExpress'),
-    'Expected DEFAULT_STOREFRONT_COPY.announcementText to include AliExpress'
-  );
-  assert.ok(
-    productsCtx.includes('aliexpressEventUrl') && productsCtx.includes("'/api/promotions'"),
-    'Expected ProductsContext to expose aliexpressEventUrl and fetch /api/promotions'
-  );
+  assert.ok(announcementMatch && !/aliexpress/i.test(announcementMatch[1]), 'Expected announcementText to exclude AliExpress');
+  assert.equal(productsCtx.includes('aliexpressEventUrl'), false, 'Expected aliexpressEventUrl removed from ProductsContext');
+  assert.equal(productsCtx.includes("'/api/promotions'"), false, 'Expected /api/promotions fetch removed from ProductsContext');
+  assert.equal(productsCtx.includes('affiliateConfig?.amazon'), false, 'Expected ProductsContext.tsx to exclude removed Amazon affiliate config');
 
   const topBarTsx = fs.readFileSync(path.join(ROOT, 'src/components/TopBar.tsx'), 'utf8');
-  assert.ok(
-    topBarTsx.includes('AliExpress Deals') && topBarTsx.includes('AliExpress Global Picks'),
-    'Expected AliExpress announcement link and mobile drawer filter in TopBar.tsx'
-  );
+  assert.equal(/aliexpress/i.test(topBarTsx), false, 'Expected TopBar.tsx to exclude AliExpress');
 
   const cartDrawerTsx = fs.readFileSync(path.join(ROOT, 'src/components/CartDrawer.tsx'), 'utf8');
-  assert.ok(
-    cartDrawerTsx.includes('storefrontCopy.checkoutNotice') &&
-      cartDrawerTsx.includes('Open AliExpress Event &amp; Checkout'),
-    'Expected checkoutNotice and AliExpress checkout CTA in CartDrawer.tsx'
-  );
+  assert.ok(cartDrawerTsx.includes('storefrontCopy.checkoutNotice') && !/aliexpress/i.test(cartDrawerTsx));
 
   const modalTsx = fs.readFileSync(path.join(ROOT, 'src/components/ModernProductModal.tsx'), 'utf8');
-  assert.ok(
-    modalTsx.includes('AliExpress buyer protection'),
-    'Expected AliExpress-specific checkout notice in ModernProductModal.tsx'
-  );
+  assert.equal(/aliexpress/i.test(modalTsx), false, 'Expected ModernProductModal.tsx to exclude AliExpress');
 
   const compareDockTsx = fs.readFileSync(path.join(ROOT, 'src/components/ProductCompareDock.tsx'), 'utf8');
   const partnerStylesTs = fs.readFileSync(path.join(ROOT, 'src/utils/partnerStyles.ts'), 'utf8');
   assert.ok(
     compareDockTsx.includes('storefrontCopy.checkoutNotice') &&
       compareDockTsx.includes('getStoreCtaClasses') &&
-      partnerStylesTs.includes("case 'AliExpress':"),
-    'Expected checkoutNotice and shared AliExpress CTA styling in ProductCompareDock.tsx'
+      !partnerStylesTs.includes("case 'AliExpress':"),
+    'Expected checkoutNotice and shared CTA styling without AliExpress in partnerStyles.ts'
   );
 
-  const suggestTsx = fs.readFileSync(
-    path.join(ROOT, 'src/components/SearchSuggestionsDropdown.tsx'),
-    'utf8'
-  );
-  assert.ok(
-    suggestTsx.includes('suggest-search-aliexpress') && suggestTsx.includes('aliexpressStoreUrl'),
-    'Expected AliExpress link in SearchSuggestionsDropdown.tsx'
-  );
+  const suggestTsx = fs.readFileSync(path.join(ROOT, 'src/components/SearchSuggestionsDropdown.tsx'), 'utf8');
+  assert.equal(/aliexpress/i.test(suggestTsx), false, 'Expected SearchSuggestionsDropdown.tsx to exclude AliExpress');
 
   const storeSectionTsx = fs.readFileSync(path.join(ROOT, 'src/components/StoreSection.tsx'), 'utf8');
-  assert.ok(
-    storeSectionTsx.includes('storefrontCopy.checkoutNotice'),
-    'Expected storefrontCopy.checkoutNotice in StoreSection.tsx disclosure banner'
-  );
+  assert.ok(storeSectionTsx.includes('storefrontCopy.checkoutNotice') && !/aliexpress/i.test(storeSectionTsx));
 
   const footerTsx = fs.readFileSync(path.join(ROOT, 'src/components/Footer.tsx'), 'utf8');
-  assert.ok(
-    footerTsx.includes('storefrontCopy.checkoutNotice') && footerTsx.includes('AliExpress Global Picks'),
-    'Expected storefrontCopy.checkoutNotice and AliExpress nav in Footer.tsx'
-  );
-});
+  assert.ok(footerTsx.includes('storefrontCopy.checkoutNotice') && !/aliexpress/i.test(footerTsx));
 
-test('Backend affiliate configuration is driven by StorefrontConfig for AliExpress without global env vars', () => {
-  const defaults = resolveAliExpressAffiliateConfig();
-  assert.equal(defaults.partner, 'AliExpress');
-  assert.equal(defaults.enabled, true);
-  assert.equal(defaults.categories.jewelry, ALIEXPRESS_JEWELRY_URL);
-  assert.equal(defaults.categories.beauty, ALIEXPRESS_BEAUTY_URL);
-  assert.equal(defaults.categories.toys, ALIEXPRESS_TOYS_URL);
-  assert.equal(defaults.categories.womensClothing, ALIEXPRESS_WOMENS_CLOTHING_URL);
-
-  // Per-store storefront overrides customize AliExpress while rejecting Admitad/blocked networks
-  const configuredAli = resolveAliExpressAffiliateConfig({
-    enabled: false,
-    portalUrl: 'https://s.click.aliexpress.com/e/_c3JF9Ep7',
-    categories: {
-      jewelry: 'https://rzekl.com/g/bad-admitad-link',
-      beauty: 'https://alitems.com/g/bad-link',
-      toys: 'https://wextap.com/bad',
-      womensClothing: 'https://s.click.aliexpress.com/e/_c3JF9Ep7'
-    }
-  });
-  assert.equal(configuredAli.enabled, false);
-  assert.equal(configuredAli.portalUrl, 'https://s.click.aliexpress.com/e/_c3JF9Ep7');
-  assert.equal(configuredAli.categories.jewelry, ALIEXPRESS_JEWELRY_URL);
-  assert.equal(configuredAli.categories.beauty, ALIEXPRESS_BEAUTY_URL);
-  assert.equal(configuredAli.categories.toys, ALIEXPRESS_TOYS_URL);
-  assert.equal(configuredAli.categories.womensClothing, ALIEXPRESS_WOMENS_CLOTHING_URL);
-  assert.equal(
-    sanitizeAliExpressAffiliateUrl('https://rzekl.com/g/bad', 'beauty'),
-    ALIEXPRESS_BEAUTY_URL
-  );
-  assert.equal(
-    sanitizeAliExpressAffiliateUrl('https://s.click.aliexpress.com/e/_c3Nx9xUl', 'jewelry'),
-    'https://s.click.aliexpress.com/e/_c3Nx9xUl'
-  );
-
-  // Dynamic storefront schema includes validated AliExpress affiliateConfig and excludes Amazon
-  const storefrontResolved = sanitizeStorefrontConfig({
-    seoDescription: 'Missing categories',
-    affiliateConfig: {
-      aliexpress: {
-        partner: 'AliExpress',
-        enabled: true,
-        portalUrl: 'https://s.click.aliexpress.com/e/_c3JF9Ep7',
-        eventUrl: 'https://s.click.aliexpress.com/e/_c3vfU2sh?bz=725*90',
-        squareEventUrl: 'https://s.click.aliexpress.com/e/_c3vfU2sh?bz=500*500',
-        allowedHosts: ['s.click.aliexpress.com'],
-        categories: {
-          jewelry: 'https://rzekl.com/g/bad-override',
-          beauty: ALIEXPRESS_BEAUTY_URL,
-          toys: ALIEXPRESS_TOYS_URL,
-          womensClothing: ALIEXPRESS_WOMENS_CLOTHING_URL
-        }
-      }
-    }
-  });
+  const storefrontResolved = sanitizeStorefrontConfig({ seoDescription: 'Missing categories' });
   assert.ok(storefrontResolved.seoDescription.toLowerCase().includes('fashion'));
   assert.ok(storefrontResolved.seoDescription.toLowerCase().includes('jewelry'));
-  assert.equal(
-    storefrontResolved.affiliateConfig.aliexpress.portalUrl,
-    'https://s.click.aliexpress.com/e/_c3JF9Ep7'
-  );
-  assert.equal(
-    storefrontResolved.affiliateConfig.aliexpress.categories.jewelry,
-    ALIEXPRESS_JEWELRY_URL
-  );
   assert.equal('amazon' in storefrontResolved.affiliateConfig, false);
-
-  const combinedResolved = resolveStorefrontAffiliateConfig({
-    aliexpress: {
-      enabled: false,
-      portalUrl: 'https://s.click.aliexpress.com/e/_c4W9fhKh',
-      categories: {
-        jewelry: 'https://s.click.aliexpress.com/e/_c3JF9Ep7'
-      }
-    }
-  });
-  assert.equal(combinedResolved.aliexpress.enabled, false);
-  assert.equal(
-    combinedResolved.aliexpress.portalUrl,
-    'https://s.click.aliexpress.com/e/_c4W9fhKh'
-  );
-  assert.equal(
-    resolvePartnerProductUrl({
-      rawUrl: ALIEXPRESS_JEWELRY_URL,
-      originStore: 'AliExpress',
-      productId: 'aliexpress-jewelry-accessories',
-      affiliateConfig: combinedResolved
-    }),
-    'https://s.click.aliexpress.com/e/_c3JF9Ep7'
-  );
+  assert.equal('aliexpress' in storefrontResolved.affiliateConfig, false);
 
   const envExample = fs.readFileSync(path.join(ROOT, '.env.example'), 'utf8');
   assert.ok(!envExample.includes('ALIEXPRESS_'), 'Expected .env.example not to contain global ALIEXPRESS_* env vars');
 
-  const serverTs = fs.readFileSync(path.join(ROOT, 'server.ts'), 'utf8');
   assert.ok(
     serverTs.includes("app.get('/api/affiliate/config'") &&
       serverTs.includes("app.put('/api/internal/affiliate-config'") &&
@@ -1237,24 +1066,17 @@ test('Backend affiliate configuration is driven by StorefrontConfig for AliExpre
       serverTs.includes('resolvePartnerProductUrl'),
     'Expected multi-tenant DB routes and centralized affiliate resolution in server.ts'
   );
-  const siteControllerTs = fs.readFileSync(path.join(ROOT, 'server/siteController.ts'), 'utf8');
   assert.ok(
     siteControllerTs.includes('seoDescription') &&
       siteControllerTs.includes('affiliateConfig') &&
       siteControllerTs.includes('resolvePartnerProductUrl'),
     'Expected seoDescription, affiliateConfig, and resolvePartnerProductUrl in server/siteController.ts'
   );
-  const productsCtx = fs.readFileSync(path.join(ROOT, 'src/context/ProductsContext.tsx'), 'utf8');
   assert.ok(
     productsCtx.includes('storefrontCopy.seoDescription') &&
       productsCtx.includes('resolveCartPartnerUrl') &&
       productsCtx.includes('resolveTenantApiUrl'),
     'Expected ProductsContext.tsx to use centralized resolveCartPartnerUrl and tenant URLs'
-  );
-  assert.equal(
-    productsCtx.includes('affiliateConfig?.amazon'),
-    false,
-    'Expected ProductsContext.tsx to exclude removed Amazon affiliate config'
   );
 });
 
@@ -1370,10 +1192,10 @@ test('Shared search helpers and multi-tenant API routing behave deterministicall
     'default'
   );
 
-  const bannerTsx = fs.readFileSync(path.join(ROOT, 'src/components/AliExpressEventBanner.tsx'), 'utf8');
-  assert.ok(
-    bannerTsx.includes('aliexpressEnabled') && bannerTsx.includes('if (!aliexpressEnabled) return null;'),
-    'Expected AliExpressEventBanner to respect storefront aliexpressEnabled toggle'
+  assert.equal(
+    fs.existsSync(path.join(ROOT, 'src/components/AliExpressEventBanner.tsx')),
+    false,
+    'Expected AliExpressEventBanner.tsx to be deleted'
   );
 
   const serverTs = fs.readFileSync(path.join(ROOT, 'server.ts'), 'utf8');
@@ -1392,7 +1214,6 @@ test('Shared search helpers and multi-tenant API routing behave deterministicall
   assert.ok(
     productsCtx.includes('activeStorefrontData?.tenantId || clientTenantId') &&
       productsCtx.includes("resolveTenantApiUrl('/api/storefront', clientTenantId)") &&
-      productsCtx.includes("resolveTenantApiUrl('/api/promotions', clientTenantId)") &&
       productsCtx.includes('resolveTenantFetchInit(clientTenantId'),
     'Expected ProductsContext.tsx to track dynamic clientTenantId, send x-tenant-id headers, and isolate activeStorefrontData across transitions'
   );
@@ -1725,16 +1546,6 @@ test('resolveCartPartnerUrl prioritizes store-specific links in CartDrawer and A
 
   assert.equal(
     resolveCartPartnerUrl({
-      itemId: 'missing-aliexpress',
-      fallbackUrl: 'https://rzekl.com/blocked',
-      originStore: 'AliExpress',
-      catalogProducts: liveCatalog
-    }),
-    resolveStorePortalUrl('AliExpress')
-  );
-
-  assert.equal(
-    resolveCartPartnerUrl({
       itemId: 'missing-shopz',
       fallbackUrl: 'https://unrelated.example.com/redirect',
       originStore: 'Shopz BD',
@@ -1786,8 +1597,8 @@ test('resolveCartPartnerUrl prioritizes store-specific links in CartDrawer and A
 });
 
 test('Product category mapping definitions enrich storefront metadata and mergeProductWithOverride prioritizes brand and image metadata', () => {
-  // 1. Category definitions cover all 15 storefront categories
-  assert.equal(PRODUCT_CATEGORY_DEFINITIONS.length, 15);
+  // 1. Category definitions cover all 14 storefront categories
+  assert.equal(PRODUCT_CATEGORY_DEFINITIONS.length, 14);
   const fabrilifeDef = PRODUCT_CATEGORY_DEFINITIONS.find(
     (d) => d.category === 'Fabrilife Winterwear'
   );

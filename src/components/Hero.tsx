@@ -27,14 +27,10 @@ interface HeroProps {
 }
 
 const SPOTLIGHT_PRODUCT_IDS = [
-  'aliexpress-jewelry-accessories',
   'startech-msi-cyborg-15-black-edition-a13uc-core-i5-laptop',
-  'aliexpress-beauty-health',
   'startech-dji-mini-5-pro-fly-more-combo-plus',
   'startech-anker-solix-c1000-gen-2-portable-power-station',
-  'aliexpress-toys-games',
   'startech-colmi-p71',
-  'aliexpress-womens-clothing',
   'illin-poedagar-men-watch-1563',
   'illin-royal-purple-bedsheet',
   'startech-acer-aspire-3',
@@ -52,7 +48,6 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
   const {
     setSelectedCategory,
     setSelectedStoreFilter,
-    aliexpressStoreUrl,
     shopzStoreUrl,
     relevaStoreUrl,
     illinStoreUrl,
@@ -105,7 +100,6 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
 
   const storeCounts = useMemo(() => {
     const counts: Record<PartnerStoreOrigin, number> = {
-      AliExpress: 0,
       'Shopz BD': 0,
       'Releva BD': 0,
       'Illin BD': 0,
@@ -183,7 +177,6 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
   };
 
   const getStoreAccent = (store: PartnerStoreOrigin) => {
-    if (store === 'AliExpress') return 'bg-red-600 text-white';
     if (store === 'Shopz BD') return 'bg-emerald-500 text-slate-950';
     if (store === 'Releva BD') return 'bg-teal-400 text-slate-950';
     if (store === 'Illin BD') return 'bg-cyan-400 text-slate-950';
@@ -196,21 +189,6 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
   };
 
   const partnerButtons = regionProfile.storePriority.map((store) => {
-    if (store === 'AliExpress') {
-      return (
-        <a
-          key="aliexpress"
-          href={aliexpressStoreUrl}
-          target="_blank"
-          rel="nofollow sponsored noopener noreferrer"
-          onClick={() => recordAffiliateClick('hero-aliexpress-store', 'AliExpress')}
-          className="min-h-[44px] px-3 py-2 text-xs font-bold text-red-800 dark:text-red-300 border border-red-300 dark:border-red-500/40 hover:border-red-400 bg-red-50 dark:bg-red-500/10 rounded-lg transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
-        >
-          <span>AliExpress</span>
-          <ExternalLink className="w-3 h-3 text-red-600 dark:text-red-400" />
-        </a>
-      );
-    }
     if (store === 'Star Tech') {
       return (
         <a
@@ -339,7 +317,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
       ? typeof activeSpotlight.nativePrice === 'number' && activeSpotlight.nativePrice > 0
       : activeSpotlight.price > 0
     : false;
-  const activeBuyUrl = activeSpotlight ? getAffiliateBuyUrl(activeSpotlight) : aliexpressStoreUrl;
+  const activeBuyUrl = activeSpotlight ? getAffiliateBuyUrl(activeSpotlight) : shopzStoreUrl;
   const activeIsSaved = activeSpotlight ? savedIds.has(activeSpotlight.id) : false;
 
   return (
@@ -674,10 +652,9 @@ export const Hero: React.FC<HeroProps> = ({ onExploreStore }) => {
         </div>
 
         {/* Interactive Partner Coverage Strip (Clicks Jump & Filter Real Products) */}
-        <div className="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-slate-200/90 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-3 min-[1025px]:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-10 gap-2.5 sm:gap-3 lg:gap-4 items-stretch">
+        <div className="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-slate-200/90 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-3 min-[1025px]:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-9 gap-2.5 sm:gap-3 lg:gap-4 items-stretch">
           {(
             [
-              { store: 'AliExpress' as const, label: 'AliExpress', count: storeCounts.AliExpress, sub: 'Jewelry, beauty, toys & fashion' },
               { store: 'Shopz BD' as const, label: 'Shopz BD', count: storeCounts['Shopz BD'], sub: 'Tech, watches, mics' },
               { store: 'Star Tech' as const, label: 'Star Tech', count: storeCounts['Star Tech'], sub: 'PCs, audio, drones & power' },
               { store: 'TechDeal BD' as const, label: 'TechDeal BD', count: storeCounts['TechDeal BD'], sub: 'Peripherals, routers & office' },

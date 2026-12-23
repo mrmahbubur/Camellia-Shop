@@ -1,5 +1,4 @@
 export type PartnerStoreName =
-  | 'AliExpress'
   | 'Shopz BD'
   | 'Releva BD'
   | 'Star Tech'
