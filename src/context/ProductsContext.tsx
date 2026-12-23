@@ -196,6 +196,19 @@ function getOrCreateAnonymousSessionId(): string {
   }
 }
 
+/** Send anonymous commerce events through the GA4 tag already installed in index.html. */
+function sendCamelliaAnalyticsEvent(
+  eventName: string,
+  parameters: Record<string, string | number | boolean | undefined>
+): void {
+  if (typeof window === 'undefined') return;
+  const analyticsWindow = window as Window & {
+    gtag?: (...args: unknown[]) => void;
+  };
+  if (typeof analyticsWindow.gtag !== 'function') return;
+  analyticsWindow.gtag('event', eventName, parameters);
+}
+
 interface ProductsContextType {
   products: EcomProduct[];
   csvProductsCount: number;
@@ -416,6 +429,22 @@ export const ProductsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       store?: PartnerStoreOrigin;
       productId?: string;
     }) => {
+      // GA4 commerce measurement is separate from the optional on-device personalization profile.
+      // Reuse the existing GA4 tag; do not install a second measurement tag.
+      const analyticsEventName = {
+        view_category: 'view_category',
+        view_store: 'view_store',
+        save_item: 'save_item',
+        outbound_click: 'affiliate_click',
+        buying_guide: 'buying_guide_interaction'
+      }[params.eventType];
+      sendCamelliaAnalyticsEvent(analyticsEventName, {
+        product_id: params.productId,
+        item_category: params.category,
+        merchant: params.store,
+        interaction_type: params.eventType
+      });
+
       if (!personalizationEnabled) return;
 
       setInteractions((prev) => {
