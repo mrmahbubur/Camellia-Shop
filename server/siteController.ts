@@ -133,14 +133,12 @@ function sanitizePartnerUrl(
 const VALID_CATEGORIES = VALID_PRODUCT_CATEGORIES;
 
 function ensureCleanCopy(value: unknown, fallback: string): string {
-  const clean = typeof value === 'string' && value.trim() ? value.trim() : fallback;
-  return clean.toLowerCase().includes('aliexpress') ? fallback : clean;
+  return typeof value === 'string' && value.trim() ? value.trim() : fallback;
 }
 
 function ensureSeoDescriptionCoverage(value: unknown, fallback: string): string {
   const clean = typeof value === 'string' && value.trim() ? value.trim() : fallback;
   const lower = clean.toLowerCase();
-  if (lower.includes('aliexpress')) return fallback;
   if (lower.includes('fashion') && lower.includes('jewelry')) {
     return clean;
   }

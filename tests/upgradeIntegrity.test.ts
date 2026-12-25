@@ -196,7 +196,7 @@ test('recommendations avoid short-keyword substring collisions (ring vs string)'
   );
 });
 
-test('partnerStyles covers all 9 active stores without legacy #FF9900 orange', () => {
+test('partnerStyles covers all 8 active stores without legacy #FF9900 orange', () => {
   for (const store of ALL_ACTIVE_STORES) {
     const badge = getStoreBadgeClasses(store);
     const cta = getStoreCtaClasses(store);

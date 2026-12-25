@@ -11,7 +11,7 @@ Upgrade the whole Camellia Shop site for search engine optimization (SEO) withou
 ### 1. Core meta tags (index.html `<head>`)
 - `<html lang="en">`, charset UTF-8, viewport, `theme-color` for light and dark.
 - `<title>`: `Camellia Shop | Curated Deals from Top Partner Stores` (max 60 characters).
-- Meta description (max 155 characters): `Browse {PRODUCT_COUNT}+ tech, watch, skincare, jewelry & fashion products from Amazon, AliExpress, Shopz BD, Star Tech and more. Compare and shop smarter.`
+- Meta description (max 155 characters): `Browse {PRODUCT_COUNT}+ tech, watch, skincare, jewelry & fashion products from Shopz BD, Star Tech, TechDeal BD, Fabrilife and more. Compare and shop smarter.`
 - `<link rel="canonical" href="https://mrmahbubur.github.io/Camellia-Shop/">`
 - `<meta name="robots" content="index, follow, max-image-preview:large">`
 - Favicon set (32x32, 192x192, apple-touch-icon 180x180) using the Camellia Shop logo, plus `site.webmanifest`.
